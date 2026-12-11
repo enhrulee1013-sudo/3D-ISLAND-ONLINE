@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v8 修復版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v9 船隻版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -514,6 +514,21 @@
         <button class="btn-close" onclick="closeModal('leaderboard-modal')">✕</button>
       </div>
       <div id="leaderboard-content"></div>
+    </div>
+  </div>
+
+  <!-- Ship Info Modal (v9：點船看小知識 / 領發現獎勵) -->
+  <div class="modal-backdrop" id="ship-modal">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-header">
+        <div class="modal-title" id="ship-title">🚢 海上船隻</div>
+        <button class="btn-close" onclick="closeModal('ship-modal')">✕</button>
+      </div>
+      <div id="ship-fact" style="font-size:15px; line-height:1.8; color:#1e293b; padding:4px 2px;"></div>
+      <div id="ship-bonus" style="margin-top:12px;"></div>
+      <div style="text-align:right; margin-top:14px;">
+        <button class="btn-primary" onclick="closeModal('ship-modal')">⛵ 繼續航行</button>
+      </div>
     </div>
   </div>
 
@@ -1987,7 +2002,8 @@
       score: 0,
       stamps: {},
       chests: {},
-      shieldUsed: {}
+      shieldUsed: {},
+      shipBonus: {}
     };
     let selectedLoginIslandIdx = 0;
     let selectedLoginCareer = "自然觀察家";
@@ -2030,7 +2046,7 @@
         } else {
           playerState.classNum = cls; playerState.seatNum = seat; playerState.nickname = nick;
           playerState.name = formatPlayerFullName(cls, seat, nick);
-          playerState.score = 0; playerState.stamps = {}; playerState.chests = {}; playerState.shieldUsed = {};
+          playerState.score = 0; playerState.stamps = {}; playerState.chests = {}; playerState.shieldUsed = {}; playerState.shipBonus = {};
           if (career) playerState.career = career;
           if (avatar) playerState.avatar = avatar;
         }
@@ -2043,6 +2059,7 @@
       if (!playerState.stamps) playerState.stamps = {};
       if (!playerState.chests) playerState.chests = {};
       if (!playerState.shieldUsed) playerState.shieldUsed = {};
+      if (!playerState.shipBonus) playerState.shipBonus = {};
       saveLocalState(); savePlayerToMap();
     }
 
@@ -2522,6 +2539,162 @@
       }
     }
 
+    // ---- v9：海面上的船隻（漁船、貨輪、工程船、拖船、軍艦、潛水艇）----
+    // 航道刻意避開 4 座島（空氣島 (2,-48)、廚房島 (54,-26)、聲光島 (0,4)、電路島 (-54,-24)，半徑約 14）：
+    // 南側航道 z=32/44/56、東側 x=74/86、西側 x=-72、北側 z=-68。
+    // 船頭一律朝 +X 建造，航行方向由 rotation.y 決定（+X: 0、-X: π、+Z: -π/2、-Z: π/2）。
+    const SHIP_DEFS = [
+      { id: "fish1", type: "fish", label: "漁船", icon: "🎣", axis: "x", fixed: 32, min: -70, max: 70, speed: 0.09, baseY: 0 },
+      { id: "fish2", type: "fish", label: "漁船", icon: "🎣", axis: "z", fixed: -72, min: -50, max: 20, speed: 0.07, baseY: 0 },
+      { id: "cargo", type: "cargo", label: "貨輪", icon: "📦", axis: "x", fixed: 44, min: -80, max: 80, speed: 0.05, baseY: 0 },
+      { id: "work", type: "work", label: "工程船", icon: "🏗️", axis: "z", fixed: 74, min: -55, max: 30, speed: 0.06, baseY: 0 },
+      { id: "tug", type: "tug", label: "拖船", icon: "🛟", axis: "x", fixed: -68, min: -60, max: 60, speed: 0.08, baseY: 0 },
+      { id: "war", type: "war", label: "軍艦", icon: "⚓", axis: "z", fixed: 86, min: -55, max: 30, speed: 0.08, baseY: 0 },
+      { id: "sub", type: "sub", label: "潛水艇", icon: "🫧", axis: "x", fixed: 56, min: -75, max: 75, speed: 0.06, baseY: -0.75 }
+    ];
+    const SHIP_FACTS = {
+      fish: { label: "漁船", icon: "🎣", facts: [
+        { t: "為什麼船不會沉？", x: "船身是空心的，排開的水很重，水的浮力剛好撐住船的重量，所以船能浮在水面上。" },
+        { t: "漁船怎麼找魚？", x: "漁船會用聲納發出聲音，聲音碰到魚群反彈回來，船員就知道魚在哪裡、離多遠。" }
+      ]},
+      cargo: { label: "貨輪", icon: "📦", facts: [
+        { t: "貨輪越載越重會怎樣？", x: "貨載得越重，船身沉入水裡的部分就越多。船邊畫的水位線，就是提醒大家不要超載。" },
+        { t: "貨櫃為什麼五顏六色？", x: "不同顏色的貨櫃分屬不同公司，方便港口快速認出、吊運，也讓貨輪看起來像積木一樣。" }
+      ]},
+      work: { label: "工程船", icon: "🏗️", facts: [
+        { t: "起重機怎麼吊起重物？", x: "起重機利用滑輪和槓桿，可以用比較小的力氣，把很重的東西吊起來、慢慢放下。" },
+        { t: "拖船為什麼長得矮矮胖胖？", x: "拖船馬力大、船身又矮又壯，專門在港口推拉大船，幫大船轉彎和靠岸。" }
+      ]},
+      war: { label: "軍艦", icon: "⚓", facts: [
+        { t: "鋼鐵做的軍艦為什麼不會沉？", x: "鋼鐵比水重，但軍艦的船身是空心的，整艘船的平均密度比水小，浮力就撐得住它。" },
+        { t: "軍艦上的雷達是做什麼的？", x: "雷達會發出電波，碰到飛機或船艦反彈回來，螢幕上就能看到遠方有什麼東西。" }
+      ]},
+      sub: { label: "潛水艇", icon: "🫧", facts: [
+        { t: "潛水艇怎麼上浮和下沉？", x: "潛水艇有水櫃：把水排出去，船變輕就上浮；把水灌進來，船變重就下沉。" },
+        { t: "潛水艇在水下怎麼看外面？", x: "潛水艇會升起潛望鏡偷看水面，也用聲納聽水下的聲音，來判斷周圍的情況。" }
+      ]}
+    };
+    window.ships = [];
+    function shipBox(w, h, d, color, x, y, z) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
+      mesh.position.set(x, y, z);
+      return mesh;
+    }
+    function shipCyl(rt, rb, h, color, x, y, z, seg) {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 12), new THREE.MeshLambertMaterial({ color }));
+      mesh.position.set(x, y, z);
+      return mesh;
+    }
+    function createShipMesh(type) {
+      const g = new THREE.Group();
+      if (type === "fish") {
+        g.add(shipBox(4.2, 1.1, 1.8, 0x8d5a2b, 0, 0.2, 0));
+        g.add(shipBox(3.4, 0.25, 1.85, 0xffffff, 0, 0.8, 0));
+        g.add(shipBox(1.2, 0.9, 1.2, 0xf8fafc, -0.7, 1.2, 0));
+        const mast = shipCyl(0.07, 0.07, 2.4, 0x78350f, 0.4, 1.8, 0);
+        g.add(mast);
+        const sail = new THREE.Mesh(new THREE.ConeGeometry(1.0, 1.9, 3), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        sail.scale.set(1, 1, 0.12); sail.position.set(0.4, 2.2, 0); g.add(sail);
+        const rod = shipCyl(0.04, 0.04, 1.6, 0x334155, -1.9, 1.2, 0.5);
+        rod.rotation.z = 0.7; g.add(rod);
+      } else if (type === "cargo") {
+        g.add(shipBox(11, 1.4, 3.2, 0x1e3a5f, 0, 0.2, 0));
+        g.add(shipBox(10.4, 0.3, 3.25, 0x64748b, 0, 0.95, 0));
+        const cols = [0xef4444, 0x3b82f6, 0xfacc15, 0x22c55e, 0xf97316, 0xa855f7];
+        cols.forEach((c, i) => {
+          g.add(shipBox(1.9, 1.4, 1.45, c, -3.6 + (i % 3) * 2.1, 1.8, (i < 3 ? -0.75 : 0.75)));
+        });
+        g.add(shipBox(1.6, 2.2, 2.6, 0xf8fafc, -4.6, 2.1, 0));
+        const fun = shipCyl(0.45, 0.55, 1.4, 0xfacc15, -4.6, 3.8, 0);
+        g.add(fun);
+      } else if (type === "work") {
+        g.add(shipBox(6.5, 1.2, 3.0, 0xea580c, 0, 0.2, 0));
+        g.add(shipBox(5.8, 0.3, 3.05, 0xfacc15, 0, 0.9, 0));
+        g.add(shipBox(2.0, 1.6, 2.2, 0xf8fafc, -1.8, 1.8, 0));
+        g.add(shipCyl(0.5, 0.6, 0.5, 0x334155, 0.8, 1.2, 0));
+        g.add(shipCyl(0.12, 0.12, 2.6, 0xfacc15, 0.8, 2.6, 0));
+        g.add(shipBox(3.6, 0.25, 0.25, 0xfacc15, 2.4, 3.8, 0));
+        g.add(shipCyl(0.03, 0.03, 1.6, 0x334155, 4.0, 2.9, 0));
+        g.add(shipBox(0.5, 0.5, 0.5, 0x334155, 4.0, 2.0, 0));
+      } else if (type === "tug") {
+        g.add(shipBox(4.5, 1.2, 2.2, 0x1f2937, 0, 0.2, 0));
+        g.add(shipBox(4.0, 0.3, 2.25, 0xef4444, 0, 0.9, 0));
+        g.add(shipBox(1.8, 1.7, 1.8, 0xf8fafc, -0.5, 1.9, 0));
+        const fun2 = shipCyl(0.35, 0.4, 1.1, 0x111827, 0.9, 2.4, 0);
+        g.add(fun2);
+        g.add(shipCyl(0.36, 0.36, 0.25, 0xfacc15, 0.9, 2.95, 0));
+        [-0.9, 0, 0.9].forEach((fx) => {
+          const f1 = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+          f1.position.set(fx, 0.3, 1.15); g.add(f1);
+          const f2 = f1.clone(); f2.position.z = -1.15; g.add(f2);
+        });
+      } else if (type === "war") {
+        g.add(shipBox(8.5, 1.2, 2.4, 0x64748b, 0, 0.2, 0));
+        g.add(shipBox(7.6, 0.3, 2.45, 0x94a3b8, 0, 0.95, 0));
+        g.add(shipBox(2.2, 1.5, 1.8, 0x475569, -1.5, 1.8, 0));
+        g.add(shipCyl(0.55, 0.65, 0.5, 0x475569, 2.8, 1.3, 0));
+        const barrel = shipCyl(0.09, 0.09, 1.6, 0x334155, 3.9, 1.35, 0);
+        barrel.rotation.z = Math.PI / 2; g.add(barrel);
+        g.add(shipCyl(0.45, 0.55, 0.45, 0x475569, -3.2, 1.3, 0));
+        const barrel2 = shipCyl(0.08, 0.08, 1.3, 0x334155, -4.1, 1.35, 0);
+        barrel2.rotation.z = Math.PI / 2; g.add(barrel2);
+        g.add(shipCyl(0.06, 0.06, 1.8, 0x334155, -1.5, 3.2, 0));
+        g.add(shipBox(0.9, 0.12, 0.3, 0x94a3b8, -1.5, 4.0, 0));
+      } else if (type === "sub") {
+        const hull = shipCyl(1.1, 1.1, 6.0, 0x475569, 0, 0.4, 0, 14);
+        hull.rotation.z = Math.PI / 2; g.add(hull);
+        const capF = new THREE.Mesh(new THREE.SphereGeometry(1.1, 12, 10), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+        capF.scale.set(0.9, 1, 1); capF.position.set(3.0, 0.4, 0); g.add(capF);
+        const capB = capF.clone(); capB.position.x = -3.0; g.add(capB);
+        g.add(shipBox(1.7, 1.0, 1.2, 0x334155, -0.3, 1.6, 0));
+        g.add(shipCyl(0.07, 0.07, 1.0, 0x94a3b8, -0.3, 2.4, 0));
+        g.add(shipBox(1.2, 0.5, 0.9, 0x64748b, 1.8, 1.2, 0));
+      }
+      return g;
+    }
+    function spawnShips() {
+      window.ships = [];
+      SHIP_DEFS.forEach((def) => {
+        const ship = createShipMesh(def.type);
+        const start = def.min + Math.random() * (def.max - def.min);
+        if (def.axis === "x") ship.position.set(start, def.baseY, def.fixed);
+        else ship.position.set(def.fixed, def.baseY, start);
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        ship.userData = { shipId: def.id, type: def.type, axis: def.axis, fixed: def.fixed, min: def.min, max: def.max, speed: def.speed, baseY: def.baseY, dir, phase: Math.random() * Math.PI * 2 };
+        ship.rotation.y = def.axis === "x" ? (dir === 1 ? 0 : Math.PI) : (dir === 1 ? -Math.PI / 2 : Math.PI / 2);
+        ship.traverse((child) => {
+          if (child.isMesh) {
+            child.userData = { action: "ship", shipId: def.id };
+            interactiveTargets.push(child);
+          }
+        });
+        worldGroup.add(ship);
+        window.ships.push(ship);
+      });
+    }
+    function showShipInfo(shipId) {
+      const ship = (window.ships || []).find((s) => s.userData.shipId === shipId);
+      if (!ship) return;
+      const info = SHIP_FACTS[ship.userData.type];
+      if (!info) return;
+      const fact = info.facts[Math.floor(Math.random() * info.facts.length)];
+      if (!playerState.shipBonus) playerState.shipBonus = {};
+      let bonusHtml = "";
+      if (!playerState.shipBonus[shipId]) {
+        playerState.shipBonus[shipId] = true;
+        playerState.score = (Number(playerState.score) || 0) + 10;
+        renderHUD();
+        pushScoreToCloud();
+        bonusHtml = `<div style="padding:10px 12px; border-radius:12px; background:#dcfce7; border:2px solid #86efac; font-weight:800; color:#065f46;">🎁 首次發現「${info.label}」！+10 星星，已經加進你的分數囉！</div>`;
+      } else {
+        bonusHtml = `<div style="padding:10px 12px; border-radius:12px; background:#f1f5f9; border:2px solid #e2e8f0; font-weight:800; color:#64748b;">這艘船的發現獎勵已經領過囉，再看看小知識吧！</div>`;
+      }
+      document.getElementById("ship-title").textContent = `${info.icon} ${info.label} ・ 海上小知識`;
+      document.getElementById("ship-fact").innerHTML = `<strong>💡 ${fact.t}</strong><br>${fact.x}`;
+      document.getElementById("ship-bonus").innerHTML = bonusHtml;
+      document.getElementById("ship-modal").classList.add("open");
+    }
+
     function rebuildAll3DIslands() {
       // v7：舊物件只 remove 不 dispose 會一直吃顯示記憶體，越切越慢最後空白
       while (worldGroup.children.length > 0) {
@@ -2530,6 +2703,7 @@
         disposeObject3D(ch);
       }
       if (window.seagulls) window.seagulls = [];
+      if (window.ships) window.ships = [];
       windmillBlades = [];
       floatingObjects = [];
       interactiveTargets = [];
@@ -2812,6 +2986,8 @@
 
       // 生成海面上大大小小隨機飛翔與停棲樹梢的海鷗
       spawnSeagulls();
+      // v9：生成海面上航行的船隻（漁船、貨輪、工程船、拖船、軍艦、潛水艇）
+      spawnShips();
     }
 
     function focusIslandCamera(idx, instant = false) {
@@ -2909,6 +3085,8 @@
         } else if (data.action === "chest") {
           if (data.islandIdx !== currentIslandIdx) switchIsland(data.islandIdx);
           openIslandChest();
+        } else if (data.action === "ship") {
+          showShipInfo(data.shipId);
         }
       }
     }
@@ -2998,6 +3176,25 @@
               gull.lookAt(lookTarget);
             }
           }
+        });
+      }
+
+      // v9：船隻沿航道航行、上下起伏、左右輕搖；到航道盡頭就轉向
+      if (window.ships && window.ships.length > 0) {
+        window.ships.forEach((ship) => {
+          const ud = ship.userData;
+          const step = ud.speed * ud.dir;
+          if (ud.axis === "x") {
+            ship.position.x += step;
+            if (ship.position.x > ud.max) { ud.dir = -1; ship.rotation.y = Math.PI; }
+            if (ship.position.x < ud.min) { ud.dir = 1; ship.rotation.y = 0; }
+          } else {
+            ship.position.z += step;
+            if (ship.position.z > ud.max) { ud.dir = -1; ship.rotation.y = Math.PI / 2; }
+            if (ship.position.z < ud.min) { ud.dir = 1; ship.rotation.y = -Math.PI / 2; }
+          }
+          ship.position.y = ud.baseY + Math.sin(t * 1.4 + ud.phase) * (ud.type === "sub" ? 0.08 : 0.15);
+          ship.rotation.z = Math.sin(t * 1.1 + ud.phase) * 0.03;
         });
       }
 
