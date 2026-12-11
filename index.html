@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v6 安全版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -356,10 +356,11 @@
             <input type="text" id="login-seat" placeholder="例如：1" />
           </div>
           <div class="id-field">
-            <label>探險家姓名</label>
-            <input type="text" id="login-name" placeholder="請輸入姓名..." onkeydown="if(event.key==='Enter') startAdventureFromLogin()" />
+            <label>探險家代號（暱稱）</label>
+            <input type="text" id="login-name" placeholder="例如：小海豚（不要寫全名）" onkeydown="if(event.key==='Enter') startAdventureFromLogin()" />
           </div>
         </div>
+        <div style="font-size:11px;color:#64748b;font-weight:700;margin-top:8px;">🔒 只用班級＋座號辨識學生，代號請用暱稱，不要寫全名。雲端不會上傳姓名。</div>
       </div>
 
       <!-- 步驟三：選擇探險職業 -->
@@ -394,7 +395,7 @@
       <div class="avatar-badge" id="avatar-icon">🔭</div>
       <div class="player-info-main">
         <div class="player-name-row">
-          <span id="player-name-display">701班 1號 李曉千</span>
+          <span id="player-name-display">701班 1號</span>
           <span class="role-tag" id="player-career-display">自然觀察家</span>
           <span class="sync-dot online" id="sync-dot" title="雲端同步狀態"></span>
         </div>
@@ -486,8 +487,8 @@
           <input type="text" id="edit-seat" placeholder="1" />
         </div>
         <div class="id-field">
-          <label>探險家姓名</label>
-          <input type="text" id="edit-name" placeholder="輸入姓名..." />
+          <label>探險家代號（暱稱）</label>
+          <input type="text" id="edit-name" placeholder="例如：小海豚（不要寫全名）" />
         </div>
       </div>
       <div class="form-group">
@@ -515,13 +516,24 @@
 
       <div id="admin-login-box">
         <div class="form-group">
-          <label>請輸入教師管理密碼（預設：0988611662 或 1234）</label>
+          <label>請輸入教師管理密碼</label>
+          <div style="font-size:12px;color:#64748b;font-weight:700;margin:4px 0 8px;">🔒 密碼不在網頁上顯示，請見老師保管的筆記。連錯 5 次會鎖定 5 分鐘。</div>
           <input type="password" id="admin-pwd-input" class="form-control" placeholder="輸入密碼..." onkeydown="if(event.key==='Enter') verifyAdmin()" />
         </div>
         <button class="btn-primary" onclick="verifyAdmin()">🔓 登入管理後台</button>
       </div>
 
       <div id="admin-panel-box" style="display:none;">
+        <div style="background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:12px;margin-bottom:12px;">
+          <strong style="font-size:14px;color:#92400e;">🔐 更換管理密碼</strong>
+          <div style="font-size:12px;color:#92400e;font-weight:700;margin:4px 0 8px;">新密碼至少 8 字元。更換後請到「☁️ Firebase 雲端與匯出」分頁按「下載已綁定雲端的完整 HTML 檔」備份，否則換電腦會回到舊密碼。</div>
+          <div class="form-grid">
+            <div class="form-group"><label>舊密碼</label><input type="password" id="admin-old-pwd" class="form-control" placeholder="輸入舊密碼" autocomplete="off" /></div>
+            <div class="form-group"><label>新密碼（至少 8 字元）</label><input type="password" id="admin-new-pwd" class="form-control" placeholder="輸入新密碼" autocomplete="off" /></div>
+          </div>
+          <div class="form-group"><label>確認新密碼</label><input type="password" id="admin-new-pwd2" class="form-control" placeholder="再輸入一次新密碼" autocomplete="off" /></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary btn-warning" onclick="changeAdminPassword()">🔐 更換管理密碼</button><button class="btn-primary btn-secondary" onclick="adminLogout()">🚪 登出後台</button></div>
+        </div>
         <div class="tab-bar">
           <button class="tab-btn active" onclick="switchAdminTab('tab-manage', this)">🏝️ 現有島嶼與批次匯入</button>
           <button class="tab-btn" onclick="switchAdminTab('tab-create', this)">➕ 一鍵自動新增島嶼</button>
@@ -634,6 +646,10 @@
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn-primary" onclick="saveFirebaseConfig()">☁️ 儲存設定並立即連線</button>
             <button class="btn-primary btn-warning" onclick="downloadBoundHTML()">💾 下載已綁定雲端的完整 HTML 檔</button>
+          </div>
+          <div style="background:#f0f9ff;border:2px solid #bae6fd;border-radius:14px;padding:12px;margin-top:12px;">
+            <strong style="font-size:14px;color:#0369a1;">🛡️ Firebase Rules（v6 必做）</strong>
+            <div style="font-size:13px;color:#334155;font-weight:700;line-height:1.6;margin-top:6px;">1. 到 Firebase Console → Realtime Database → 規則，貼上隨附的 <code>firebase-rules.json</code> 後按發佈。<br/>2. 規則重點：排行榜 <code>sci3d/scores/班級_座號</code> 只准寫入班級、座號、顯示名稱、暱稱、頭像、職業、分數、郵票數、更新時間，<b>含 name / rawName 的寫入會被擋下</b>；題庫 <code>sci3d/islands</code> 設為唯讀，學生端無法覆蓋題庫，老師改題請用下載 HTML 再上傳的方式更新。<br/>3. apiKey 寫在設定裡不是密碼，真正保護靠 Rules，不要只靠隱藏設定。</div>
           </div>
         </div>
       </div>
@@ -890,11 +906,12 @@
     let currentIslandIdx = 2; // 預設聚焦在四上聲光奇幻島（並可一眼看見周圍所有島嶼與飛船看板）
     if (currentIslandIdx >= islandsData.length) currentIslandIdx = 0;
 
+    // v6 安全版：不再儲存全名。name 只存「班級+座號+暱稱」的顯示名稱，雲端只用 班級_座號 當 key。
     let playerState = JSON.parse(localStorage.getItem("sci3d_player_v4")) || {
       classNum: "701",
       seatNum: "1",
-      rawName: "李曉千",
-      name: "701班 1號 李曉千",
+      nickname: "",
+      name: "701班 1號",
       career: "自然觀察家",
       avatar: "🔭",
       score: 0,
@@ -905,6 +922,49 @@
     let selectedLoginIslandIdx = 0;
     let selectedLoginCareer = "自然觀察家";
     let selectedLoginIcon = "🔭";
+
+    // ---- v6 安全機制：管理密碼只存 SHA-256 雜湊，不存明文 ----
+    // 雜湊對應的新密碼只在老師的對話紀錄中，不寫進這個檔案。請勿把密碼貼進 HTML 或 Sites 說明。
+    const ADMIN_PASSWORD_HASH_DEFAULT = "78ce83903b94f7fdb1e5506845ed6ab9b167c6eada3a7aff3c50f1decdb2352d";
+    const ADMIN_HASH_KEY = "sci3d_admin_hash_v1";
+    const ADMIN_LOCK_KEY = "sci3d_admin_lock_v1";
+    const ADMIN_FAIL_KEY = "sci3d_admin_fail_v1";
+    async function sha256Hex(text) {
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) {}
+      // 非 https 環境備援：簡易雜湊（不建議正式使用，Sites 是 https 所以正常會走上面）
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) { const ch = text.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+    }
+    function getAdminHash() { try { return localStorage.getItem(ADMIN_HASH_KEY) || ADMIN_PASSWORD_HASH_DEFAULT; } catch (e) { return ADMIN_PASSWORD_HASH_DEFAULT; } }
+    function getDisplayName(c, s, n) {
+      const cls = String(c || "").trim(); const seat = String(s || "").trim(); const nick = String(n || "").trim().slice(0, 10);
+      if (cls && seat) return nick ? `${cls}班 ${seat}號 ${nick}` : `${cls}班 ${seat}號`;
+      if (cls) return nick ? `${cls}班 ${nick}` : `${cls}班`;
+      if (seat) return nick ? `${seat}號 ${nick}` : `${seat}號`;
+      return nick || "科學探險家";
+    }
+    function getCloudStudentKey() {
+      const c = String(playerState.classNum || "").trim(); const s = String(playerState.seatNum || "").trim();
+      return (c && s) ? `${c}_${s}`.replace(/[^A-Za-z0-9_]/g, "_") : "student";
+    }
+    // 舊資料遷移：刪掉 rawName / 全名，改為班級+座號顯示
+    (function migratePlayerStateV6() {
+      try {
+        if (playerState.rawName) delete playerState.rawName;
+        if (playerState.nickname === undefined) playerState.nickname = "";
+        playerState.nickname = String(playerState.nickname || "").trim().slice(0, 10);
+        playerState.name = getDisplayName(playerState.classNum, playerState.seatNum, playerState.nickname);
+        if (typeof saveLocalState === "function") saveLocalState();
+      } catch (e) {}
+    })();
 
     let embeddedFirebaseConfig = null;
     let firebaseApp = null;
@@ -987,9 +1047,8 @@
             saveLocalState();
             renderAllUI();
             rebuildAll3DIslands();
-          } else if (isCloudConnected) {
-            db.ref("sci3d/islands").set(islandsData);
           }
+          // v6：題庫在 Rules 設為唯讀，不再由學生端自動寫回雲端，避免覆蓋老師題庫。
         });
       } catch (e) {
         console.warn("Firebase init warning:", e);
@@ -999,20 +1058,37 @@
     function pushIslandsToCloud() {
       saveLocalState();
       if (db && isCloudConnected) {
-        db.ref("sci3d/islands").set(islandsData);
+        const p = db.ref("sci3d/islands").set(islandsData);
+        if (p && p.catch) p.catch((e) => {
+          console.warn("pushIslands blocked:", e && e.code);
+          if (e && e.code === "PERMISSION_DENIED") showToast("🔒 雲端題庫已設為唯讀（Firebase Rules），請用下載 HTML 的方式更新題庫。");
+        });
       }
     }
 
     function pushScoreToCloud() {
       saveLocalState();
       if (db && isCloudConnected) {
-        const safeKey = playerState.name.replace(/[.#$\[\]\/]/g, "_") || "student";
-        db.ref("sci3d/scores/" + safeKey).set({
-          name: playerState.name,
+        const cls = String(playerState.classNum || "").trim();
+        const seat = String(playerState.seatNum || "").trim();
+        if (!cls || !seat) return;
+        const safeKey = getCloudStudentKey();
+        // v6：刻意不含 name / rawName。Firebase Rules 也會擋下含這兩個欄位的寫入。
+        const payload = {
+          classNum: cls,
+          seatNum: seat,
+          displayName: getDisplayName(cls, seat, playerState.nickname || ""),
+          nickname: String(playerState.nickname || "").slice(0, 10),
           avatar: playerState.avatar || "🧑‍🚀",
-          score: playerState.score,
-          stampsCount: Object.keys(playerState.stamps).length,
+          career: playerState.career || "自然觀察家",
+          score: Math.max(0, Math.min(10000, Number(playerState.score) || 0)),
+          stampsCount: Object.keys(playerState.stamps || {}).length,
           updatedAt: Date.now()
+        };
+        const p = db.ref("sci3d/scores/" + safeKey).set(payload);
+        if (p && p.catch) p.catch((e) => {
+          console.warn("pushScore blocked:", e && e.code);
+          if (e && e.code === "PERMISSION_DENIED") showToast("☁️ 雲端寫入被 Rules 擋下，請確認已套用新的 firebase-rules.json");
         });
       }
     }
@@ -1800,13 +1876,8 @@
     }
 
     function formatPlayerFullName(c, s, n) {
-      const cls = (c || "").trim();
-      const seat = (s || "").trim();
-      const nm = (n || "").trim() || "科學探險家";
-      if (cls && seat) return `${cls}班 ${seat}號 ${nm}`;
-      if (cls) return `${cls}班 ${nm}`;
-      if (seat) return `${seat}號 ${nm}`;
-      return nm;
+      // v6：n 是暱稱（可空白），不再是全名；顯示一律是班級+座號，暱稱只作附加
+      return getDisplayName(c, s, n);
     }
 
     function renderLoginIslands() {
@@ -1848,16 +1919,16 @@
     function startAdventureFromLogin() {
       const cls = document.getElementById("login-class").value.trim();
       const seat = document.getElementById("login-seat").value.trim();
-      const nm = document.getElementById("login-name").value.trim();
-      if (!nm) {
-        showToast("⚠️ 請先輸入探險家姓名再出發喔！");
-        document.getElementById("login-name").focus();
+      const nick = document.getElementById("login-name").value.trim().slice(0, 10);
+      if (!cls || !seat) {
+        showToast("⚠️ 請先輸入班級和座號再出發喔！代號可以空白。");
+        if (!cls) document.getElementById("login-class").focus(); else document.getElementById("login-seat").focus();
         return;
       }
       playerState.classNum = cls;
       playerState.seatNum = seat;
-      playerState.rawName = nm;
-      playerState.name = formatPlayerFullName(cls, seat, nm);
+      playerState.nickname = nick;
+      playerState.name = formatPlayerFullName(cls, seat, nick);
       playerState.career = selectedLoginCareer;
       playerState.avatar = selectedLoginIcon;
 
@@ -1874,7 +1945,7 @@
       closeModal("profile-modal");
       document.getElementById("login-class").value = playerState.classNum || "";
       document.getElementById("login-seat").value = playerState.seatNum || "";
-      document.getElementById("login-name").value = playerState.rawName || "";
+      document.getElementById("login-name").value = playerState.nickname || "";
       selectedLoginIslandIdx = currentIslandIdx;
       renderLoginIslands();
       document.getElementById("login-overlay").classList.remove("hidden");
@@ -2238,13 +2309,14 @@
         box.innerHTML = "⏳ 正在從 Firebase 雲端讀取全班排行榜...";
         db.ref("sci3d/scores").orderByChild("score").limitToLast(15).once("value", (snap) => {
           const list = [];
-          snap.forEach((child) => { list.push(child.val()); });
+          snap.forEach((child) => { const v = child.val() || {}; delete v.name; delete v.rawName; if (!v.displayName && v.classNum) v.displayName = getDisplayName(v.classNum, v.seatNum, v.nickname || ""); list.push(v); });
           list.reverse();
           renderLeaderboardList(list);
         });
       } else {
         renderLeaderboardList([{
-          name: playerState.name,
+          displayName: playerState.name,
+          nickname: playerState.nickname || "",
           avatar: playerState.avatar,
           score: playerState.score,
           stampsCount: Object.keys(playerState.stamps).length
@@ -2261,7 +2333,7 @@
       }
       box.innerHTML = list.map((item, idx) => `
         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#f8fafc; border-radius:12px; margin-bottom:8px; border:2px solid #e2e8f0;">
-          <div><strong>#${idx + 1} ${item.avatar || "🧑‍🚀"} ${item.name}</strong> <span style="font-size:12px;color:#64748b;font-weight:800;">（📮 ${item.stampsCount || 0} 枚郵票）</span></div>
+          <div><strong>#${idx + 1} ${item.avatar || "🧑‍🚀"} ${item.displayName || (item.classNum ? `${item.classNum}班 ${item.seatNum}號` : "科學探險家")}</strong> <span style="font-size:12px;color:#64748b;font-weight:800;">（📮 ${item.stampsCount || 0} 枚郵票）</span></div>
           <div style="color:#d97706; font-weight:900;">⭐ ${item.score} 分</div>
         </div>
       `).join("");
@@ -2270,7 +2342,7 @@
     function openProfileModal() {
       document.getElementById("edit-class").value = playerState.classNum || "";
       document.getElementById("edit-seat").value = playerState.seatNum || "";
-      document.getElementById("edit-name").value = playerState.rawName || "";
+      document.getElementById("edit-name").value = playerState.nickname || "";
       document.getElementById("profile-modal").classList.add("open");
     }
 
@@ -2286,15 +2358,15 @@
     function savePlayerName() {
       const cls = document.getElementById("edit-class").value.trim();
       const seat = document.getElementById("edit-seat").value.trim();
-      const nm = document.getElementById("edit-name").value.trim();
-      if (!nm) {
-        showToast("⚠️ 請輸入探險家姓名！");
+      const nick = document.getElementById("edit-name").value.trim().slice(0, 10);
+      if (!cls || !seat) {
+        showToast("⚠️ 請輸入班級和座號！");
         return;
       }
       playerState.classNum = cls;
       playerState.seatNum = seat;
-      playerState.rawName = nm;
-      playerState.name = formatPlayerFullName(cls, seat, nm);
+      playerState.nickname = nick;
+      playerState.name = formatPlayerFullName(cls, seat, nick);
       renderHUD();
       pushScoreToCloud();
       closeModal("profile-modal");
@@ -2312,19 +2384,65 @@
 
     function openAdminModal() {
       document.getElementById("admin-modal").classList.add("open");
+      // v6：每次開啟先回到登入畫面，除非剛登入成功（panel 已顯示）
+      const panel = document.getElementById("admin-panel-box");
+      if (panel && panel.style.display !== "block") {
+        document.getElementById("admin-login-box").style.display = "block";
+        panel.style.display = "none";
+      }
       renderAdminIslandsList();
     }
 
-    function verifyAdmin() {
+    async function verifyAdmin() {
       const pwd = document.getElementById("admin-pwd-input").value.trim();
-      if (pwd === "0988611662" || pwd === "1234") {
-        document.getElementById("admin-login-box").style.display = "none";
-        document.getElementById("admin-panel-box").style.display = "block";
-        renderAdminIslandsList();
-        showToast("🔓 已登入教師管理後台");
-      } else {
-        showToast("❌ 管理密碼錯誤！");
-      }
+      if (!pwd) { showToast("⚠️ 請輸入管理密碼！"); return; }
+      try {
+        const lockUntil = Number(localStorage.getItem(ADMIN_LOCK_KEY) || 0);
+        if (lockUntil && Date.now() < lockUntil) {
+          const sec = Math.ceil((lockUntil - Date.now()) / 1000);
+          showToast(`🔒 已鎖定，請 ${sec} 秒後再試。`);
+          return;
+        }
+        const hash = await sha256Hex(pwd);
+        if (hash === getAdminHash()) {
+          localStorage.removeItem(ADMIN_FAIL_KEY);
+          localStorage.removeItem(ADMIN_LOCK_KEY);
+          document.getElementById("admin-pwd-input").value = "";
+          document.getElementById("admin-login-box").style.display = "none";
+          document.getElementById("admin-panel-box").style.display = "block";
+          renderAdminIslandsList();
+          showToast("🔓 已登入教師管理後台");
+        } else {
+          const fails = (Number(localStorage.getItem(ADMIN_FAIL_KEY) || 0) || 0) + 1;
+          localStorage.setItem(ADMIN_FAIL_KEY, String(fails));
+          if (fails >= 5) {
+            localStorage.setItem(ADMIN_LOCK_KEY, String(Date.now() + 5 * 60 * 1000));
+            localStorage.setItem(ADMIN_FAIL_KEY, "0");
+            showToast("🔒 連錯 5 次，已鎖定 5 分鐘。");
+          } else {
+            showToast(`❌ 管理密碼錯誤！（第 ${fails} / 5 次）`);
+          }
+        }
+      } catch (e) { showToast("❌ 驗證發生錯誤，請重整再試。"); }
+    }
+    async function changeAdminPassword() {
+      const oldPwd = document.getElementById("admin-old-pwd").value.trim();
+      const newPwd = document.getElementById("admin-new-pwd").value.trim();
+      const newPwd2 = document.getElementById("admin-new-pwd2").value.trim();
+      if (!oldPwd || !newPwd) { showToast("⚠️ 請輸入舊密碼和新密碼！"); return; }
+      if (newPwd.length < 8) { showToast("⚠️ 新密碼至少 8 字元！"); return; }
+      if (newPwd !== newPwd2) { showToast("⚠️ 兩次新密碼不一致！"); return; }
+      if (await sha256Hex(oldPwd) !== getAdminHash()) { showToast("❌ 舊密碼錯誤！"); return; }
+      if (oldPwd === newPwd) { showToast("⚠️ 新密碼不能和舊密碼相同！"); return; }
+      localStorage.setItem(ADMIN_HASH_KEY, await sha256Hex(newPwd));
+      document.getElementById("admin-old-pwd").value = ""; document.getElementById("admin-new-pwd").value = ""; document.getElementById("admin-new-pwd2").value = "";
+      showToast("✅ 管理密碼已更換！請記得下載 HTML 備份，否則換電腦會回到舊密碼。");
+    }
+    function adminLogout() {
+      document.getElementById("admin-panel-box").style.display = "none";
+      document.getElementById("admin-login-box").style.display = "block";
+      document.getElementById("admin-pwd-input").value = "";
+      showToast("🚪 已登出教師管理後台");
     }
 
     function switchAdminTab(tabId, btnEl) {
@@ -2570,6 +2688,10 @@
     function downloadBoundHTML() {
       const cfg = embeddedFirebaseConfig || JSON.parse(localStorage.getItem("sci3d_firebase_cfg") || "null");
       let htmlSource = document.documentElement.outerHTML;
+      const customHash = localStorage.getItem(ADMIN_HASH_KEY);
+      if (customHash) {
+        htmlSource = htmlSource.replace(/const ADMIN_PASSWORD_HASH_DEFAULT = "[a-f0-9]+";/, `const ADMIN_PASSWORD_HASH_DEFAULT = "${customHash}";`);
+      }
       if (cfg) {
         htmlSource = htmlSource.replace(
           "let embeddedFirebaseConfig = null;",
@@ -2594,7 +2716,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("login-class").value = playerState.classNum || "701";
       document.getElementById("login-seat").value = playerState.seatNum || "1";
-      document.getElementById("login-name").value = playerState.rawName || "李曉千";
+      document.getElementById("login-name").value = playerState.nickname || "";
       selectedLoginCareer = playerState.career || "自然觀察家";
       selectedLoginIcon = playerState.avatar || "🔭";
       renderAllUI();
