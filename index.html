@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v7 修復版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v8 修復版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -318,7 +318,7 @@
   </style>
 </head>
 <body>
-  <div id="canvas-container"><canvas width="1912" height="956" style="display: block; width: 1912px; height: 956px;"></canvas></div>
+  <div id="canvas-container"></div>
   <div id="lightning-flash" style="opacity: 0;"></div>
   <div id="toast" style="display: none;">🔓 已登入教師管理後台</div>
 
@@ -2314,6 +2314,11 @@
     }
     function init3DScene() {
       const container = document.getElementById("canvas-container");
+      // v8：若檔案裡殘留舊的 canvas（後台下載綁定版時把即時畫布一起存進來），
+      // 先清掉再掛新的，否則新的畫布會被擠到畫面外，只剩一片藍。
+      // 已經初始化過就直接回來，避免重複建立第二個 renderer。
+      if (renderer) return;
+      container.innerHTML = "";
       if (typeof THREE === "undefined") {
         container.innerHTML = "<div style='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:800;color:#0f172a;'>⚠️ 3D 引擎（Three.js）載入失敗，請檢查網路後重新整理。<br>若學校網路擋 CDN，請改用手機熱點或一般視窗再試一次。</div>";
         return;
@@ -3860,7 +3865,13 @@
 
     function downloadBoundHTML() {
       const cfg = embeddedFirebaseConfig || JSON.parse(localStorage.getItem("sci3d_firebase_cfg") || "null");
-      let htmlSource = document.documentElement.outerHTML;
+      // v8：下載前先在複本裡清掉 #canvas-container 裡的即時畫布。
+      // 直接存 documentElement.outerHTML 會把當下的 WebGL 畫布一起存進去，
+      // 但畫布內容存不下來，下次開那個檔案就會只剩一片藍、看不到島嶼。
+      const docClone = document.documentElement.cloneNode(true);
+      const cc = docClone.querySelector("#canvas-container");
+      if (cc) cc.innerHTML = "";
+      let htmlSource = docClone.outerHTML;
       const customHash = localStorage.getItem(ADMIN_HASH_KEY);
       if (customHash) {
         htmlSource = htmlSource.replace(/const ADMIN_PASSWORD_HASH_DEFAULT = "[a-f0-9]+";/, `const ADMIN_PASSWORD_HASH_DEFAULT = "${customHash}";`);
