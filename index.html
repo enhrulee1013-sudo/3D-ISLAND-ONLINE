@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v6 安全版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v7 修復版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -1993,6 +1993,59 @@
     let selectedLoginCareer = "自然觀察家";
     let selectedLoginIcon = "🔭";
 
+    // ---- v7 修復：每位學生獨立本機進度 ----
+    // v6 只有一個 sci3d_player_v4，換班級座號只改身分不動分數，
+    // 第二位學生會沿用上一位的分數/郵票，還會上傳到雲端污染排行榜。
+    // v7 用班級_座號當 key，把每位學生的進度分開存，切換時先存舊的、
+    // 再載入新的（沒有就從 0 開始），同一位學生回來則恢復他自己的進度。
+    const PLAYER_MAP_KEY = "sci3d_players_by_key_v1";
+    function studentKeyFor(c, s) {
+      const cc = String(c || "").trim(); const ss = String(s || "").trim();
+      return (cc && ss) ? `${cc}_${ss}`.replace(/[^A-Za-z0-9_]/g, "_") : "";
+    }
+    function loadStoredPlayers() {
+      try { return JSON.parse(localStorage.getItem(PLAYER_MAP_KEY) || "{}") || {}; } catch (e) { return {}; }
+    }
+    function savePlayerToMap() {
+      try {
+        const k = studentKeyFor(playerState.classNum, playerState.seatNum);
+        if (!k) return;
+        const map = loadStoredPlayers();
+        map[k] = JSON.parse(JSON.stringify(playerState));
+        localStorage.setItem(PLAYER_MAP_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+    function switchPlayerTo(cls, seat, nick, career, avatar) {
+      const oldKey = studentKeyFor(playerState.classNum, playerState.seatNum);
+      const newKey = studentKeyFor(cls, seat);
+      if (oldKey && newKey && oldKey !== newKey) savePlayerToMap();
+      if (newKey && newKey !== oldKey) {
+        const saved = loadStoredPlayers()[newKey];
+        if (saved && typeof saved.score === "number") {
+          playerState = JSON.parse(JSON.stringify(saved));
+          playerState.classNum = cls; playerState.seatNum = seat; playerState.nickname = nick;
+          playerState.name = formatPlayerFullName(cls, seat, nick);
+          if (career) playerState.career = career;
+          if (avatar) playerState.avatar = avatar;
+        } else {
+          playerState.classNum = cls; playerState.seatNum = seat; playerState.nickname = nick;
+          playerState.name = formatPlayerFullName(cls, seat, nick);
+          playerState.score = 0; playerState.stamps = {}; playerState.chests = {}; playerState.shieldUsed = {};
+          if (career) playerState.career = career;
+          if (avatar) playerState.avatar = avatar;
+        }
+      } else {
+        playerState.classNum = cls; playerState.seatNum = seat; playerState.nickname = nick;
+        playerState.name = formatPlayerFullName(cls, seat, nick);
+        if (career) playerState.career = career;
+        if (avatar) playerState.avatar = avatar;
+      }
+      if (!playerState.stamps) playerState.stamps = {};
+      if (!playerState.chests) playerState.chests = {};
+      if (!playerState.shieldUsed) playerState.shieldUsed = {};
+      saveLocalState(); savePlayerToMap();
+    }
+
     // ---- v6 安全機制：管理密碼只存 SHA-256 雜湊，不存明文 ----
     // 雜湊對應的新密碼只在老師的對話紀錄中，不寫進這個檔案。請勿把密碼貼進 HTML 或 Sites 說明。
     const ADMIN_PASSWORD_HASH_DEFAULT = "7f2a09792be0ebd603bd4dc36449d45332e9e7c18aa3c4a9dea749217a5ecd68";
@@ -2052,6 +2105,8 @@
     function saveLocalState() {
       localStorage.setItem("sci3d_islands_v3", JSON.stringify(islandsData));
       localStorage.setItem("sci3d_player_v4", JSON.stringify(playerState));
+      // v7：同時寫入每位學生獨立進度表（switchPlayerTo 會用它恢復）
+      try { if (typeof savePlayerToMap === "function") savePlayerToMap(); } catch (e) {}
     }
 
     // ==========================================
@@ -2244,8 +2299,25 @@
       ctx.closePath();
     }
 
+    // ---- v7 修復：釋放 3D 資源，避免重建越切越慢、最後空白 ----
+    function disposeObject3D(obj) {
+      if (!obj) return;
+      obj.traverse((o) => {
+        if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+        const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+        mats.forEach((m) => {
+          if (!m) return;
+          if (m.map) { try { m.map.dispose(); } catch (e) {} }
+          try { m.dispose(); } catch (e) {}
+        });
+      });
+    }
     function init3DScene() {
       const container = document.getElementById("canvas-container");
+      if (typeof THREE === "undefined") {
+        container.innerHTML = "<div style='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:800;color:#0f172a;'>⚠️ 3D 引擎（Three.js）載入失敗，請檢查網路後重新整理。<br>若學校網路擋 CDN，請改用手機熱點或一般視窗再試一次。</div>";
+        return;
+      }
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x38bdf8);
       scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0065);
@@ -2253,9 +2325,15 @@
       camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 400);
       camera.position.set(0, 17, 30);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      } catch (e) {
+        container.innerHTML = "<div style='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:800;color:#0f172a;'>⚠️ 這台裝置無法建立 WebGL 畫面，請換一台電腦或瀏覽器再試。</div>";
+        return;
+      }
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      // v7：pixelRatio 上限由 2 降到 1.5，手機與舊電腦明顯變順，畫質差異很小
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       container.appendChild(renderer.domElement);
 
       ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
@@ -2344,6 +2422,9 @@
       });
 
       rebuildAll3DIslands();
+      if (!worldGroup || worldGroup.children.length === 0) {
+        showToast("⚠️ 3D 島嶼沒有建立成功，請重新整理一次。");
+      }
       focusIslandCamera(currentIslandIdx, true);
       startAutoWeatherCycle();
       animate();
@@ -2437,9 +2518,13 @@
     }
 
     function rebuildAll3DIslands() {
+      // v7：舊物件只 remove 不 dispose 會一直吃顯示記憶體，越切越慢最後空白
       while (worldGroup.children.length > 0) {
-        worldGroup.remove(worldGroup.children[0]);
+        const ch = worldGroup.children[0];
+        worldGroup.remove(ch);
+        disposeObject3D(ch);
       }
+      if (window.seagulls) window.seagulls = [];
       windmillBlades = [];
       floatingObjects = [];
       interactiveTargets = [];
@@ -2736,7 +2821,11 @@
     function resetCameraView() {
       camAzimuth = 0;
       camDistance = 30;
-      focusIslandCamera(currentIslandIdx, false);
+      // v7：立即對焦（instant），不再只靠每幀慢慢 lerp，動畫停住時按了也有反應
+      focusIslandCamera(currentIslandIdx, true);
+      if (typeof renderer !== "undefined" && renderer && scene && camera) {
+        try { renderer.render(scene, camera); } catch (e) {}
+      }
       showToast("🎥 已重置為島嶼正面最佳視角");
     }
 
@@ -2755,11 +2844,15 @@
 
       if (weatherParticles) {
         scene.remove(weatherParticles);
+        // v7：舊粒子只 remove 不 dispose，每 45 秒自動換天氣就會漏一次
+        try { if (weatherParticles.geometry) weatherParticles.geometry.dispose(); } catch (e) {}
+        try { if (weatherParticles.material) weatherParticles.material.dispose(); } catch (e) {}
         weatherParticles = null;
       }
 
       if (cfg.particle !== "none") {
-        const count = cfg.particle === "rain" ? 900 : 550;
+        // v7：粒子數下修（雨 900→500、其他 550→350），效能優先
+        const count = cfg.particle === "rain" ? 500 : 350;
         const geo = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
@@ -2933,7 +3026,9 @@
         }, 120);
       }
 
-      renderer.render(scene, camera);
+      if (renderer && scene && camera) {
+        try { renderer.render(scene, camera); } catch (e) { /* v7：單幀渲染失敗不中斷動畫迴圈 */ }
+      }
     }
 
     // ==========================================
@@ -2995,12 +3090,8 @@
         if (!cls) document.getElementById("login-class").focus(); else document.getElementById("login-seat").focus();
         return;
       }
-      playerState.classNum = cls;
-      playerState.seatNum = seat;
-      playerState.nickname = nick;
-      playerState.name = formatPlayerFullName(cls, seat, nick);
-      playerState.career = selectedLoginCareer;
-      playerState.avatar = selectedLoginIcon;
+      // v7：換到不同班級座號時，載入該生的進度（沒有就從 0 開始），不再沿用上一位
+      switchPlayerTo(cls, seat, nick, selectedLoginCareer, selectedLoginIcon);
 
       currentIslandIdx = selectedLoginIslandIdx < islandsData.length ? selectedLoginIslandIdx : 0;
       document.getElementById("login-overlay").classList.add("hidden");
@@ -3433,18 +3524,28 @@
         showToast("⚠️ 請輸入班級和座號！");
         return;
       }
-      playerState.classNum = cls;
-      playerState.seatNum = seat;
-      playerState.nickname = nick;
-      playerState.name = formatPlayerFullName(cls, seat, nick);
+      // v7：同上，換身分就切換到該生的獨立進度
+      switchPlayerTo(cls, seat, nick, playerState.career, playerState.avatar);
       renderHUD();
       pushScoreToCloud();
       closeModal("profile-modal");
       showToast(`✅ 已更新左上角資訊：${playerState.name}（${playerState.career}）`);
     }
 
+    // ---- v7 修復：後台關閉即登出 ----
+    let adminSessionActive = false;
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
+      if (id === "admin-modal") {
+        // v7：按 ✕ 關掉就是登出，下次再開一定要重新輸密碼
+        adminSessionActive = false;
+        const p = document.getElementById("admin-panel-box");
+        const l = document.getElementById("admin-login-box");
+        if (p) p.style.display = "none";
+        if (l) l.style.display = "block";
+        const inp = document.getElementById("admin-pwd-input");
+        if (inp) inp.value = "";
+      }
     }
 
     // ==========================================
@@ -3454,12 +3555,12 @@
 
     function openAdminModal() {
       document.getElementById("admin-modal").classList.add("open");
-      // v6：每次開啟先回到登入畫面，除非剛登入成功（panel 已顯示）
-      const panel = document.getElementById("admin-panel-box");
-      if (panel && panel.style.display !== "block") {
-        document.getElementById("admin-login-box").style.display = "block";
-        panel.style.display = "none";
-      }
+      // v7：每次開啟一律回到密碼登入畫面（關閉即登出，所以不會直接進面板）
+      adminSessionActive = false;
+      document.getElementById("admin-login-box").style.display = "block";
+      document.getElementById("admin-panel-box").style.display = "none";
+      const inp = document.getElementById("admin-pwd-input");
+      if (inp) inp.value = "";
       renderAdminIslandsList();
     }
 
@@ -3475,6 +3576,7 @@
         }
         const hash = await sha256Hex(pwd);
         if (hash === getAdminHash()) {
+          adminSessionActive = true;
           localStorage.removeItem(ADMIN_FAIL_KEY);
           localStorage.removeItem(ADMIN_LOCK_KEY);
           document.getElementById("admin-pwd-input").value = "";
@@ -3509,6 +3611,7 @@
       showToast("✅ 管理密碼已更換！請記得下載 HTML 備份，否則換電腦會回到舊密碼。");
     }
     function adminLogout() {
+      adminSessionActive = false;
       document.getElementById("admin-panel-box").style.display = "none";
       document.getElementById("admin-login-box").style.display = "block";
       document.getElementById("admin-pwd-input").value = "";
@@ -3784,13 +3887,25 @@
     // 10. 啟動初始化
     // ==========================================
     window.addEventListener("DOMContentLoaded", () => {
+      // v7：開機一定先顯示學生登入，後台絕不自動開
+      document.getElementById("login-overlay").classList.remove("hidden");
+      document.getElementById("admin-modal").classList.remove("open");
       document.getElementById("login-class").value = playerState.classNum || "701";
       document.getElementById("login-seat").value = playerState.seatNum || "1";
       document.getElementById("login-name").value = playerState.nickname || "";
       selectedLoginCareer = playerState.career || "自然觀察家";
       selectedLoginIcon = playerState.avatar || "🔭";
       renderAllUI();
-      init3DScene();
+      // v7：若 cdnjs 的 Three.js 被學校網路或追蹤防護擋掉，改從 jsdelivr 補載一次
+      if (typeof THREE === "undefined") {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js";
+        s.onload = () => { init3DScene(); };
+        s.onerror = () => { init3DScene(); };
+        document.head.appendChild(s);
+      } else {
+        init3DScene();
+      }
 
       const savedCfg = embeddedFirebaseConfig || JSON.parse(localStorage.getItem("sci3d_firebase_cfg") || "null");
       if (savedCfg) {
