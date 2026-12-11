@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<html lang="zh-TW"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v6 安全版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -319,12 +318,12 @@
   </style>
 </head>
 <body>
-  <div id="canvas-container"></div>
-  <div id="lightning-flash"></div>
-  <div id="toast"></div>
+  <div id="canvas-container"><canvas width="1912" height="956" style="display: block; width: 1912px; height: 956px;"></canvas></div>
+  <div id="lightning-flash" style="opacity: 0;"></div>
+  <div id="toast" style="display: none;">🔓 已登入教師管理後台</div>
 
   <!-- Original 3-Step Login Overlay (保留原本登入方式) -->
-  <div id="login-overlay">
+  <div id="login-overlay" class="hidden">
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
@@ -340,7 +339,55 @@
       <!-- 步驟一：選擇首航登陸島嶼 -->
       <div class="step-section step-blue">
         <div class="step-heading" id="login-step1-title">⛵ 步驟一：選擇首航登陸島嶼（目前共有 4 座島嶼）</div>
-        <div class="island-select-grid" id="login-island-grid"></div>
+        <div class="island-select-grid" id="login-island-grid">
+          <div class="island-opt-card selected" onclick="selectLoginIsland(0)">
+            <div class="island-opt-icon">🌬️</div>
+            <div class="island-opt-meta">
+              <div class="island-opt-title">
+                <span class="grade-pill">三上自然</span>
+                <span>奇妙的空氣島</span>
+                
+              </div>
+              <div class="island-opt-sub">單元：奇妙的空氣・5 大地標</div>
+            </div>
+          </div>
+        
+          <div class="island-opt-card " onclick="selectLoginIsland(1)">
+            <div class="island-opt-icon">🧪</div>
+            <div class="island-opt-meta">
+              <div class="island-opt-title">
+                <span class="grade-pill">三上自然</span>
+                <span>廚房裡的秘密島</span>
+                
+              </div>
+              <div class="island-opt-sub">單元：廚房裡的秘密・5 大地標</div>
+            </div>
+          </div>
+        
+          <div class="island-opt-card " onclick="selectLoginIsland(2)">
+            <div class="island-opt-icon">☀️</div>
+            <div class="island-opt-meta">
+              <div class="island-opt-title">
+                <span class="grade-pill">四上自然</span>
+                <span>聲光奇幻島</span>
+                <span class="new-pill">NEW</span>
+              </div>
+              <div class="island-opt-sub">單元：有趣的聲光現象・5 大地標</div>
+            </div>
+          </div>
+        
+          <div class="island-opt-card " onclick="selectLoginIsland(3)">
+            <div class="island-opt-icon">🧲</div>
+            <div class="island-opt-meta">
+              <div class="island-opt-title">
+                <span class="grade-pill">四上自然</span>
+                <span>電路能量島</span>
+                <span class="new-pill">NEW</span>
+              </div>
+              <div class="island-opt-sub">單元：好玩的電路・5 大地標</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 步驟二：登錄探險家身分 -->
@@ -349,15 +396,15 @@
         <div class="identity-grid">
           <div class="id-field">
             <label>班級</label>
-            <input type="text" id="login-class" placeholder="例如：401 或 701" />
+            <input type="text" id="login-class" placeholder="例如：401 或 701">
           </div>
           <div class="id-field">
             <label>座號</label>
-            <input type="text" id="login-seat" placeholder="例如：1" />
+            <input type="text" id="login-seat" placeholder="例如：1">
           </div>
           <div class="id-field">
             <label>探險家代號（暱稱）</label>
-            <input type="text" id="login-name" placeholder="例如：小海豚（不要寫全名）" onkeydown="if(event.key==='Enter') startAdventureFromLogin()" />
+            <input type="text" id="login-name" placeholder="例如：小海豚（不要寫全名）" onkeydown="if(event.key==='Enter') startAdventureFromLogin()">
           </div>
         </div>
         <div style="font-size:11px;color:#64748b;font-weight:700;margin-top:8px;">🔒 只用班級＋座號辨識學生，代號請用暱稱，不要寫全名。雲端不會上傳姓名。</div>
@@ -370,17 +417,17 @@
           <div class="career-card selected" data-career="自然觀察家" data-icon="🔭" onclick="selectLoginCareer(this)">
             <div class="career-icon">🔭</div>
             <div class="career-title">自然觀察家</div>
-            <div class="career-desc">藍色探險服<br/>每題 2 次提示</div>
+            <div class="career-desc">藍色探險服<br>每題 2 次提示</div>
           </div>
           <div class="career-card" data-career="叢林尋寶家" data-icon="🧭" onclick="selectLoginCareer(this)">
             <div class="career-icon">🧭</div>
             <div class="career-title">叢林尋寶家</div>
-            <div class="career-desc">橘色探險服<br/>寶箱雙倍星星</div>
+            <div class="career-desc">橘色探險服<br>寶箱雙倍星星</div>
           </div>
           <div class="career-card" data-career="小小發明家" data-icon="⚙️" onclick="selectLoginCareer(this)">
             <div class="career-icon">⚙️</div>
             <div class="career-title">小小發明家</div>
-            <div class="career-desc">金黃探險服<br/>答錯護盾 1 次</div>
+            <div class="career-desc">金黃探險服<br>答錯護盾 1 次</div>
           </div>
         </div>
       </div>
@@ -397,22 +444,22 @@
         <div class="player-name-row">
           <span id="player-name-display">701班 1號</span>
           <span class="role-tag" id="player-career-display">自然觀察家</span>
-          <span class="sync-dot online" id="sync-dot" title="雲端同步狀態"></span>
+          <span class="sync-dot online" id="sync-dot" title="🟢 Firebase 雲端即時連線中"></span>
         </div>
         <div class="player-stats-row">
-          <span>⭐ 星星：<strong id="score-display" style="color:#d97706;">0</strong></span>
-          <span>📮 本島郵票：<strong id="island-stamp-display" style="color:#0284c7;">0/5</strong></span>
-          <span>🌐 總蒐集：<strong id="total-stamp-display" style="color:#059669;">0/20</strong></span>
+          <span>⭐ 星星：<strong id="score-display" style="color:#d97706;">130</strong></span>
+          <span>📮 本島郵票：<strong id="island-stamp-display" style="color:#0284c7;">1/5</strong></span>
+          <span>🌐 總蒐集：<strong id="total-stamp-display" style="color:#059669;">1/20</strong></span>
         </div>
       </div>
     </div>
 
-    <div class="sail-bar" id="sail-bar"></div>
+    <div class="sail-bar" id="sail-bar"><span class="sail-label">⛵ 航行切換：</span><button class="sail-chip active">🌬️ [三上自然] 奇妙的空氣島</button><button class="sail-chip">🧪 [三上自然] 廚房裡的秘密島</button><button class="sail-chip">☀️ [四上自然] 聲光奇幻島</button><button class="sail-chip">🧲 [四上自然] 電路能量島</button></div>
   </div>
 
   <!-- Top Right: Action Buttons + Weather Toggle -->
   <div id="top-right-panel">
-    <button class="btn-top weather-btn" id="btn-weather-toggle" onclick="cycleWeatherManual()">☀️ 晴朗微風</button>
+    <button class="btn-top weather-btn" id="btn-weather-toggle" onclick="cycleWeatherManual()">❄️ 飄雪極光</button>
     <button class="btn-top" onclick="openLeaderboardModal()">🏆 即時排行榜</button>
     <button class="btn-top" onclick="openPassportModal()">📖 探險郵票冊</button>
     <button class="btn-top" onclick="resetCameraView()">🎥 重置視角</button>
@@ -426,25 +473,25 @@
   </div>
 
   <!-- Bottom Right Landmark Dock -->
-  <div id="bottom-right-dock"></div>
+  <div id="bottom-right-dock"><button class="lm-pill cleared">🫧 氣泡尋蹤港 ✓</button><button class="lm-pill">🥤 乾紙團潛水鐘 </button><button class="lm-pill">🎐 風車旋風嶺 </button><button class="lm-pill">🚀 空氣砲發射台 </button><button class="lm-pill">🌱 清新綠能燈塔 </button><button class="lm-pill chest-btn">🎁 單元寶箱</button></div>
 
   <!-- Quiz Modal -->
   <div class="modal-backdrop" id="quiz-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title" id="quiz-lm-title">📍 地標挑戰</div>
+        <div class="modal-title" id="quiz-lm-title">🫧 奇妙的空氣島 — 氣泡尋蹤港</div>
         <button class="btn-close" onclick="closeModal('quiz-modal')">✕</button>
       </div>
-      <div id="quiz-progress-text" style="font-size:13px; color:#64748b; font-weight:800; margin-bottom:8px;">第 1 / 4 題</div>
-      <span class="q-badge MC" id="quiz-type-badge">單選挑戰</span>
-      <div class="q-text" id="quiz-question-text">題目載入中...</div>
-      <div id="quiz-interactive-area"></div>
+      <div id="quiz-progress-text" style="font-size:13px; color:#64748b; font-weight:800; margin-bottom:8px;">關卡進度：第 4 / 4 題</div>
+      <span class="q-badge FILL" id="quiz-type-badge">🔑 關鍵字填空解密</span>
+      <div class="q-text" id="quiz-question-text">【空氣存在密碼解密】空氣看不見也摸不著，但在我們周圍的環境與物品孔隙中都充滿了空氣，這種特性稱為「無所○○」！（請輸入 2 個中文字）</div>
+      <div id="quiz-interactive-area"><input type="text" id="fill-answer-input" class="fill-input" placeholder="請在此輸入通關密碼..." onkeydown="if(event.key==='Enter') submitCurrentAnswer()"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
         <button class="btn-primary btn-secondary" onclick="showQuizHint()">💡 科學提示</button>
-        <button class="btn-primary btn-success" id="btn-submit-answer" onclick="submitCurrentAnswer()">✅ 送出答案</button>
-        <button class="btn-primary" id="btn-next-question" style="display:none;" onclick="nextQuestion()">➡️ 下一題</button>
+        <button class="btn-primary btn-success" id="btn-submit-answer" onclick="submitCurrentAnswer()" style="display: none;">✅ 送出答案</button>
+        <button class="btn-primary" id="btn-next-question" style="display: inline-flex;" onclick="nextQuestion()">🏅 領取地標紀念郵票！</button>
       </div>
-      <div class="feedback-box" id="quiz-feedback"></div>
+      <div class="feedback-box ok" id="quiz-feedback" style="display: block;">🎉 <strong>答對了！獲得 +20 探險星星！</strong><br>📘 <strong>科學解析：</strong>課本第77頁：空氣雖然看不見，但無所不在，充滿在我們的周圍。</div>
     </div>
   </div>
 
@@ -480,15 +527,15 @@
       <div class="identity-grid" style="margin-bottom:12px;">
         <div class="id-field">
           <label>班級</label>
-          <input type="text" id="edit-class" placeholder="701" />
+          <input type="text" id="edit-class" placeholder="701">
         </div>
         <div class="id-field">
           <label>座號</label>
-          <input type="text" id="edit-seat" placeholder="1" />
+          <input type="text" id="edit-seat" placeholder="1">
         </div>
         <div class="id-field">
           <label>探險家代號（暱稱）</label>
-          <input type="text" id="edit-name" placeholder="例如：小海豚（不要寫全名）" />
+          <input type="text" id="edit-name" placeholder="例如：小海豚（不要寫全名）">
         </div>
       </div>
       <div class="form-group">
@@ -507,42 +554,122 @@
   </div>
 
   <!-- Admin Modal -->
-  <div class="modal-backdrop" id="admin-modal">
+  <div class="modal-backdrop open" id="admin-modal">
     <div class="modal-card wide">
       <div class="modal-header">
         <div class="modal-title">🔐 教師管理後台（地形・氣候・批次匯入・雲端同步）</div>
         <button class="btn-close" onclick="closeModal('admin-modal')">✕</button>
       </div>
 
-      <div id="admin-login-box">
+      <div id="admin-login-box" style="display: none;">
         <div class="form-group">
           <label>請輸入教師管理密碼</label>
           <div style="font-size:12px;color:#64748b;font-weight:700;margin:4px 0 8px;">🔒 密碼不在網頁上顯示，請見老師保管的筆記。連錯 5 次會鎖定 5 分鐘。</div>
-          <input type="password" id="admin-pwd-input" class="form-control" placeholder="輸入密碼..." onkeydown="if(event.key==='Enter') verifyAdmin()" />
+          <input type="password" id="admin-pwd-input" class="form-control" placeholder="輸入密碼..." onkeydown="if(event.key==='Enter') verifyAdmin()">
         </div>
         <button class="btn-primary" onclick="verifyAdmin()">🔓 登入管理後台</button>
       </div>
 
-      <div id="admin-panel-box" style="display:none;">
+      <div id="admin-panel-box" style="display: block;">
         <div style="background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:12px;margin-bottom:12px;">
           <strong style="font-size:14px;color:#92400e;">🔐 更換管理密碼</strong>
           <div style="font-size:12px;color:#92400e;font-weight:700;margin:4px 0 8px;">新密碼至少 8 字元。更換後請到「☁️ Firebase 雲端與匯出」分頁按「下載已綁定雲端的完整 HTML 檔」備份，否則換電腦會回到舊密碼。</div>
           <div class="form-grid">
-            <div class="form-group"><label>舊密碼</label><input type="password" id="admin-old-pwd" class="form-control" placeholder="輸入舊密碼" autocomplete="off" /></div>
-            <div class="form-group"><label>新密碼（至少 8 字元）</label><input type="password" id="admin-new-pwd" class="form-control" placeholder="輸入新密碼" autocomplete="off" /></div>
+            <div class="form-group"><label>舊密碼</label><input type="password" id="admin-old-pwd" class="form-control" placeholder="輸入舊密碼" autocomplete="off"></div>
+            <div class="form-group"><label>新密碼（至少 8 字元）</label><input type="password" id="admin-new-pwd" class="form-control" placeholder="輸入新密碼" autocomplete="off"></div>
           </div>
-          <div class="form-group"><label>確認新密碼</label><input type="password" id="admin-new-pwd2" class="form-control" placeholder="再輸入一次新密碼" autocomplete="off" /></div>
+          <div class="form-group"><label>確認新密碼</label><input type="password" id="admin-new-pwd2" class="form-control" placeholder="再輸入一次新密碼" autocomplete="off"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary btn-warning" onclick="changeAdminPassword()">🔐 更換管理密碼</button><button class="btn-primary btn-secondary" onclick="adminLogout()">🚪 登出後台</button></div>
         </div>
         <div class="tab-bar">
-          <button class="tab-btn active" onclick="switchAdminTab('tab-manage', this)">🏝️ 現有島嶼與批次匯入</button>
+          <button class="tab-btn" onclick="switchAdminTab('tab-manage', this)">🏝️ 現有島嶼與批次匯入</button>
           <button class="tab-btn" onclick="switchAdminTab('tab-create', this)">➕ 一鍵自動新增島嶼</button>
-          <button class="tab-btn" onclick="switchAdminTab('tab-cloud', this)">☁️ Firebase 雲端與匯出</button>
+          <button class="tab-btn active" onclick="switchAdminTab('tab-cloud', this)">☁️ Firebase 雲端與匯出</button>
         </div>
 
         <!-- Tab 1: Existing Islands + Batch Import -->
-        <div id="tab-manage" class="tab-pane active">
-          <div id="existing-islands-list"></div>
+        <div id="tab-manage" class="tab-pane">
+          <div id="existing-islands-list">
+          <div class="island-manage-card">
+            <div>
+              <strong style="font-size:15px; color:#0284c7;">🌬️ [三上自然] 奇妙的空氣島</strong>
+              <div style="font-size:12px; color:#475569; margin-top:3px; font-weight:700;">
+                單元：奇妙的空氣 ｜ 總題數：<strong style="color:#059669;">20 題</strong> ｜ 氣候：sunny
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select class="form-control" style="padding:5px 8px; font-size:12px;" onchange="updateIslandTerrain(0, this.value)" title="自由切換 3D 地形">
+                <option value="atoll" selected="">🏝️ 環礁風車海灣</option>
+                <option value="volcano">🌋 雙峰火山島</option>
+                <option value="plateau">🏛️ 階梯陽光高原</option>
+                <option value="crystal">🔮 浮空紫晶群島</option>
+                <option value="glacier">❄️ 極地冰川峰</option>
+              </select>
+              <button class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="openBatchImportForIsland(0)">📥 批次貼入 / 匯入題庫</button>
+              <button class="btn-primary btn-danger" style="padding:6px 10px; font-size:12px;" onclick="deleteIsland(0)">🗑️</button>
+            </div>
+          </div>
+        
+          <div class="island-manage-card">
+            <div>
+              <strong style="font-size:15px; color:#0284c7;">🧪 [三上自然] 廚房裡的秘密島</strong>
+              <div style="font-size:12px; color:#475569; margin-top:3px; font-weight:700;">
+                單元：廚房裡的秘密 ｜ 總題數：<strong style="color:#059669;">20 題</strong> ｜ 氣候：sunset
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select class="form-control" style="padding:5px 8px; font-size:12px;" onchange="updateIslandTerrain(1, this.value)" title="自由切換 3D 地形">
+                <option value="atoll">🏝️ 環礁風車海灣</option>
+                <option value="volcano" selected="">🌋 雙峰火山島</option>
+                <option value="plateau">🏛️ 階梯陽光高原</option>
+                <option value="crystal">🔮 浮空紫晶群島</option>
+                <option value="glacier">❄️ 極地冰川峰</option>
+              </select>
+              <button class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="openBatchImportForIsland(1)">📥 批次貼入 / 匯入題庫</button>
+              <button class="btn-primary btn-danger" style="padding:6px 10px; font-size:12px;" onclick="deleteIsland(1)">🗑️</button>
+            </div>
+          </div>
+        
+          <div class="island-manage-card">
+            <div>
+              <strong style="font-size:15px; color:#0284c7;">☀️ [四上自然] 聲光奇幻島</strong>
+              <div style="font-size:12px; color:#475569; margin-top:3px; font-weight:700;">
+                單元：有趣的聲光現象 ｜ 總題數：<strong style="color:#059669;">20 題</strong> ｜ 氣候：sunny
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select class="form-control" style="padding:5px 8px; font-size:12px;" onchange="updateIslandTerrain(2, this.value)" title="自由切換 3D 地形">
+                <option value="atoll">🏝️ 環礁風車海灣</option>
+                <option value="volcano">🌋 雙峰火山島</option>
+                <option value="plateau" selected="">🏛️ 階梯陽光高原</option>
+                <option value="crystal">🔮 浮空紫晶群島</option>
+                <option value="glacier">❄️ 極地冰川峰</option>
+              </select>
+              <button class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="openBatchImportForIsland(2)">📥 批次貼入 / 匯入題庫</button>
+              <button class="btn-primary btn-danger" style="padding:6px 10px; font-size:12px;" onclick="deleteIsland(2)">🗑️</button>
+            </div>
+          </div>
+        
+          <div class="island-manage-card">
+            <div>
+              <strong style="font-size:15px; color:#0284c7;">🧲 [四上自然] 電路能量島</strong>
+              <div style="font-size:12px; color:#475569; margin-top:3px; font-weight:700;">
+                單元：好玩的電路 ｜ 總題數：<strong style="color:#059669;">20 題</strong> ｜ 氣候：storm
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <select class="form-control" style="padding:5px 8px; font-size:12px;" onchange="updateIslandTerrain(3, this.value)" title="自由切換 3D 地形">
+                <option value="atoll">🏝️ 環礁風車海灣</option>
+                <option value="volcano">🌋 雙峰火山島</option>
+                <option value="plateau">🏛️ 階梯陽光高原</option>
+                <option value="crystal" selected="">🔮 浮空紫晶群島</option>
+                <option value="glacier">❄️ 極地冰川峰</option>
+              </select>
+              <button class="btn-primary" style="padding:6px 12px; font-size:12px;" onclick="openBatchImportForIsland(3)">📥 批次貼入 / 匯入題庫</button>
+              <button class="btn-primary btn-danger" style="padding:6px 10px; font-size:12px;" onclick="deleteIsland(3)">🗑️</button>
+            </div>
+          </div>
+        </div>
 
           <!-- Batch Import Drawer -->
           <div id="batch-import-box" style="display:none; background:#f0f9ff; border:2px solid #0284c7; border-radius:16px; padding:16px; margin-top:14px;">
@@ -560,7 +687,7 @@
               </div>
               <div class="form-group">
                 <label>或選擇電腦檔案（.txt / .csv 題庫檔）</label>
-                <input type="file" id="batch-file-input" accept=".txt,.csv" class="form-control" onchange="handleBatchFileUpload(event)" />
+                <input type="file" id="batch-file-input" accept=".txt,.csv" class="form-control" onchange="handleBatchFileUpload(event)">
               </div>
             </div>
             <div class="form-group">
@@ -574,7 +701,7 @@
             <button class="btn-primary btn-success" onclick="executeBatchImport()">✅ 立即解析匯入並全班同步</button>
           </div>
 
-          <hr style="border-color:#e2e8f0; margin:16px 0;" />
+          <hr style="border-color:#e2e8f0; margin:16px 0;">
           <button class="btn-primary btn-danger" onclick="resetToDefaultFourIslands()">🔄 重置為預設四島（含三上＆四上共 80 題・4 種闖關玩法）</button>
         </div>
 
@@ -586,7 +713,7 @@
               <select id="new-island-grade" class="form-control">
                 <option value="三上自然">三上自然</option>
                 <option value="三下自然">三下自然</option>
-                <option value="四上自然" selected>四上自然</option>
+                <option value="四上自然" selected="">四上自然</option>
                 <option value="四下自然">四下自然</option>
                 <option value="五上自然">五上自然</option>
                 <option value="六上自然">六上自然</option>
@@ -594,15 +721,15 @@
             </div>
             <div class="form-group">
               <label>新島嶼名稱</label>
-              <input type="text" id="new-island-name" class="form-control" placeholder="例如：磁鐵魔法島" />
+              <input type="text" id="new-island-name" class="form-control" placeholder="例如：磁鐵魔法島">
             </div>
             <div class="form-group">
               <label>課本單元名稱</label>
-              <input type="text" id="new-island-unit" class="form-control" placeholder="例如：好玩的磁鐵" />
+              <input type="text" id="new-island-unit" class="form-control" placeholder="例如：好玩的磁鐵">
             </div>
             <div class="form-group">
               <label>代表圖示（Emoji）</label>
-              <input type="text" id="new-island-icon" class="form-control" value="🧭" />
+              <input type="text" id="new-island-icon" class="form-control" value="🧭">
             </div>
             <div class="form-group">
               <label>3D 島嶼地形地貌</label>
@@ -633,15 +760,15 @@
         </div>
 
         <!-- Tab 3: Firebase Cloud & Export -->
-        <div id="tab-cloud" class="tab-pane">
+        <div id="tab-cloud" class="tab-pane active">
           <div class="form-group">
             <label>貼上 Firebase Realtime Database 設定（firebaseConfig 物件或 JSON）：</label>
-            <textarea id="firebase-config-input" class="form-control" style="min-height:120px;" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-project.firebaseapp.com",
-  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
-  "projectId": "your-project"
-}'></textarea>
+            <textarea id="firebase-config-input" class="form-control" style="min-height:120px;" placeholder="{
+  &quot;apiKey&quot;: &quot;AIzaSy...&quot;,
+  &quot;authDomain&quot;: &quot;your-project.firebaseapp.com&quot;,
+  &quot;databaseURL&quot;: &quot;https://your-project-default-rtdb.firebaseio.com&quot;,
+  &quot;projectId&quot;: &quot;your-project&quot;
+}"></textarea>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn-primary" onclick="saveFirebaseConfig()">☁️ 儲存設定並立即連線</button>
@@ -649,7 +776,7 @@
           </div>
           <div style="background:#f0f9ff;border:2px solid #bae6fd;border-radius:14px;padding:12px;margin-top:12px;">
             <strong style="font-size:14px;color:#0369a1;">🛡️ Firebase Rules（v6 必做）</strong>
-            <div style="font-size:13px;color:#334155;font-weight:700;line-height:1.6;margin-top:6px;">1. 到 Firebase Console → Realtime Database → 規則，貼上隨附的 <code>firebase-rules.json</code> 後按發佈。<br/>2. 規則重點：排行榜 <code>sci3d/scores/班級_座號</code> 只准寫入班級、座號、顯示名稱、暱稱、頭像、職業、分數、郵票數、更新時間，<b>含 name / rawName 的寫入會被擋下</b>；題庫 <code>sci3d/islands</code> 設為唯讀，學生端無法覆蓋題庫，老師改題請用下載 HTML 再上傳的方式更新。<br/>3. apiKey 寫在設定裡不是密碼，真正保護靠 Rules，不要只靠隱藏設定。</div>
+            <div style="font-size:13px;color:#334155;font-weight:700;line-height:1.6;margin-top:6px;">1. 到 Firebase Console → Realtime Database → 規則，貼上隨附的 <code>firebase-rules.json</code> 後按發佈。<br>2. 規則重點：排行榜 <code>sci3d/scores/班級_座號</code> 只准寫入班級、座號、顯示名稱、暱稱、頭像、職業、分數、郵票數、更新時間，<b>含 name / rawName 的寫入會被擋下</b>；題庫 <code>sci3d/islands</code> 設為唯讀，學生端無法覆蓋題庫，老師改題請用下載 HTML 再上傳的方式更新。<br>3. apiKey 寫在設定裡不是密碼，真正保護靠 Rules，不要只靠隱藏設定。</div>
           </div>
         </div>
       </div>
@@ -661,243 +788,1186 @@
     // 1. 內建預設四大島嶼題庫 (每島20題 × 4島 = 80題)
     // ==========================================
     const DEFAULT_ISLANDS = [
+  {
+    "id": "air_island",
+    "grade": "三上自然",
+    "name": "奇妙的空氣島",
+    "unit": "奇妙的空氣",
+    "icon": "🌬️",
+    "color": "#0ea5e9",
+    "blimpColor": 959977,
+    "terrain": "atoll",
+    "weather": "sunny",
+    "pos": {
+      "x": 0,
+      "z": -38
+    },
+    "landmarks": [
       {
-        id: "air_island",
-        grade: "三上自然",
-        name: "奇妙的空氣島",
-        unit: "奇妙的空氣",
-        icon: "🌬️",
-        color: "#0ea5e9",
-        blimpColor: 0x0ea5e9,
-        terrain: "atoll",
-        weather: "sunny",
-        pos: { x: 0, z: -38 },
-        landmarks: [
+        "id": 1,
+        "name": "氣泡尋蹤港",
+        "icon": "🫧",
+        "questions": [
           {
-            id: 1, name: "氣泡尋蹤港", icon: "🫧",
-            questions: [
-              { type: "MC", q: "把裝滿空氣的塑膠袋捏緊袋口壓入水中，再稍微鬆開袋口並擠壓塑膠袋，會觀察到什麼現象？", options: ["水裡會冒出許多氣泡", "塑膠袋會變成紅色", "水會立刻結成冰塊"], ans: "A", hint: "空氣從袋口跑進水裡時會形成什麼呢？", exp: "課本第77頁：空氣在水中跑出來會形成氣泡往上冒，證明袋子裡裝滿了空氣。" },
-              { type: "ORDER", q: "【捕捉空氣實驗排序】課本第77頁「怎樣知道塑膠袋裡裝了空氣」實驗中，請排列正確的操作步驟：", items: ["張開塑膠袋在空中來回揮動收集空氣", "捏緊塑膠袋袋口，將塑膠袋壓入水中", "在水中稍微鬆開袋口並擠壓塑膠袋，觀察氣泡冒出"], hint: "先把塑膠袋裝滿空氣並捏緊，再放進水中鬆開袋口擠壓喔！", exp: "課本第77頁：捏緊袋口放入水中再稍微鬆開袋口擠壓，會看到空氣形成氣泡冒出，證明空氣無所不在。" },
-              { type: "GROUP", q: "【水中冒泡分類挑戰】課本第78頁中，將下列物品放入水中時，請依是否會冒出許多氣泡分入正確箱子：", groups: { "🫧 孔隙多、會冒出許多氣泡": ["黃色海綿", "彩色粉筆"], "🔑 結構緊密、幾乎不冒氣泡": ["金屬鑰匙", "玻璃彈珠"] }, hint: "內部有許多細小空隙的物品才住著空氣，放進水裡會冒出氣泡！", exp: "課本第78頁：海綿和粉筆內部有細小孔隙，放入水中空氣被擠出會冒氣泡；金屬鑰匙則不會。" },
-              { type: "FILL", q: "【空氣存在密碼解密】空氣看不見也摸不著，但在我們周圍的環境與物品孔隙中都充滿了空氣，這種特性稱為「無所○○」！（請輸入 2 個中文字）", ansList: ["不在"], hint: "課本第77頁結論：空氣是「無所○○」的，在我們周圍充滿了空氣！", exp: "課本第77頁：空氣雖然看不見，但無所不在，充滿在我們的周圍。" }
-            ]
+            "type": "MC",
+            "q": "把裝滿空氣的塑膠袋捏緊袋口壓入水中，再稍微鬆開袋口並擠壓塑膠袋，會觀察到什麼現象？",
+            "options": [
+              "水裡會冒出許多氣泡",
+              "塑膠袋會變成紅色",
+              "水會立刻結成冰塊"
+            ],
+            "ans": "A",
+            "hint": "空氣從袋口跑進水裡時會形成什麼呢？",
+            "exp": "課本第77頁：空氣在水中跑出來會形成氣泡往上冒，證明袋子裡裝滿了空氣。"
           },
           {
-            id: 2, name: "乾紙團潛水鐘", icon: "🥤",
-            questions: [
-              { type: "MC", q: "把乾紙團塞緊在透明杯底，將杯子垂直倒扣壓入水箱底部再垂直拿出，杯底的紙團會怎麼樣？", options: ["紙團依然是乾的，沒有溼掉", "紙團全部泡在水裡溼透了", "紙團會自動浮出水面"], ans: "A", hint: "杯子裡原本充滿了看不見的空氣，水進得去嗎？", exp: "課本第81～82頁：杯子裡的空氣占有空間，把水擋在外面，所以杯底的紙團不會溼。" },
-              { type: "ORDER", q: "【空氣占有空間排序】課本第80頁「小廷這一組的想法」中，請排列將空氣打入裝滿水杯子的實驗步驟：", items: ["將透明塑膠杯裝滿水，倒扣在水箱底部", "把打氣筒的軟管伸入水中並對準杯口下方", "推動打氣筒打入空氣，觀察杯內的水被空氣擠出來"], hint: "先把水杯裝滿水倒扣在水裡，再打入空氣把水擠出來！", exp: "課本第80頁：將空氣打入充滿水的杯子裡，水會被空氣擠出來，證明空氣占有空間。" },
-              { type: "GROUP", q: "【生活充氣與抽氣分類】課本第82、83頁中，請將下列生活物品依使用方式分成「需要充滿空氣」與「需要抽出空氣」：", groups: { "🎈 需要充滿空氣來使用": ["游泳圈", "籃球", "防撞氣泡袋"], "📦 需要抽出空氣省空間": ["真空衣物收納袋"] }, hint: "游泳圈與氣泡袋靠空氣撐起來；收納衣服則要把空氣排出去！", exp: "課本第82～83頁：游泳圈、籃球與氣泡袋利用空氣占有空間的特性；真空收納袋則排出空氣節省空間。" },
-              { type: "FILL", q: "【空氣形狀密碼解密】空氣和石頭、水一樣都占有空間，但空氣可以填滿圓形籃球、長條氣球或游泳圈，代表空氣「沒有固定○○」！（請輸入 2 個中文字）", ansList: ["形狀"], hint: "課本第82頁結論：空氣占有空間且沒有固定「○○」！", exp: "課本第82、96頁：空氣占有空間且沒有固定形狀，能填充在不同形狀的物品中。" }
-            ]
+            "type": "ORDER",
+            "q": "【捕捉空氣實驗排序】課本第77頁「怎樣知道塑膠袋裡裝了空氣」實驗中，請排列正確的操作步驟：",
+            "items": [
+              "張開塑膠袋在空中來回揮動收集空氣",
+              "捏緊塑膠袋袋口，將塑膠袋壓入水中",
+              "在水中稍微鬆開袋口並擠壓塑膠袋，觀察氣泡冒出"
+            ],
+            "hint": "先把塑膠袋裝滿空氣並捏緊，再放進水中鬆開袋口擠壓喔！",
+            "exp": "課本第77頁：捏緊袋口放入水中再稍微鬆開袋口擠壓，會看到空氣形成氣泡冒出，證明空氣無所不在。"
           },
           {
-            id: 3, name: "風車旋風嶺", icon: "🎐",
-            questions: [
-              { type: "MC", q: "在戶外操場觀察旗幟與風車時，哪一種現象表示當時的「風比較強」？", options: ["旗子高高飄揚、風車快速轉動", "旗子垂下來完全不動", "樹葉靜止沒有搖晃"], ans: "A", hint: "空氣流動得越快，風力就越強喔！", exp: "課本第86頁：空氣流動得越快，風就越強，旗子飄得越高、風車轉得越快。" },
-              { type: "ORDER", q: "【注射筒造風實驗排序】課本第85頁「空氣流動了」實驗中，請排列利用注射筒製造風的正確步驟：", items: ["在空注射筒前端黏貼一段紅色彩色紙條", "將注射筒活塞拉至 20 毫升刻度使筒內充滿空氣", "往前推動注射筒活塞擠壓空氣，觀察前端紙條飄動"], hint: "先黏好紙條並拉開活塞裝滿空氣，最後往前推活塞讓空氣流出形成風！", exp: "課本第85頁：往前推動注射筒活塞時，空氣從筒口流出形成風，吹動前端的紙條飄動。" },
-              { type: "GROUP", q: "【風力強弱現象分類】課本第86頁中，請將下列觀察到的自然現象分入「風比較強」與「風比較弱」兩個箱子：", groups: { "🌬️ 風比較強（空氣流動快）": ["旗子高高飄揚", "風車快速轉動", "頭髮被高高吹起"], "🍃 風比較弱（空氣流動慢）": ["旗子微微擺動", "風車慢慢轉動"] }, hint: "空氣流動得越快，風就越強，旗子飄得越高、風車轉得越快！", exp: "課本第86、96頁：從頭髮或旗子飄揚的高度、風車轉動的快慢，可以判斷風的強弱。" },
-              { type: "FILL", q: "【自然現象密碼解密】當周圍的空氣因為被推動或受熱而產生「流動」時，所形成的自然現象稱為什麼？（請輸入 1 個中文字）", ansList: ["風"], hint: "放風箏、玩風車和吹電風扇時都會感受到的「○」！", exp: "課本第84、85頁：「風」是空氣流動所形成的現象，空氣流動越快風就越強。" }
-            ]
+            "type": "GROUP",
+            "q": "【水中冒泡分類挑戰】課本第78頁中，將下列物品放入水中時，請依是否會冒出許多氣泡分入正確箱子：",
+            "groups": {
+              "🫧 孔隙多、會冒出許多氣泡": [
+                "黃色海綿",
+                "彩色粉筆"
+              ],
+              "🔑 結構緊密、幾乎不冒氣泡": [
+                "金屬鑰匙",
+                "玻璃彈珠"
+              ]
+            },
+            "hint": "內部有許多細小空隙的物品才住著空氣，放進水裡會冒出氣泡！",
+            "exp": "課本第78頁：海綿和粉筆內部有細小孔隙，放入水中空氣被擠出會冒氣泡；金屬鑰匙則不會。"
           },
           {
-            id: 4, name: "空氣砲發射台", icon: "🚀",
-            questions: [
-              { type: "MC", q: "製作注射筒胡蘿蔔片空氣發射器時，為什麼往前推動活塞就能把筒口的胡蘿蔔片發射出去？", options: ["筒內空氣被壓縮後產生推力並快速流出", "胡蘿蔔片自己會長出翅膀飛走", "注射筒裡面裝了磁鐵把胡蘿蔔彈開"], ans: "A", hint: "空氣被壓縮後具有傳送力量、使物體移動的特性喔！", exp: "課本第89頁：空氣可以被壓縮，被壓縮的空氣傳送力量、快速流動，使胡蘿蔔片發射出去。" },
-              { type: "ORDER", q: "【注射筒壓縮實驗排序】課本第87、88頁「空氣被擠壓的情形」實驗中，請排列測試空氣可否被壓縮的步驟：", items: ["將空注射筒活塞拉至 20 毫升，並將筒口緊緊抵住橡皮擦", "用力往下壓活塞直到壓不動為止，記錄刻度變小", "放開壓住活塞的手，觀察活塞自動彈回原來的位置"], hint: "先抵住橡皮擦不讓空氣漏出，接著往下壓活塞，最後放開手觀察復原！", exp: "課本第87～88頁：裝空氣的注射筒抵住橡皮擦後活塞可以往下壓，放開手後會復原，證明空氣可以被壓縮。" },
-              { type: "GROUP", q: "【空氣玩具原理分類】課本第89、90頁的空氣玩具中，請依主要應用的空氣特性分成「空氣流動形成風」與「空氣可以被壓縮產生彈力」：", groups: { "🪁 空氣流動形成風": ["紙風車", "放風箏"], "🚀 空氣被壓縮產生力量": ["注射筒胡蘿蔔空氣發射器", "氣球噴氣飛橇"] }, hint: "風車靠自然風吹動；空氣發射器與噴氣飛橇則是把空氣壓縮後快速噴出推動！", exp: "課本第89～90頁：注射筒發射器與噴氣飛橇利用「空氣可以被壓縮、快速流動傳送力量」的特性。" },
-              { type: "FILL", q: "【空氣特性密碼解密】把注射筒筒口抵住橡皮擦用力推活塞，筒內空氣體積變小，放開手活塞又彈回原位，證明空氣可以被「○○」！（請輸入 2 個中文字）", ansList: ["壓縮"], hint: "課本第88、97頁重點：空氣占有空間，而且可以被「○○」！", exp: "課本第88、97頁：空氣占有空間且可以被「壓縮」，被壓縮的空氣具有推動物體的力量。" }
-            ]
-          },
-          {
-            id: 5, name: "清新綠能燈塔", icon: "🌱",
-            questions: [
-              { type: "MC", q: "日常生活中，下列哪一種做法可以幫助減少空氣汙染、維護空氣清新？", options: ["多搭乘大眾運輸工具、多種樹並使用風力發電", "在空地露天燃燒稻草與塑膠廢棄物", "隨意砍伐森林讓地面光禿禿"], ans: "A", hint: "減少汽機車廢氣與濃煙才能讓空氣更乾淨喔！", exp: "課本第92～93頁：搭乘大眾運輸、騎腳踏車、多種樹與環保風力發電都能減少空氣汙染。" },
-              { type: "ORDER", q: "【吸盤吸附磁磚排序】課本第94、95頁科學閱讀「吸盤的吸力是哪裡來的？」中，請排列吸盤吸住牆壁的原理步驟：", items: ["將吸盤輕放在光滑磁磚上，此時內外空氣力量抵銷會掉落", "用力往光滑平面按壓吸盤，將吸盤內部的空氣擠壓出去", "外部的空氣力量將吸盤緊緊壓在光滑平面上不掉落"], hint: "先輕放，再按壓把裡面空氣擠出來，最後靠外面空氣把吸盤壓緊！", exp: "課本第95頁：按壓吸盤擠出內部空氣後，外部空氣的力量就會將吸盤緊緊壓在光滑平面上。" },
-              { type: "GROUP", q: "【AQI 空氣品質防護分類】課本第93頁「空氣品質指標（AQI）」知識庫中，請將不同等級的防護措施分入正確箱子：", groups: { "🟢 良好／普通等級": ["戶外活動可安心進行", "一般戶外活動可正常進行"], "🔴 非常不良／危害等級": ["暫停戶外活動並配戴口罩", "停止戶外活動並緊閉門窗"] }, hint: "空氣品質達到非常不良或危害時，必須暫停戶外活動並戴口罩、關緊門窗！", exp: "課本第93頁知識庫：AQI 良好時可安心戶外活動；非常不良與危害等級則須暫停戶外活動、戴口罩並緊閉門窗。" },
-              { type: "FILL", q: "【植物傳播密碼解密】課本第91頁中，地球上的生物除了呼吸需要空氣外，風還能幫助哪一種白色絨毛狀植物傳播種子？（請輸入 3 個中文字）", ansList: ["蒲公英"], hint: "輕輕一吹白色種子就會像小降落傘一樣隨風飛走的植物！", exp: "課本第91頁：風可以幫助「蒲公英」傳播種子，風還能推動風帆在水面上航行。" }
-            ]
+            "type": "FILL",
+            "q": "【空氣存在密碼解密】空氣看不見也摸不著，但在我們周圍的環境與物品孔隙中都充滿了空氣，這種特性稱為「無所○○」！（請輸入 2 個中文字）",
+            "ansList": [
+              "不在"
+            ],
+            "hint": "課本第77頁結論：空氣是「無所○○」的，在我們周圍充滿了空氣！",
+            "exp": "課本第77頁：空氣雖然看不見，但無所不在，充滿在我們的周圍。"
           }
         ]
       },
       {
-        id: "kitchen_island",
-        grade: "三上自然",
-        name: "廚房裡的秘密島",
-        unit: "廚房裡的秘密",
-        icon: "🧪",
-        color: "#10b981",
-        blimpColor: 0x22c55e,
-        terrain: "volcano",
-        weather: "sunset",
-        pos: { x: 42, z: -12 },
-        landmarks: [
+        "id": 2,
+        "name": "乾紙團潛水鐘",
+        "icon": "🥤",
+        "questions": [
           {
-            id: 1, name: "調味品觀察站", icon: "🧂",
-            questions: [
-              { type: "MC", q: "在廚房裡分辨白糖和食鹽時，為了實驗安全，我們應該使用哪一種正確方法？", options: ["觀察顆粒形狀並做溶解實驗，不可隨意放進嘴巴品嘗", "直接抓一把放進嘴巴吃吃看", "用力吸氣大口聞粉末"], ans: "A", hint: "實驗室與廚房中的未知粉末絕對不能隨便放入口中喔！", exp: "實驗安全守則：辨認未知粉末時不可隨意品嘗，應透過外觀觀察與溶解特性分辨。" },
-              { type: "ORDER", q: "【觀察未知粉末排序】請排列在自然課安全觀察廚房白色粉末（如太白粉、小蘇打粉）的正確步驟：", items: ["先用眼睛觀察粉末的顏色與顆粒粗細", "用放大鏡近距離仔細比較粉末光澤與形狀", "取少量粉末加入水中攪拌，觀察是否容易溶解"], hint: "由外觀到放大鏡，最後才進行加水溶解測試，全程不可品嘗！", exp: "科學觀察順序：先肉眼觀察、再使用放大鏡細看，最後進行水中溶解操作。" },
-              { type: "GROUP", q: "【觀察感官安全分類】辨認廚房裡的調味品時，請將下列行為分入「安全正確的觀察方式」與「危險禁止的行為」：", groups: { "✅ 安全正確的觀察方式": ["用眼睛看顆粒大小", "用搧聞法輕輕聞氣味"], "🚫 危險禁止的行為": ["直接用舌頭舔粉末", "把鼻子貼緊瓶口猛吸"] }, hint: "聞氣味要用手在瓶口上方輕輕搧向鼻子，絕對不能用嘴巴嘗！", exp: "安全守則：觀察粉末可用眼睛看、放大鏡照、搧聞法聞氣味，嚴禁品嘗。" },
-              { type: "FILL", q: "【安全聞氣味解密】在自然課需要聞容器內液體的氣味時，應該用手在容器上方輕輕「○○」讓氣味飄向鼻子，不可直接靠近猛吸！（請輸入 2 個中文字）", ansList: ["搧聞", "扇聞"], hint: "用手掌像扇子一樣輕輕把空氣搧向鼻子的動作！", exp: "安全實驗法：聞未知氣體時應使用「搧聞」法，避免吸入過多刺激性氣體。" }
-            ]
+            "type": "MC",
+            "q": "把乾紙團塞緊在透明杯底，將杯子垂直倒扣壓入水箱底部再垂直拿出，杯底的紙團會怎麼樣？",
+            "options": [
+              "紙團依然是乾的，沒有溼掉",
+              "紙團全部泡在水裡溼透了",
+              "紙團會自動浮出水面"
+            ],
+            "ans": "A",
+            "hint": "杯子裡原本充滿了看不見的空氣，水進得去嗎？",
+            "exp": "課本第81～82頁：杯子裡的空氣占有空間，把水擋在外面，所以杯底的紙團不會溼。"
           },
           {
-            id: 2, name: "溶解魔法泉", icon: "💧",
-            questions: [
-              { type: "MC", q: "把一平匙食鹽加入一杯水中充分攪拌後，食鹽顆粒不見了，整杯水看起來透明均勻，這個現象稱為什麼？", options: ["溶解", "蒸發", "凝固"], ans: "A", hint: "物質均勻分散在水中看不見顆粒的現象！", exp: "食鹽均勻分散在水中形成透明水溶液的現象稱為「溶解」。" },
-              { type: "GROUP", q: "【水中溶解分類】將下列廚房材料加入水中充分攪拌後，請分成「會完全溶解」與「不會完全溶解」：", groups: { "💧 會完全溶解在水中": ["食鹽", "白砂糖"], "🪨 不會完全溶解在水中": ["黑胡椒粒", "綠豆"] }, hint: "食鹽和砂糖攪拌後會均勻散布在水中看不見顆粒喔！", exp: "食鹽與砂糖可溶解於水形成均勻溶液；黑胡椒粒與綠豆則不會溶解。" },
-              { type: "ORDER", q: "【加速溶解實驗排序】想要讓冰糖在水中更快完全溶解，請排列正確的實驗操作步驟：", items: ["將大顆粒的冰糖研磨成細小顆粒", "把細冰糖倒入裝有溫熱開水的燒杯中", "使用玻璃棒在水中輕輕攪拌直到完全溶解"], hint: "顆粒越小、水溫越高、加上攪拌，溶解速度最快！", exp: "影響溶解快慢的三大因素：顆粒大小、水溫高低與是否攪拌。" },
-              { type: "FILL", q: "【溶解概念解密】在相同水量與水溫下，物質在水中能夠溶解的量是「○○」的，超過上限就會沉澱在杯底！（請輸入 2 個中文字）", ansList: ["有限"], hint: "與「無限」相反，代表不能無止盡一直溶解下去！", exp: "一定量的水能溶解的物質數量是「有限」的，達到飽和後多餘的食鹽或糖會沉在杯底。" }
-            ]
+            "type": "ORDER",
+            "q": "【空氣占有空間排序】課本第80頁「小廷這一組的想法」中，請排列將空氣打入裝滿水杯子的實驗步驟：",
+            "items": [
+              "將透明塑膠杯裝滿水，倒扣在水箱底部",
+              "把打氣筒的軟管伸入水中並對準杯口下方",
+              "推動打氣筒打入空氣，觀察杯內的水被空氣擠出來"
+            ],
+            "hint": "先把水杯裝滿水倒扣在水裡，再打入空氣把水擠出來！",
+            "exp": "課本第80頁：將空氣打入充滿水的杯子裡，水會被空氣擠出來，證明空氣占有空間。"
           },
           {
-            id: 3, name: "紫甘藍變色塔", icon: "🥬",
-            questions: [
-              { type: "MC", q: "紫色高麗菜汁遇到小蘇打水等鹼性水溶液時，顏色會產生什麼明顯變化？", options: ["變成藍綠色", "變成鮮紅色", "完全變成透明無色"], ans: "A", hint: "紫色高麗菜汁遇酸變紅，遇鹼則會變藍綠色喔！", exp: "紫色高麗菜汁是天然酸鹼指示劑，遇鹼性溶液（如小蘇打水）會變成藍綠色。" },
-              { type: "GROUP", q: "【廚房水溶液酸鹼分類】請將下列常見的廚房水溶液分入「酸性水溶液」與「鹼性水溶液」兩個箱子：", groups: { "🍋 酸性水溶液（使紫甘藍變紅）": ["檸檬汁", "白醋"], "🧼 鹼性水溶液（使紫甘藍變藍綠）": ["小蘇打水", "肥皂水"] }, hint: "吃起來酸酸的檸檬汁與白醋是酸性；小蘇打水與肥皂水是鹼性！", exp: "檸檬汁與白醋屬於酸性；小蘇打水與肥皂水屬於鹼性。" },
-              { type: "ORDER", q: "【自製酸鹼指示劑排序】請排列製作與測試「紫色高麗菜汁酸鹼指示劑」的正確步驟：", items: ["將紫色高麗菜葉切碎放入熱水中浸泡出紫色汁液", "過濾菜葉留下純淨的紫色高麗菜汁備用", "用滴管將紫色菜汁分別滴入白醋與小蘇打水中觀察變色"], hint: "先浸泡取汁、再過濾雜質，最後用滴管滴入待測液體觀察！", exp: "製作天然指示劑流程：浸泡萃取出紫色汁液 ➔ 過濾 ➔ 滴入不同水溶液測試。" },
-              { type: "FILL", q: "【酸鹼指示劑解密】將紫色高麗菜汁滴入檸檬汁或白醋等酸性溶液中時，溶液會變成偏「○」色系！（請輸入 1 個中文字）", ansList: ["紅", "粉"], hint: "紫色高麗菜汁遇到酸性會變紅，遇到鹼性小蘇打水會變藍綠色！", exp: "紫色高麗菜汁是天然酸鹼指示劑，遇酸性（檸檬汁、醋）變紅色系，遇鹼性（小蘇打水）變藍綠色系。" }
-            ]
+            "type": "GROUP",
+            "q": "【生活充氣與抽氣分類】課本第82、83頁中，請將下列生活物品依使用方式分成「需要充滿空氣」與「需要抽出空氣」：",
+            "groups": {
+              "🎈 需要充滿空氣來使用": [
+                "游泳圈",
+                "籃球",
+                "防撞氣泡袋"
+              ],
+              "📦 需要抽出空氣省空間": [
+                "真空衣物收納袋"
+              ]
+            },
+            "hint": "游泳圈與氣泡袋靠空氣撐起來；收納衣服則要把空氣排出去！",
+            "exp": "課本第82～83頁：游泳圈、籃球與氣泡袋利用空氣占有空間的特性；真空收納袋則排出空氣節省空間。"
           },
           {
-            id: 4, name: "氣泡火山口", icon: "🌋",
-            questions: [
-              { type: "MC", q: "將廚房裡的「小蘇打粉」加入「白醋」中，會產生大量氣泡，這些氣泡主要包含哪一種氣體？", options: ["二氧化碳", "氧氣", "水蒸氣"], ans: "A", hint: "這種氣體能讓點燃的線香熄滅，也是汽水裡的氣泡成分！", exp: "小蘇打（碳酸氫鈉）與白醋（醋酸）反應會產生大量二氧化碳氣泡。" },
-              { type: "GROUP", q: "【酸鹼混合冒泡分類】下列哪一組廚房材料混合後會產生大量二氧化碳氣泡？請分入正確箱子：", groups: { "🫧 會產生大量氣泡": ["小蘇打粉 ＋ 白醋", "小蘇打粉 ＋ 檸檬汁"], "💧 不會產生氣泡反應": ["食鹽 ＋ 清水", "白砂糖 ＋ 清水"] }, hint: "「鹼性的小蘇打」遇到「酸性的白醋或檸檬汁」才會產生大量氣泡喔！", exp: "小蘇打粉與酸性溶液（白醋、檸檬汁）混合會產生二氧化碳氣泡。" },
-              { type: "ORDER", q: "【氣泡熄滅線香實驗排序】請排列「驗證小蘇打加醋產生的氣體能熄滅線香」的實驗步驟：", items: ["在廣口瓶中倒入適量小蘇打粉並加入白醋", "待瓶內產生大量氣泡後，將點燃的線香緩慢伸入瓶口上方", "觀察線香火光立刻熄滅，證明該氣體不助燃"], hint: "先製造氣體，再伸入點燃的線香，最後觀察熄滅現象！", exp: "二氧化碳具有不可燃且不助燃的特性，能使點燃的線香熄滅。" },
-              { type: "FILL", q: "【氣體特性解密】小蘇打粉加白醋產生的「○○○○」氣體比空氣重且不助燃，常被裝在滅火器中用來滅火！（請輸入 4 個中文字）", ansList: ["二氧化碳"], hint: "我們呼出的氣體與汽水裡的氣泡也是這四個字！", exp: "二氧化碳（CO2）不可燃也不助燃且比空氣重，是滅火器的重要成分。" }
-            ]
-          },
-          {
-            id: 5, name: "安全實驗基地", icon: "🛡️",
-            questions: [
-              { type: "MC", q: "進行酸鹼溶液混合實驗時，如果不小心把檸檬汁或小蘇打水濺到手背上，第一時間應該怎麼處理？", options: ["立刻用大量清水沖洗並報告老師", "用袖子隨便擦一擦繼續做實驗", "完全不用理會等它自己乾掉"], ans: "A", hint: "接觸到任何實驗溶液時，大量清水沖洗是最安全的第一步！", exp: "實驗室安全守則：皮膚沾到實驗液體時，應立即以大量清水沖洗並通知老師。" },
-              { type: "ORDER", q: "【安全實驗流程排序】請排出在廚房進行「小蘇打加醋產生氣泡」實驗的正確安全流程順序：", items: ["穿戴護目鏡並將器材整齊擺放在平穩桌面", "將適量小蘇打粉倒入杯中，再緩慢加入白醋觀察氣泡", "實驗結束後將廢液妥善清理並洗淨雙手"], hint: "先做好安全防護，再進行實驗觀察，最後整理清潔與洗手！", exp: "科學實驗三大步驟：事前防護準備、依序操作觀察、事後清潔整理。" },
-              { type: "GROUP", q: "【實驗器材使用分類】請將下列實驗器材與它們的正確用途配對分入正確箱子：", groups: { "🧪 滴管與燒杯用途": ["滴管用來吸取少量液體滴入", "燒杯用來盛裝與混合水溶液"], "🔍 放大鏡與玻棒用途": ["放大鏡用來觀察粉末細微顆粒", "玻璃棒用來輕輕攪拌加速溶解"] }, hint: "看看每樣器材的設計形狀：尖頭橡皮頭的是滴管，細長玻璃棒用來攪拌！", exp: "認識基本科學器材：滴管取少量液體、燒杯盛裝溶液、放大鏡觀察細節、玻璃棒攪拌。" },
-              { type: "FILL", q: "【實驗善後解密】完成廚房裡的秘密單元所有實驗後，除了將器材清洗晾乾外，一定要用肥皂徹底清洗「○○」才能離開教室！（請輸入 2 個中文字）", ansList: ["雙手"], hint: "操作實驗器材時直接接觸物品的身體部位！", exp: "實驗結束後務必用肥皂洗淨雙手，避免殘留化學物質誤食。" }
-            ]
+            "type": "FILL",
+            "q": "【空氣形狀密碼解密】空氣和石頭、水一樣都占有空間，但空氣可以填滿圓形籃球、長條氣球或游泳圈，代表空氣「沒有固定○○」！（請輸入 2 個中文字）",
+            "ansList": [
+              "形狀"
+            ],
+            "hint": "課本第82頁結論：空氣占有空間且沒有固定「○○」！",
+            "exp": "課本第82、96頁：空氣占有空間且沒有固定形狀，能填充在不同形狀的物品中。"
           }
         ]
       },
       {
-        id: "sound_light_island",
-        grade: "四上自然",
-        name: "聲光奇幻島",
-        unit: "有趣的聲光現象",
-        icon: "☀️",
-        color: "#f59e0b",
-        blimpColor: 0xf97316,
-        terrain: "plateau",
-        weather: "sunny",
-        pos: { x: 0, z: 0 },
-        landmarks: [
+        "id": 3,
+        "name": "風車旋風嶺",
+        "icon": "🎐",
+        "questions": [
           {
-            id: 1, name: "振動共鳴谷", icon: "🥁",
-            questions: [
-              { type: "MC", q: "透過敲擊桌面、彈撥橡皮筋或敲擊紙盒等方式使物體發出聲音時，這些正在發聲的物體都有什麼共同現象？", options: ["都會產生振動", "都會變熱發光", "都會改變顏色"], ans: "A", hint: "用手輕輕觸摸正在發出聲音的桌面或音響喇叭，感受一下手指的感覺！", exp: "習作第33頁探索結果：聲音來自物體的振動，所有正在發出聲音的物體都會產生振動。" },
-              { type: "FILL", q: "【密碼解密】用力彈撥橡皮筋或敲擊放有小紙片的紙盒時，小紙片跳動得越高、橡皮筋「○○」幅度越大，發出的聲音就越響亮！（請輸入 2 個中文字）", ansList: ["振動", "震動"], hint: "聲音大小與物體來回擺動的幅度有關喔！", exp: "習作第34頁結論：物體振動的程度會影響聲音的大小，振動幅度越大，發出的聲音越大。" },
-              { type: "GROUP", q: "【音量大小分類】將小紙片放在紙盒上，請依照敲擊紙盒的力道與現象，分入「聲音比較大」與「聲音比較小」：", groups: { "🔊 聲音比較大": ["用力敲擊紙盒", "小紙片跳動幅度很大"], "🔈 聲音比較小": ["輕輕敲擊紙盒", "小紙片輕微跳動"] }, hint: "觀察習作第34頁實驗圖，力氣越大、振動越劇烈，聲音就越響亮！", exp: "習作第34頁：用力敲擊時物體振動幅度大、小紙片跳得高，發出的聲音較大；輕敲時振動小，聲音較小。" },
-              { type: "ORDER", q: "【探索聲音產生排序】請排列「利用紙盒與小紙片觀察聲音產生」的正確實驗步驟：", items: ["將剪好的小紙片平放在紙盒表面上", "用手敲擊紙盒，觀察小紙片跳動並聆聽聲音", "停止敲擊讓紙盒靜止，發現紙片停止跳動且聲音消失"], hint: "先放好觀察物，再敲擊觀察振動與聲音，最後比較靜止時的狀態！", exp: "習作第33、34頁：敲擊時紙盒振動帶動小紙片跳動並發出聲音；停止振動後聲音也隨之停止。" }
-            ]
+            "type": "MC",
+            "q": "在戶外操場觀察旗幟與風車時，哪一種現象表示當時的「風比較強」？",
+            "options": [
+              "旗子高高飄揚、風車快速轉動",
+              "旗子垂下來完全不動",
+              "樹葉靜止沒有搖晃"
+            ],
+            "ans": "A",
+            "hint": "空氣流動得越快，風力就越強喔！",
+            "exp": "課本第86頁：空氣流動得越快，風就越強，旗子飄得越高、風車轉得越快。"
           },
           {
-            id: 2, name: "聲波傳導橋", icon: "🐬",
-            questions: [
-              { type: "MC", q: "在「岸邊聽海浪聲」、「鬧鐘響聲」與「坐在沙發上聽電視聲音」這三種生活情境中，聲音主要是經由什麼介質傳播到耳朵？", options: ["氣體（空氣）", "液體（水）", "固體（桌面或沙發）"], ans: "A", hint: "想想看海浪聲、鬧鐘聲和電視喇叭聲是穿過哪一種看不見的物質傳進耳朵裡的？", exp: "習作第35頁與第41頁：聲音可經由氣體、液體和固體傳播，這三種情境都是透過空氣（氣體）傳播。" },
-              { type: "GROUP", q: "【傳播介質分類】請將下列聲音傳播的生活情境，依主要傳播介質分入「氣體（空氣）」與「液體（水）」：", groups: { "🌬️ 氣體（空氣）": ["岸邊聽海浪聲", "客廳聽電視聲音"], "💧 液體（水）": ["水中芭蕾舞者聽音樂", "海豚在海中溝通"] }, hint: "想想看聲音在抵達耳朵前主要是穿過空氣還是水？", exp: "習作第35頁：海浪聲與電視聲透過空氣（氣體）傳播；水中聽音樂與海豚溝通則是經由水（液體）傳播。" },
-              { type: "MC", q: "下列哪一種生活現象是聲音主要經由「固體」來傳播的例子？", options: ["將左耳貼在桌面上聽手指敲擊桌面的聲音", "站在操場聽升旗台的廣播聲", "潛水員在水面下聽見船隻馬達聲"], ans: "A", hint: "找找看哪一個選項是耳朵直接貼在硬硬的物體上聽聲音？", exp: "習作第35頁：耳朵貼著桌面聽敲擊聲是經由「固體」傳播。" },
-              { type: "FILL", q: "【介質密碼解密】聲音除了能經由氣體和液體傳播外，也能透過桌面、牆壁或棉線等「○○」傳播到我們的耳朵！（請輸入 2 個中文字）", ansList: ["固體"], hint: "摸起來硬硬的、有固定形狀的物質狀態，例如木桌與金屬！", exp: "習作第35、42頁：聲音可以經由氣體、液體和「固體」三種不同介質傳播。" }
-            ]
+            "type": "ORDER",
+            "q": "【注射筒造風實驗排序】課本第85頁「空氣流動了」實驗中，請排列利用注射筒製造風的正確步驟：",
+            "items": [
+              "在空注射筒前端黏貼一段紅色彩色紙條",
+              "將注射筒活塞拉至 20 毫升刻度使筒內充滿空氣",
+              "往前推動注射筒活塞擠壓空氣，觀察前端紙條飄動"
+            ],
+            "hint": "先黏好紙條並拉開活塞裝滿空氣，最後往前推活塞讓空氣流出形成風！",
+            "exp": "課本第85頁：往前推動注射筒活塞時，空氣從筒口流出形成風，吹動前端的紙條飄動。"
           },
           {
-            id: 3, name: "光束直線塔", icon: "🔦",
-            questions: [
-              { type: "MC", q: "將雷射筆的光照射在充滿煙霧的透明容器中，觀察煙霧裡的光束路徑，可以發現光是怎麼行進的？", options: ["直線行進", "像波浪一樣彎彎曲曲行進", "轉彎繞圈圈行進"], ans: "A", hint: "雷射筆射出的光線是一條筆直的光束喔！", exp: "習作第36頁：從雷射筆照射煙霧的實驗可以發現，光是沿著「直線」行進的。" },
-              { type: "ORDER", q: "【光線行進排序】請依照「手電筒照射不透明積木產生影子」的科學原理順序排列：", items: ["手電筒發出沿直線行進的光線", "光線在半路被不透明積木阻擋無法穿透", "積木另一側的牆面上形成黑暗的影子"], hint: "先有光源直線前進，遇到阻擋物後才在後方出現影子！", exp: "習作第36、42頁：光是直線行進的，當行進中的光被不透明物體阻擋時，就會在另一側形成影子。" },
-              { type: "MC", q: "用手電筒的光直接照射不透明的梳子或長方體積木時，為什麼會在物體另一側的牆面上出現影子？", options: ["因為直線行進的光被物體阻擋了", "因為物體自己會吸收周圍的顏色", "因為光線會繞過物體轉彎"], ans: "A", hint: "結合「光是直線行進」與「不透明物體擋住光線」兩個特性來思考！", exp: "習作第36頁與42頁知識地圖：光是直線行進的，當行進中的光被不透明物體阻擋時，就會形成影子。" },
-              { type: "FILL", q: "【光學現象解密】光是沿著直線行進的，當行進中的光被「不○○」的物體阻擋時，就會在物體另一側形成影子！（請輸入 2 個中文字）", ansList: ["透明"], hint: "像木頭積木、厚紙板或手掌這樣，光線無法穿透過去的特性！", exp: "習作第36、42頁：當直線行進的光被「不透明」物體阻擋時，會在物體後方形成影子。" }
-            ]
+            "type": "GROUP",
+            "q": "【風力強弱現象分類】課本第86頁中，請將下列觀察到的自然現象分入「風比較強」與「風比較弱」兩個箱子：",
+            "groups": {
+              "🌬️ 風比較強（空氣流動快）": [
+                "旗子高高飄揚",
+                "風車快速轉動",
+                "頭髮被高高吹起"
+              ],
+              "🍃 風比較弱（空氣流動慢）": [
+                "旗子微微擺動",
+                "風車慢慢轉動"
+              ]
+            },
+            "hint": "空氣流動得越快，風就越強，旗子飄得越高、風車轉得越快！",
+            "exp": "課本第86、96頁：從頭髮或旗子飄揚的高度、風車轉動的快慢，可以判斷風的強弱。"
           },
           {
-            id: 4, name: "鏡面反射殿", icon: "🪞",
-            questions: [
-              { type: "MC", q: "用雷射筆的光照射鏡子時，光會產生反射；如果我們「改變鏡子的角度」，光的反射方向會如何變化？", options: ["光的反射方向會跟著改變", "光的反射方向完全不會改變", "光會直接穿透鏡子不會反射"], ans: "A", hint: "轉動鏡面角度時，牆上的光點位置會跟著移動喔！", exp: "習作第37頁：光照射到有鏡面特徵的物品會產生反射，且改變鏡子的角度會影響光的反射方向。" },
-              { type: "GROUP", q: "【生活光學分類】請將下列生活現象依照「光的反射」與「光的直線行進（形成影子）」分入正確箱子：", groups: { "🪞 光的反射": ["汽車後視鏡看後方來車", "彎道處路邊反光鏡"], "👤 光被阻擋形成影子": ["晚上在牆上玩手影遊戲", "大樹在地面投下樹蔭"] }, hint: "看看哪些需要鏡面反光，哪些是被不透明物體擋住光線！", exp: "習作第36～38頁：後視鏡與路邊反光鏡利用光的反射；手影遊戲與樹蔭則是光直線行進被阻擋形成影子。" },
-              { type: "ORDER", q: "【光的反射實驗排序】請排列「利用雷射筆與鏡子觀察光反射」的正確操作步驟：", items: ["將雷射筆的光線斜射向平滑的鏡面", "觀察光線碰到鏡面後改變方向彈射到牆壁上", "慢慢轉動鏡子的角度，發現牆壁上的光點位置跟著移動"], hint: "先照射鏡面，再觀察反射光束，最後轉動角度測試變化！", exp: "習作第37頁：光照射到鏡面會產生反射，轉動鏡子改變角度時，反射光的方向與光點位置都會跟著改變。" },
-              { type: "MC", q: "下列哪一種物品表面最平滑光亮、具有鏡面特徵，最容易將光線整齊反射出來？", options: ["不鏽鋼湯匙背面與穿衣鏡", "粗糙的紅磚塊", "深黑色的棉質毛衣"], ans: "A", hint: "找找看哪一種物品表面像鏡子一樣可以照出人影！", exp: "習作第37、43頁：光照射到表面平滑光亮、有鏡面特徵的物品（如鏡子、不鏽鋼）時，最容易產生明顯的反射。" }
-            ]
-          },
-          {
-            id: 5, name: "紅外線警衛塔", icon: "🚨",
-            questions: [
-              { type: "MC", q: "生活中許多設施會利用聲音或光的特性來傳遞訊息，下列哪一組物品的主要目的都是為了「警示或指示」？", options: ["消防車車燈、行人穿越號誌、一氧化碳偵測警報器與燈塔", "煙火音樂秀與兒童玩具樂器", "手影遊戲與彩色萬花筒"], ans: "A", hint: "想想看哪些聲音和光線是用來提醒大家注意安全、指引方向或發出危險警告的？", exp: "習作第39頁：消防車車燈、行人號誌、警報器與燈塔具有「警示、指示」目的。" },
-              { type: "GROUP", q: "【聲光用途分類】請將下列生活中的聲光設施，依主要目的分入「警示或指示」與「裝飾或娛樂」：", groups: { "🚨 警示或指示": ["消防車車燈", "一氧化碳偵測警報器", "燈塔"], "🎆 裝飾或娛樂": ["煙火音樂秀", "兒童玩具樂器"] }, hint: "想想看哪些是用來提醒安全與指引方向，哪些是為了好看好玩！", exp: "習作第39頁：消防車燈、警報器與燈塔具有警示指示功能；煙火秀與玩具樂器屬於裝飾娛樂用途。" },
-              { type: "MC", q: "房屋門窗常安裝「紅外線警報器」防盜，下列關於主動式與被動式紅外線警報器的敘述哪一項正確？", options: ["主動式在紅外線被遮擋時啟動警報；被動式在感應到體溫較高物體靠近時發出警報", "兩種警報器都必須由小偷自己按下開關才會響", "紅外線是人類肉眼看得到的亮綠色光線"], ans: "A", hint: "比較兩種警報器感應闖入者的方式有什麼不同！", exp: "習作第44、45頁科學園地：主動式是由發射器射出紅外線給接收器，被遮擋即響鈴；被動式則是偵測到體溫高於環境溫度的人體靠近時觸發警報。" },
-              { type: "FILL", q: "【防盜機關解密】房屋門窗常安裝「○○○警報器」，主動式在光線被遮擋時響鈴，被動式則感應人體體溫靠近時啟動警報！（請輸入 3 個中文字）", ansList: ["紅外線"], hint: "一種人類肉眼看不見、常用於遙控器與防盜感應的光線！", exp: "習作第44、45頁科學園地：紅外線警報器分為遮擋光束觸發的「主動式」與感應體溫變化的「被動式」。" }
-            ]
+            "type": "FILL",
+            "q": "【自然現象密碼解密】當周圍的空氣因為被推動或受熱而產生「流動」時，所形成的自然現象稱為什麼？（請輸入 1 個中文字）",
+            "ansList": [
+              "風"
+            ],
+            "hint": "放風箏、玩風車和吹電風扇時都會感受到的「○」！",
+            "exp": "課本第84、85頁：「風」是空氣流動所形成的現象，空氣流動越快風就越強。"
           }
         ]
       },
       {
-        id: "circuit_island",
-        grade: "四上自然",
-        name: "電路能量島",
-        unit: "好玩的電路",
-        icon: "🧲",
-        color: "#8b5cf6",
-        blimpColor: 0x8b5cf6,
-        terrain: "crystal",
-        weather: "storm",
-        pos: { x: -42, z: -12 },
-        landmarks: [
+        "id": 4,
+        "name": "空氣砲發射台",
+        "icon": "🚀",
+        "questions": [
           {
-            id: 1, name: "通路發光港", icon: "💡",
-            questions: [
-              { type: "MC", q: "用兩條電線和一個乾電池連接小燈泡，下列哪一種接法才能讓燈泡順利發亮？", options: ["兩條電線分別連接燈泡的螺紋金屬體與底部接點，再分別接到電池的正極與負極", "兩條電線都接在燈泡的玻璃罩上，再接到電池正極", "兩條電線都接在燈泡的螺紋金屬體上，再同時接到電池的負極"], ans: "A", hint: "觀察習作第47、48頁的燈泡構造，電線要分別接觸燈泡與電池的哪兩個不同部位才能形成通路？", exp: "習作第48頁：燈泡發亮的連接方式，是兩條電線分別從燈泡的螺紋金屬體和底部接點，連接到電池的正極和負極，形成完整通路。" },
-              { type: "ORDER", q: "【點亮燈泡排序】請排列用兩條電線和乾電池成功點亮小燈泡形成「通路」的正確步驟：", items: ["第一條電線連接電池正極與燈泡的螺紋金屬體", "第二條電線連接電池負極與燈泡的底部接點", "電流形成完整迴路，小燈泡順利發亮"], hint: "電線必須分別接觸燈泡與電池的兩個不同接點才能通電喔！", exp: "習作第48頁：兩條電線分別從燈泡的螺紋金屬體和底部接點，連接到電池的正極和負極形成通路。" },
-              { type: "GROUP", q: "【手電筒開關狀態分類】觀察手電筒剖面構造圖，請依照推動「開關」後的內部金屬片狀態進行分類：", groups: { "💡 通路（燈泡發亮）": ["開關推向前讓金屬導片互相接觸", "電池正負極依序緊貼金屬彈簧"], "🌑 斷路（燈泡不亮）": ["開關退回讓內部金屬導片分開", "電池裝反未形成完整迴路"] }, hint: "看看習作第49頁手電筒構造圖，金屬片接在一起時電流才能通過喔！", exp: "習作第49頁：手電筒上的開關可控制內部金屬導片接觸（通路）或分開（斷路），進而控制燈泡發亮。" },
-              { type: "FILL", q: "【電路狀態解密】當電線、電池和燈泡連接成一個沒有中斷的封閉迴路，讓電流順利通過並使燈泡發亮時，這種連接狀態稱為「○○」！（請輸入 2 個中文字）", ansList: ["通路"], hint: "與「斷路」相對，代表電流暢通無阻的連接方式！", exp: "習作第48、49、59頁：能讓電流通過使燈泡發亮的完整封閉迴路稱為「通路」。" }
-            ]
+            "type": "MC",
+            "q": "製作注射筒胡蘿蔔片空氣發射器時，為什麼往前推動活塞就能把筒口的胡蘿蔔片發射出去？",
+            "options": [
+              "筒內空氣被壓縮後產生推力並快速流出",
+              "胡蘿蔔片自己會長出翅膀飛走",
+              "注射筒裡面裝了磁鐵把胡蘿蔔彈開"
+            ],
+            "ans": "A",
+            "hint": "空氣被壓縮後具有傳送力量、使物體移動的特性喔！",
+            "exp": "課本第89頁：空氣可以被壓縮，被壓縮的空氣傳送力量、快速流動，使胡蘿蔔片發射出去。"
           },
           {
-            id: 2, name: "導體檢測站", icon: "⚡",
-            questions: [
-              { type: "MC", q: "在「哪些物品會導電」的實驗中，將下列哪一種物品連接在斷開的電線兩端時，小燈泡會發亮？", options: ["鐵製迴紋針", "橡皮擦", "塑膠尺"], ans: "A", hint: "想想看習作第50頁實驗表，哪些材質的物品容易讓電流通過（電的良導體）？", exp: "習作第50頁：鐵製迴紋針屬於金屬材質，是電的良導體，連接電路時能讓電流通過使燈泡發亮；橡皮擦與塑膠尺則是電的不良導體。" },
-              { type: "GROUP", q: "【導電性分類挑戰】在「哪些物品會導電」實驗中，請將下列生活物品分入「電的良導體」與「電的不良導體」：", groups: { "⚡ 電的良導體": ["鐵製迴紋針", "一元硬幣", "鋁箔紙"], "🧱 電的不良導體": ["橡皮擦", "塑膠尺", "竹筷"] }, hint: "金屬材質大多容易導電，橡膠、塑膠與木頭則不易導電！", exp: "習作第50頁結論：容易導電的物品（電的良導體）大多是金屬材質；橡皮擦、塑膠尺與竹筷則是不良導體。" },
-              { type: "ORDER", q: "【簡易開關操作排序】請排列使用「厚紙板與兩個長尾夾」製作簡易開關並點亮燈泡的正確步驟：", items: ["將兩個長尾夾分別夾在對摺厚紙板的兩側邊緣並接上電線", "未按壓時厚紙板隔開兩側長尾夾，電路呈斷路狀態", "用手指壓下厚紙板使兩邊金屬長尾夾碰觸，形成通路點亮燈泡"], hint: "紙板是不良導體，只有壓下去讓金屬長尾夾碰在一起才會通電喔！", exp: "習作第51頁：簡易開關結合良導體（長尾夾）與不良導體（厚紙板），按壓接觸時形成通路使燈泡發亮。" },
-              { type: "FILL", q: "【導電材質解密】比較迴紋針、硬幣與鋁箔紙等容易讓電流通過的「電的良導體」，可以發現它們大多屬於「○○」材質！（請輸入 2 個中文字）", ansList: ["金屬"], hint: "像鐵、銅、鋁、銀這類具有光澤且容易導電的物質！", exp: "習作第50頁結論：容易導電的物品（電的良導體）大多是「金屬」材質。" }
-            ]
+            "type": "ORDER",
+            "q": "【注射筒壓縮實驗排序】課本第87、88頁「空氣被擠壓的情形」實驗中，請排列測試空氣可否被壓縮的步驟：",
+            "items": [
+              "將空注射筒活塞拉至 20 毫升，並將筒口緊緊抵住橡皮擦",
+              "用力往下壓活塞直到壓不動為止，記錄刻度變小",
+              "放開壓住活塞的手，觀察活塞自動彈回原來的位置"
+            ],
+            "hint": "先抵住橡皮擦不讓空氣漏出，接著往下壓活塞，最後放開手觀察復原！",
+            "exp": "課本第87～88頁：裝空氣的注射筒抵住橡皮擦後活塞可以往下壓，放開手後會復原，證明空氣可以被壓縮。"
           },
           {
-            id: 3, name: "串並聯能量塔", icon: "🔋",
-            questions: [
-              { type: "MC", q: "在電路中連接「兩個電池」，如果採用「電池並聯（正極接正極、負極接負極）」的方式，燈泡亮度與只連接一個電池相比會如何？", options: ["燈泡亮度不變", "燈泡變得更亮", "燈泡會熄滅不亮"], ans: "A", hint: "電池並聯時亮度不會變強，但可以讓燈泡亮得更久喔！", exp: "習作第52、59頁：電池並聯時燈泡亮度與連接一個電池時「不變」。" },
-              { type: "MC", q: "在電路中連接「兩個燈泡」，如果採用「燈泡並聯」的方式，燈泡的亮度與只連接一個燈泡相比會有什麼變化？", options: ["燈泡亮度不變", "燈泡變得更暗", "燈泡完全不會亮"], ans: "A", hint: "燈泡並聯時每個燈泡都有獨立通往電池的路徑喔！", exp: "習作第53、59頁：燈泡並聯時燈泡亮度與連接一個燈泡時「不變」。" },
-              { type: "GROUP", q: "【串並聯亮度分類】與「只連接 1 個電池和 1 個燈泡」比較，請將下列電路連接方式依燈泡亮度變化分類：", groups: { "💡 燈泡變得更亮": ["兩個電池串聯"], "🕯️ 燈泡變得更暗": ["兩個燈泡串聯"] }, hint: "電池串聯電力相加會更亮；燈泡串聯共用電力會變暗！", exp: "習作第52、53、59頁：電池串聯使燈泡更亮；燈泡串聯使燈泡更暗。" },
-              { type: "FILL", q: "【電路連接解密】將兩個電池的「正極連接負極」排成一列，讓電力相加使燈泡變得更亮的連接方式，稱為電池「○○」！（請輸入 2 個中文字）", ansList: ["串聯"], hint: "與「並聯」相對，把電池像串珠子一樣頭尾相接的方式！", exp: "習作第52、59頁：兩個電池正極接負極稱為電池「串聯」，能使燈泡變得更亮。" }
-            ]
+            "type": "GROUP",
+            "q": "【空氣玩具原理分類】課本第89、90頁的空氣玩具中，請依主要應用的空氣特性分成「空氣流動形成風」與「空氣可以被壓縮產生彈力」：",
+            "groups": {
+              "🪁 空氣流動形成風": [
+                "紙風車",
+                "放風箏"
+              ],
+              "🚀 空氣被壓縮產生力量": [
+                "注射筒胡蘿蔔空氣發射器",
+                "氣球噴氣飛橇"
+              ]
+            },
+            "hint": "風車靠自然風吹動；空氣發射器與噴氣飛橇則是把空氣壓縮後快速噴出推動！",
+            "exp": "課本第89～90頁：注射筒發射器與噴氣飛橇利用「空氣可以被壓縮、快速流動傳送力量」的特性。"
           },
           {
-            id: 4, name: "馬達旋轉堡", icon: "⚙️",
-            questions: [
-              { type: "MC", q: "用電線連接電池和小馬達，當電路形成通路時小馬達以「逆時針方向」轉動；如果將電池的正極與負極「反過來連接」，小馬達會怎麼轉動？", options: ["變成順時針方向轉動", "依然維持逆時針方向轉動", "完全停止不會轉動"], ans: "A", hint: "改變電池正負極方向會改變電流方向，轉動方向也會跟著相反！", exp: "習作第54頁：電池正負極反接會使電流方向相反，小馬達由逆時針變成順時針轉動。" },
-              { type: "GROUP", q: "【生活電路分類】當「其中一個燈泡壞掉」時，請依照電路結果將「派對串聯彩燈」與「教室並聯日光燈」分入正確箱子：", groups: { "❌ 全部熄滅變成斷路": ["派對串聯彩燈"], "✅ 其他燈依然正常發亮": ["教室並聯日光燈"] }, hint: "串聯只有一條電流路徑，並聯有多條獨立分支路徑！", exp: "習作第56、57頁：燈泡串聯一顆壞掉全都不亮；燈泡並聯一顆壞掉其餘仍形成通路正常發亮。" },
-              { type: "ORDER", q: "【小馬達轉向實驗排序】請排列「測試電池正負極方向如何影響小馬達轉動」的實驗步驟：", items: ["用電線將小馬達與電池連接成通路，觀察葉片以逆時針轉動", "斷開電線，將電池的正極與負極方向反過來重新連接", "再次接通電路，發現小馬達改以相反的順時針方向轉動"], hint: "先觀察原本轉動方向，再反接電池正負極，最後比較轉向變化！", exp: "習作第54頁：將電池正負極反過來連接時，電流方向改變，小馬達轉動方向也會跟著相反。" },
-              { type: "FILL", q: "【機關動力解密】電風扇、吹風機與電動玩具車裡面都裝有「小○○」，通電形成通路後能旋轉並帶動扇葉或輪子轉動！（請輸入 2 個中文字）", ansList: ["馬達"], hint: "裝在電動玩具車裡負責旋轉帶動輪子的零件！", exp: "習作第54頁：小馬達通電後會轉動，廣泛應用於電風扇、吹風機與玩具車中。" }
-            ]
+            "type": "FILL",
+            "q": "【空氣特性密碼解密】把注射筒筒口抵住橡皮擦用力推活塞，筒內空氣體積變小，放開手活塞又彈回原位，證明空氣可以被「○○」！（請輸入 2 個中文字）",
+            "ansList": [
+              "壓縮"
+            ],
+            "hint": "課本第88、97頁重點：空氣占有空間，而且可以被「○○」！",
+            "exp": "課本第88、97頁：空氣占有空間且可以被「壓縮」，被壓縮的空氣具有推動物體的力量。"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "清新綠能燈塔",
+        "icon": "🌱",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "日常生活中，下列哪一種做法可以幫助減少空氣汙染、維護空氣清新？",
+            "options": [
+              "多搭乘大眾運輸工具、多種樹並使用風力發電",
+              "在空地露天燃燒稻草與塑膠廢棄物",
+              "隨意砍伐森林讓地面光禿禿"
+            ],
+            "ans": "A",
+            "hint": "減少汽機車廢氣與濃煙才能讓空氣更乾淨喔！",
+            "exp": "課本第92～93頁：搭乘大眾運輸、騎腳踏車、多種樹與環保風力發電都能減少空氣汙染。"
           },
           {
-            id: 5, name: "接地安全燈塔", icon: "🔌",
-            questions: [
-              { type: "MC", q: "洗衣機、冰箱、微波爐等金屬外殼電器通常配備「三插插頭」，使用時應該怎麼做才能確保用電安全？", options: ["必須插在三孔插座上，不可加裝兩孔轉接頭或折斷接地插腳", "直接把圓形的接地插腳折斷，插進兩孔插座最方便", "加裝兩孔轉接頭再插進兩孔插座，一樣具有接地保護功能"], ans: "A", hint: "折斷接地插腳或用轉接頭會讓電器失去接地防觸電功能喔！", exp: "習作第60頁：金屬外殼電器必須搭配三孔插座才能發揮接地保護功能。" },
-              { type: "GROUP", q: "【用電安全大考驗】請將下列日常生活行為分入「正確安全用電」與「危險錯誤用電」兩個分類箱：", groups: { "🛡️ 正確安全用電": ["電線塑膠皮破損即時更換", "長期不用的電器取出電池"], "⚠️ 危險錯誤用電": ["用潮溼的手摸插頭", "延長線插滿高功率電器"] }, hint: "潮溼的手會導電，延長線過載容易引起電線走火！", exp: "習作第55頁：電線破損應立即更換、長期不用取出電池可防漏液；潮溼手摸插頭與延長線過載皆非常危險。" },
-              { type: "GROUP", q: "【電力來源分類】請將下列日常電器用品依照主要供電來源，分入「乾電池供電」與「電力公司（插座）供電」：", groups: { "🔋 乾電池供電": ["手電筒", "電視遙控器"], "🔌 電力公司（插座）供電": ["冷氣機", "微波爐", "洗衣機"] }, hint: "看看哪些電器需要裝電池隨身攜帶，哪些需要插在牆壁插座上！", exp: "習作第58、59頁知識地圖：手電筒、遙控器由電池供電；冷氣機、微波爐與洗衣機由電力公司供電。" },
-              { type: "FILL", q: "【安全插座解密】三孔插座比兩孔插座多了一個拱形插孔，這個插孔連接的是「○○」，能在電器漏電時將電導入地下避免人們觸電！（請輸入 2 個中文字）", ansList: ["地線"], hint: "兩孔插座有火線與中性線，三孔插座多了連接大地的「○線」！", exp: "習作第61頁：三孔插座增加了連接「地線」的拱形插孔，漏電時可將電流導入地下避免觸電。" }
-            ]
+            "type": "ORDER",
+            "q": "【吸盤吸附磁磚排序】課本第94、95頁科學閱讀「吸盤的吸力是哪裡來的？」中，請排列吸盤吸住牆壁的原理步驟：",
+            "items": [
+              "將吸盤輕放在光滑磁磚上，此時內外空氣力量抵銷會掉落",
+              "用力往光滑平面按壓吸盤，將吸盤內部的空氣擠壓出去",
+              "外部的空氣力量將吸盤緊緊壓在光滑平面上不掉落"
+            ],
+            "hint": "先輕放，再按壓把裡面空氣擠出來，最後靠外面空氣把吸盤壓緊！",
+            "exp": "課本第95頁：按壓吸盤擠出內部空氣後，外部空氣的力量就會將吸盤緊緊壓在光滑平面上。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【AQI 空氣品質防護分類】課本第93頁「空氣品質指標（AQI）」知識庫中，請將不同等級的防護措施分入正確箱子：",
+            "groups": {
+              "🟢 良好／普通等級": [
+                "戶外活動可安心進行",
+                "一般戶外活動可正常進行"
+              ],
+              "🔴 非常不良／危害等級": [
+                "暫停戶外活動並配戴口罩",
+                "停止戶外活動並緊閉門窗"
+              ]
+            },
+            "hint": "空氣品質達到非常不良或危害時，必須暫停戶外活動並戴口罩、關緊門窗！",
+            "exp": "課本第93頁知識庫：AQI 良好時可安心戶外活動；非常不良與危害等級則須暫停戶外活動、戴口罩並緊閉門窗。"
+          },
+          {
+            "type": "FILL",
+            "q": "【植物傳播密碼解密】課本第91頁中，地球上的生物除了呼吸需要空氣外，風還能幫助哪一種白色絨毛狀植物傳播種子？（請輸入 3 個中文字）",
+            "ansList": [
+              "蒲公英"
+            ],
+            "hint": "輕輕一吹白色種子就會像小降落傘一樣隨風飛走的植物！",
+            "exp": "課本第91頁：風可以幫助「蒲公英」傳播種子，風還能推動風帆在水面上航行。"
           }
         ]
       }
-    ];
+    ]
+  },
+  {
+    "id": "kitchen_island",
+    "grade": "三上自然",
+    "name": "廚房裡的秘密島",
+    "unit": "廚房裡的秘密",
+    "icon": "🧪",
+    "color": "#10b981",
+    "blimpColor": 2278750,
+    "terrain": "volcano",
+    "weather": "sunset",
+    "pos": {
+      "x": 42,
+      "z": -12
+    },
+    "landmarks": [
+      {
+        "id": 1,
+        "name": "調味品觀察站",
+        "icon": "🧂",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "在廚房裡分辨白糖和食鹽時，為了實驗安全，我們應該使用哪一種正確方法？",
+            "options": [
+              "觀察顆粒形狀並做溶解實驗，不可隨意放進嘴巴品嘗",
+              "直接抓一把放進嘴巴吃吃看",
+              "用力吸氣大口聞粉末"
+            ],
+            "ans": "A",
+            "hint": "實驗室與廚房中的未知粉末絕對不能隨便放入口中喔！",
+            "exp": "實驗安全守則：辨認未知粉末時不可隨意品嘗，應透過外觀觀察與溶解特性分辨。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【觀察未知粉末排序】請排列在自然課安全觀察廚房白色粉末（如太白粉、小蘇打粉）的正確步驟：",
+            "items": [
+              "先用眼睛觀察粉末的顏色與顆粒粗細",
+              "用放大鏡近距離仔細比較粉末光澤與形狀",
+              "取少量粉末加入水中攪拌，觀察是否容易溶解"
+            ],
+            "hint": "由外觀到放大鏡，最後才進行加水溶解測試，全程不可品嘗！",
+            "exp": "科學觀察順序：先肉眼觀察、再使用放大鏡細看，最後進行水中溶解操作。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【觀察感官安全分類】辨認廚房裡的調味品時，請將下列行為分入「安全正確的觀察方式」與「危險禁止的行為」：",
+            "groups": {
+              "✅ 安全正確的觀察方式": [
+                "用眼睛看顆粒大小",
+                "用搧聞法輕輕聞氣味"
+              ],
+              "🚫 危險禁止的行為": [
+                "直接用舌頭舔粉末",
+                "把鼻子貼緊瓶口猛吸"
+              ]
+            },
+            "hint": "聞氣味要用手在瓶口上方輕輕搧向鼻子，絕對不能用嘴巴嘗！",
+            "exp": "安全守則：觀察粉末可用眼睛看、放大鏡照、搧聞法聞氣味，嚴禁品嘗。"
+          },
+          {
+            "type": "FILL",
+            "q": "【安全聞氣味解密】在自然課需要聞容器內液體的氣味時，應該用手在容器上方輕輕「○○」讓氣味飄向鼻子，不可直接靠近猛吸！（請輸入 2 個中文字）",
+            "ansList": [
+              "搧聞",
+              "扇聞"
+            ],
+            "hint": "用手掌像扇子一樣輕輕把空氣搧向鼻子的動作！",
+            "exp": "安全實驗法：聞未知氣體時應使用「搧聞」法，避免吸入過多刺激性氣體。"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "溶解魔法泉",
+        "icon": "💧",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "把一平匙食鹽加入一杯水中充分攪拌後，食鹽顆粒不見了，整杯水看起來透明均勻，這個現象稱為什麼？",
+            "options": [
+              "溶解",
+              "蒸發",
+              "凝固"
+            ],
+            "ans": "A",
+            "hint": "物質均勻分散在水中看不見顆粒的現象！",
+            "exp": "食鹽均勻分散在水中形成透明水溶液的現象稱為「溶解」。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【水中溶解分類】將下列廚房材料加入水中充分攪拌後，請分成「會完全溶解」與「不會完全溶解」：",
+            "groups": {
+              "💧 會完全溶解在水中": [
+                "食鹽",
+                "白砂糖"
+              ],
+              "🪨 不會完全溶解在水中": [
+                "黑胡椒粒",
+                "綠豆"
+              ]
+            },
+            "hint": "食鹽和砂糖攪拌後會均勻散布在水中看不見顆粒喔！",
+            "exp": "食鹽與砂糖可溶解於水形成均勻溶液；黑胡椒粒與綠豆則不會溶解。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【加速溶解實驗排序】想要讓冰糖在水中更快完全溶解，請排列正確的實驗操作步驟：",
+            "items": [
+              "將大顆粒的冰糖研磨成細小顆粒",
+              "把細冰糖倒入裝有溫熱開水的燒杯中",
+              "使用玻璃棒在水中輕輕攪拌直到完全溶解"
+            ],
+            "hint": "顆粒越小、水溫越高、加上攪拌，溶解速度最快！",
+            "exp": "影響溶解快慢的三大因素：顆粒大小、水溫高低與是否攪拌。"
+          },
+          {
+            "type": "FILL",
+            "q": "【溶解概念解密】在相同水量與水溫下，物質在水中能夠溶解的量是「○○」的，超過上限就會沉澱在杯底！（請輸入 2 個中文字）",
+            "ansList": [
+              "有限"
+            ],
+            "hint": "與「無限」相反，代表不能無止盡一直溶解下去！",
+            "exp": "一定量的水能溶解的物質數量是「有限」的，達到飽和後多餘的食鹽或糖會沉在杯底。"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "紫甘藍變色塔",
+        "icon": "🥬",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "紫色高麗菜汁遇到小蘇打水等鹼性水溶液時，顏色會產生什麼明顯變化？",
+            "options": [
+              "變成藍綠色",
+              "變成鮮紅色",
+              "完全變成透明無色"
+            ],
+            "ans": "A",
+            "hint": "紫色高麗菜汁遇酸變紅，遇鹼則會變藍綠色喔！",
+            "exp": "紫色高麗菜汁是天然酸鹼指示劑，遇鹼性溶液（如小蘇打水）會變成藍綠色。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【廚房水溶液酸鹼分類】請將下列常見的廚房水溶液分入「酸性水溶液」與「鹼性水溶液」兩個箱子：",
+            "groups": {
+              "🍋 酸性水溶液（使紫甘藍變紅）": [
+                "檸檬汁",
+                "白醋"
+              ],
+              "🧼 鹼性水溶液（使紫甘藍變藍綠）": [
+                "小蘇打水",
+                "肥皂水"
+              ]
+            },
+            "hint": "吃起來酸酸的檸檬汁與白醋是酸性；小蘇打水與肥皂水是鹼性！",
+            "exp": "檸檬汁與白醋屬於酸性；小蘇打水與肥皂水屬於鹼性。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【自製酸鹼指示劑排序】請排列製作與測試「紫色高麗菜汁酸鹼指示劑」的正確步驟：",
+            "items": [
+              "將紫色高麗菜葉切碎放入熱水中浸泡出紫色汁液",
+              "過濾菜葉留下純淨的紫色高麗菜汁備用",
+              "用滴管將紫色菜汁分別滴入白醋與小蘇打水中觀察變色"
+            ],
+            "hint": "先浸泡取汁、再過濾雜質，最後用滴管滴入待測液體觀察！",
+            "exp": "製作天然指示劑流程：浸泡萃取出紫色汁液 ➔ 過濾 ➔ 滴入不同水溶液測試。"
+          },
+          {
+            "type": "FILL",
+            "q": "【酸鹼指示劑解密】將紫色高麗菜汁滴入檸檬汁或白醋等酸性溶液中時，溶液會變成偏「○」色系！（請輸入 1 個中文字）",
+            "ansList": [
+              "紅",
+              "粉"
+            ],
+            "hint": "紫色高麗菜汁遇到酸性會變紅，遇到鹼性小蘇打水會變藍綠色！",
+            "exp": "紫色高麗菜汁是天然酸鹼指示劑，遇酸性（檸檬汁、醋）變紅色系，遇鹼性（小蘇打水）變藍綠色系。"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "氣泡火山口",
+        "icon": "🌋",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "將廚房裡的「小蘇打粉」加入「白醋」中，會產生大量氣泡，這些氣泡主要包含哪一種氣體？",
+            "options": [
+              "二氧化碳",
+              "氧氣",
+              "水蒸氣"
+            ],
+            "ans": "A",
+            "hint": "這種氣體能讓點燃的線香熄滅，也是汽水裡的氣泡成分！",
+            "exp": "小蘇打（碳酸氫鈉）與白醋（醋酸）反應會產生大量二氧化碳氣泡。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【酸鹼混合冒泡分類】下列哪一組廚房材料混合後會產生大量二氧化碳氣泡？請分入正確箱子：",
+            "groups": {
+              "🫧 會產生大量氣泡": [
+                "小蘇打粉 ＋ 白醋",
+                "小蘇打粉 ＋ 檸檬汁"
+              ],
+              "💧 不會產生氣泡反應": [
+                "食鹽 ＋ 清水",
+                "白砂糖 ＋ 清水"
+              ]
+            },
+            "hint": "「鹼性的小蘇打」遇到「酸性的白醋或檸檬汁」才會產生大量氣泡喔！",
+            "exp": "小蘇打粉與酸性溶液（白醋、檸檬汁）混合會產生二氧化碳氣泡。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【氣泡熄滅線香實驗排序】請排列「驗證小蘇打加醋產生的氣體能熄滅線香」的實驗步驟：",
+            "items": [
+              "在廣口瓶中倒入適量小蘇打粉並加入白醋",
+              "待瓶內產生大量氣泡後，將點燃的線香緩慢伸入瓶口上方",
+              "觀察線香火光立刻熄滅，證明該氣體不助燃"
+            ],
+            "hint": "先製造氣體，再伸入點燃的線香，最後觀察熄滅現象！",
+            "exp": "二氧化碳具有不可燃且不助燃的特性，能使點燃的線香熄滅。"
+          },
+          {
+            "type": "FILL",
+            "q": "【氣體特性解密】小蘇打粉加白醋產生的「○○○○」氣體比空氣重且不助燃，常被裝在滅火器中用來滅火！（請輸入 4 個中文字）",
+            "ansList": [
+              "二氧化碳"
+            ],
+            "hint": "我們呼出的氣體與汽水裡的氣泡也是這四個字！",
+            "exp": "二氧化碳（CO2）不可燃也不助燃且比空氣重，是滅火器的重要成分。"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "安全實驗基地",
+        "icon": "🛡️",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "進行酸鹼溶液混合實驗時，如果不小心把檸檬汁或小蘇打水濺到手背上，第一時間應該怎麼處理？",
+            "options": [
+              "立刻用大量清水沖洗並報告老師",
+              "用袖子隨便擦一擦繼續做實驗",
+              "完全不用理會等它自己乾掉"
+            ],
+            "ans": "A",
+            "hint": "接觸到任何實驗溶液時，大量清水沖洗是最安全的第一步！",
+            "exp": "實驗室安全守則：皮膚沾到實驗液體時，應立即以大量清水沖洗並通知老師。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【安全實驗流程排序】請排出在廚房進行「小蘇打加醋產生氣泡」實驗的正確安全流程順序：",
+            "items": [
+              "穿戴護目鏡並將器材整齊擺放在平穩桌面",
+              "將適量小蘇打粉倒入杯中，再緩慢加入白醋觀察氣泡",
+              "實驗結束後將廢液妥善清理並洗淨雙手"
+            ],
+            "hint": "先做好安全防護，再進行實驗觀察，最後整理清潔與洗手！",
+            "exp": "科學實驗三大步驟：事前防護準備、依序操作觀察、事後清潔整理。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【實驗器材使用分類】請將下列實驗器材與它們的正確用途配對分入正確箱子：",
+            "groups": {
+              "🧪 滴管與燒杯用途": [
+                "滴管用來吸取少量液體滴入",
+                "燒杯用來盛裝與混合水溶液"
+              ],
+              "🔍 放大鏡與玻棒用途": [
+                "放大鏡用來觀察粉末細微顆粒",
+                "玻璃棒用來輕輕攪拌加速溶解"
+              ]
+            },
+            "hint": "看看每樣器材的設計形狀：尖頭橡皮頭的是滴管，細長玻璃棒用來攪拌！",
+            "exp": "認識基本科學器材：滴管取少量液體、燒杯盛裝溶液、放大鏡觀察細節、玻璃棒攪拌。"
+          },
+          {
+            "type": "FILL",
+            "q": "【實驗善後解密】完成廚房裡的秘密單元所有實驗後，除了將器材清洗晾乾外，一定要用肥皂徹底清洗「○○」才能離開教室！（請輸入 2 個中文字）",
+            "ansList": [
+              "雙手"
+            ],
+            "hint": "操作實驗器材時直接接觸物品的身體部位！",
+            "exp": "實驗結束後務必用肥皂洗淨雙手，避免殘留化學物質誤食。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sound_light_island",
+    "grade": "四上自然",
+    "name": "聲光奇幻島",
+    "unit": "有趣的聲光現象",
+    "icon": "☀️",
+    "color": "#f59e0b",
+    "blimpColor": 16347926,
+    "terrain": "plateau",
+    "weather": "sunny",
+    "pos": {
+      "x": 0,
+      "z": 0
+    },
+    "landmarks": [
+      {
+        "id": 1,
+        "name": "振動共鳴谷",
+        "icon": "🥁",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "透過敲擊桌面、彈撥橡皮筋或敲擊紙盒等方式使物體發出聲音時，這些正在發聲的物體都有什麼共同現象？",
+            "options": [
+              "都會產生振動",
+              "都會變熱發光",
+              "都會改變顏色"
+            ],
+            "ans": "A",
+            "hint": "用手輕輕觸摸正在發出聲音的桌面或音響喇叭，感受一下手指的感覺！",
+            "exp": "習作第33頁探索結果：聲音來自物體的振動，所有正在發出聲音的物體都會產生振動。"
+          },
+          {
+            "type": "FILL",
+            "q": "【密碼解密】用力彈撥橡皮筋或敲擊放有小紙片的紙盒時，小紙片跳動得越高、橡皮筋「○○」幅度越大，發出的聲音就越響亮！（請輸入 2 個中文字）",
+            "ansList": [
+              "振動",
+              "震動"
+            ],
+            "hint": "聲音大小與物體來回擺動的幅度有關喔！",
+            "exp": "習作第34頁結論：物體振動的程度會影響聲音的大小，振動幅度越大，發出的聲音越大。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【音量大小分類】將小紙片放在紙盒上，請依照敲擊紙盒的力道與現象，分入「聲音比較大」與「聲音比較小」：",
+            "groups": {
+              "🔊 聲音比較大": [
+                "用力敲擊紙盒",
+                "小紙片跳動幅度很大"
+              ],
+              "🔈 聲音比較小": [
+                "輕輕敲擊紙盒",
+                "小紙片輕微跳動"
+              ]
+            },
+            "hint": "觀察習作第34頁實驗圖，力氣越大、振動越劇烈，聲音就越響亮！",
+            "exp": "習作第34頁：用力敲擊時物體振動幅度大、小紙片跳得高，發出的聲音較大；輕敲時振動小，聲音較小。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【探索聲音產生排序】請排列「利用紙盒與小紙片觀察聲音產生」的正確實驗步驟：",
+            "items": [
+              "將剪好的小紙片平放在紙盒表面上",
+              "用手敲擊紙盒，觀察小紙片跳動並聆聽聲音",
+              "停止敲擊讓紙盒靜止，發現紙片停止跳動且聲音消失"
+            ],
+            "hint": "先放好觀察物，再敲擊觀察振動與聲音，最後比較靜止時的狀態！",
+            "exp": "習作第33、34頁：敲擊時紙盒振動帶動小紙片跳動並發出聲音；停止振動後聲音也隨之停止。"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "聲波傳導橋",
+        "icon": "🐬",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "在「岸邊聽海浪聲」、「鬧鐘響聲」與「坐在沙發上聽電視聲音」這三種生活情境中，聲音主要是經由什麼介質傳播到耳朵？",
+            "options": [
+              "氣體（空氣）",
+              "液體（水）",
+              "固體（桌面或沙發）"
+            ],
+            "ans": "A",
+            "hint": "想想看海浪聲、鬧鐘聲和電視喇叭聲是穿過哪一種看不見的物質傳進耳朵裡的？",
+            "exp": "習作第35頁與第41頁：聲音可經由氣體、液體和固體傳播，這三種情境都是透過空氣（氣體）傳播。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【傳播介質分類】請將下列聲音傳播的生活情境，依主要傳播介質分入「氣體（空氣）」與「液體（水）」：",
+            "groups": {
+              "🌬️ 氣體（空氣）": [
+                "岸邊聽海浪聲",
+                "客廳聽電視聲音"
+              ],
+              "💧 液體（水）": [
+                "水中芭蕾舞者聽音樂",
+                "海豚在海中溝通"
+              ]
+            },
+            "hint": "想想看聲音在抵達耳朵前主要是穿過空氣還是水？",
+            "exp": "習作第35頁：海浪聲與電視聲透過空氣（氣體）傳播；水中聽音樂與海豚溝通則是經由水（液體）傳播。"
+          },
+          {
+            "type": "MC",
+            "q": "下列哪一種生活現象是聲音主要經由「固體」來傳播的例子？",
+            "options": [
+              "將左耳貼在桌面上聽手指敲擊桌面的聲音",
+              "站在操場聽升旗台的廣播聲",
+              "潛水員在水面下聽見船隻馬達聲"
+            ],
+            "ans": "A",
+            "hint": "找找看哪一個選項是耳朵直接貼在硬硬的物體上聽聲音？",
+            "exp": "習作第35頁：耳朵貼著桌面聽敲擊聲是經由「固體」傳播。"
+          },
+          {
+            "type": "FILL",
+            "q": "【介質密碼解密】聲音除了能經由氣體和液體傳播外，也能透過桌面、牆壁或棉線等「○○」傳播到我們的耳朵！（請輸入 2 個中文字）",
+            "ansList": [
+              "固體"
+            ],
+            "hint": "摸起來硬硬的、有固定形狀的物質狀態，例如木桌與金屬！",
+            "exp": "習作第35、42頁：聲音可以經由氣體、液體和「固體」三種不同介質傳播。"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "光束直線塔",
+        "icon": "🔦",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "將雷射筆的光照射在充滿煙霧的透明容器中，觀察煙霧裡的光束路徑，可以發現光是怎麼行進的？",
+            "options": [
+              "直線行進",
+              "像波浪一樣彎彎曲曲行進",
+              "轉彎繞圈圈行進"
+            ],
+            "ans": "A",
+            "hint": "雷射筆射出的光線是一條筆直的光束喔！",
+            "exp": "習作第36頁：從雷射筆照射煙霧的實驗可以發現，光是沿著「直線」行進的。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【光線行進排序】請依照「手電筒照射不透明積木產生影子」的科學原理順序排列：",
+            "items": [
+              "手電筒發出沿直線行進的光線",
+              "光線在半路被不透明積木阻擋無法穿透",
+              "積木另一側的牆面上形成黑暗的影子"
+            ],
+            "hint": "先有光源直線前進，遇到阻擋物後才在後方出現影子！",
+            "exp": "習作第36、42頁：光是直線行進的，當行進中的光被不透明物體阻擋時，就會在另一側形成影子。"
+          },
+          {
+            "type": "MC",
+            "q": "用手電筒的光直接照射不透明的梳子或長方體積木時，為什麼會在物體另一側的牆面上出現影子？",
+            "options": [
+              "因為直線行進的光被物體阻擋了",
+              "因為物體自己會吸收周圍的顏色",
+              "因為光線會繞過物體轉彎"
+            ],
+            "ans": "A",
+            "hint": "結合「光是直線行進」與「不透明物體擋住光線」兩個特性來思考！",
+            "exp": "習作第36頁與42頁知識地圖：光是直線行進的，當行進中的光被不透明物體阻擋時，就會形成影子。"
+          },
+          {
+            "type": "FILL",
+            "q": "【光學現象解密】光是沿著直線行進的，當行進中的光被「不○○」的物體阻擋時，就會在物體另一側形成影子！（請輸入 2 個中文字）",
+            "ansList": [
+              "透明"
+            ],
+            "hint": "像木頭積木、厚紙板或手掌這樣，光線無法穿透過去的特性！",
+            "exp": "習作第36、42頁：當直線行進的光被「不透明」物體阻擋時，會在物體後方形成影子。"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "鏡面反射殿",
+        "icon": "🪞",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "用雷射筆的光照射鏡子時，光會產生反射；如果我們「改變鏡子的角度」，光的反射方向會如何變化？",
+            "options": [
+              "光的反射方向會跟著改變",
+              "光的反射方向完全不會改變",
+              "光會直接穿透鏡子不會反射"
+            ],
+            "ans": "A",
+            "hint": "轉動鏡面角度時，牆上的光點位置會跟著移動喔！",
+            "exp": "習作第37頁：光照射到有鏡面特徵的物品會產生反射，且改變鏡子的角度會影響光的反射方向。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【生活光學分類】請將下列生活現象依照「光的反射」與「光的直線行進（形成影子）」分入正確箱子：",
+            "groups": {
+              "🪞 光的反射": [
+                "汽車後視鏡看後方來車",
+                "彎道處路邊反光鏡"
+              ],
+              "👤 光被阻擋形成影子": [
+                "晚上在牆上玩手影遊戲",
+                "大樹在地面投下樹蔭"
+              ]
+            },
+            "hint": "看看哪些需要鏡面反光，哪些是被不透明物體擋住光線！",
+            "exp": "習作第36～38頁：後視鏡與路邊反光鏡利用光的反射；手影遊戲與樹蔭則是光直線行進被阻擋形成影子。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【光的反射實驗排序】請排列「利用雷射筆與鏡子觀察光反射」的正確操作步驟：",
+            "items": [
+              "將雷射筆的光線斜射向平滑的鏡面",
+              "觀察光線碰到鏡面後改變方向彈射到牆壁上",
+              "慢慢轉動鏡子的角度，發現牆壁上的光點位置跟著移動"
+            ],
+            "hint": "先照射鏡面，再觀察反射光束，最後轉動角度測試變化！",
+            "exp": "習作第37頁：光照射到鏡面會產生反射，轉動鏡子改變角度時，反射光的方向與光點位置都會跟著改變。"
+          },
+          {
+            "type": "MC",
+            "q": "下列哪一種物品表面最平滑光亮、具有鏡面特徵，最容易將光線整齊反射出來？",
+            "options": [
+              "不鏽鋼湯匙背面與穿衣鏡",
+              "粗糙的紅磚塊",
+              "深黑色的棉質毛衣"
+            ],
+            "ans": "A",
+            "hint": "找找看哪一種物品表面像鏡子一樣可以照出人影！",
+            "exp": "習作第37、43頁：光照射到表面平滑光亮、有鏡面特徵的物品（如鏡子、不鏽鋼）時，最容易產生明顯的反射。"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "紅外線警衛塔",
+        "icon": "🚨",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "生活中許多設施會利用聲音或光的特性來傳遞訊息，下列哪一組物品的主要目的都是為了「警示或指示」？",
+            "options": [
+              "消防車車燈、行人穿越號誌、一氧化碳偵測警報器與燈塔",
+              "煙火音樂秀與兒童玩具樂器",
+              "手影遊戲與彩色萬花筒"
+            ],
+            "ans": "A",
+            "hint": "想想看哪些聲音和光線是用來提醒大家注意安全、指引方向或發出危險警告的？",
+            "exp": "習作第39頁：消防車車燈、行人號誌、警報器與燈塔具有「警示、指示」目的。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【聲光用途分類】請將下列生活中的聲光設施，依主要目的分入「警示或指示」與「裝飾或娛樂」：",
+            "groups": {
+              "🚨 警示或指示": [
+                "消防車車燈",
+                "一氧化碳偵測警報器",
+                "燈塔"
+              ],
+              "🎆 裝飾或娛樂": [
+                "煙火音樂秀",
+                "兒童玩具樂器"
+              ]
+            },
+            "hint": "想想看哪些是用來提醒安全與指引方向，哪些是為了好看好玩！",
+            "exp": "習作第39頁：消防車燈、警報器與燈塔具有警示指示功能；煙火秀與玩具樂器屬於裝飾娛樂用途。"
+          },
+          {
+            "type": "MC",
+            "q": "房屋門窗常安裝「紅外線警報器」防盜，下列關於主動式與被動式紅外線警報器的敘述哪一項正確？",
+            "options": [
+              "主動式在紅外線被遮擋時啟動警報；被動式在感應到體溫較高物體靠近時發出警報",
+              "兩種警報器都必須由小偷自己按下開關才會響",
+              "紅外線是人類肉眼看得到的亮綠色光線"
+            ],
+            "ans": "A",
+            "hint": "比較兩種警報器感應闖入者的方式有什麼不同！",
+            "exp": "習作第44、45頁科學園地：主動式是由發射器射出紅外線給接收器，被遮擋即響鈴；被動式則是偵測到體溫高於環境溫度的人體靠近時觸發警報。"
+          },
+          {
+            "type": "FILL",
+            "q": "【防盜機關解密】房屋門窗常安裝「○○○警報器」，主動式在光線被遮擋時響鈴，被動式則感應人體體溫靠近時啟動警報！（請輸入 3 個中文字）",
+            "ansList": [
+              "紅外線"
+            ],
+            "hint": "一種人類肉眼看不見、常用於遙控器與防盜感應的光線！",
+            "exp": "習作第44、45頁科學園地：紅外線警報器分為遮擋光束觸發的「主動式」與感應體溫變化的「被動式」。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "circuit_island",
+    "grade": "四上自然",
+    "name": "電路能量島",
+    "unit": "好玩的電路",
+    "icon": "🧲",
+    "color": "#8b5cf6",
+    "blimpColor": 9133302,
+    "terrain": "crystal",
+    "weather": "storm",
+    "pos": {
+      "x": -42,
+      "z": -12
+    },
+    "landmarks": [
+      {
+        "id": 1,
+        "name": "通路發光港",
+        "icon": "💡",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "用兩條電線和一個乾電池連接小燈泡，下列哪一種接法才能讓燈泡順利發亮？",
+            "options": [
+              "兩條電線分別連接燈泡的螺紋金屬體與底部接點，再分別接到電池的正極與負極",
+              "兩條電線都接在燈泡的玻璃罩上，再接到電池正極",
+              "兩條電線都接在燈泡的螺紋金屬體上，再同時接到電池的負極"
+            ],
+            "ans": "A",
+            "hint": "觀察習作第47、48頁的燈泡構造，電線要分別接觸燈泡與電池的哪兩個不同部位才能形成通路？",
+            "exp": "習作第48頁：燈泡發亮的連接方式，是兩條電線分別從燈泡的螺紋金屬體和底部接點，連接到電池的正極和負極，形成完整通路。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【點亮燈泡排序】請排列用兩條電線和乾電池成功點亮小燈泡形成「通路」的正確步驟：",
+            "items": [
+              "第一條電線連接電池正極與燈泡的螺紋金屬體",
+              "第二條電線連接電池負極與燈泡的底部接點",
+              "電流形成完整迴路，小燈泡順利發亮"
+            ],
+            "hint": "電線必須分別接觸燈泡與電池的兩個不同接點才能通電喔！",
+            "exp": "習作第48頁：兩條電線分別從燈泡的螺紋金屬體和底部接點，連接到電池的正極和負極形成通路。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【手電筒開關狀態分類】觀察手電筒剖面構造圖，請依照推動「開關」後的內部金屬片狀態進行分類：",
+            "groups": {
+              "💡 通路（燈泡發亮）": [
+                "開關推向前讓金屬導片互相接觸",
+                "電池正負極依序緊貼金屬彈簧"
+              ],
+              "🌑 斷路（燈泡不亮）": [
+                "開關退回讓內部金屬導片分開",
+                "電池裝反未形成完整迴路"
+              ]
+            },
+            "hint": "看看習作第49頁手電筒構造圖，金屬片接在一起時電流才能通過喔！",
+            "exp": "習作第49頁：手電筒上的開關可控制內部金屬導片接觸（通路）或分開（斷路），進而控制燈泡發亮。"
+          },
+          {
+            "type": "FILL",
+            "q": "【電路狀態解密】當電線、電池和燈泡連接成一個沒有中斷的封閉迴路，讓電流順利通過並使燈泡發亮時，這種連接狀態稱為「○○」！（請輸入 2 個中文字）",
+            "ansList": [
+              "通路"
+            ],
+            "hint": "與「斷路」相對，代表電流暢通無阻的連接方式！",
+            "exp": "習作第48、49、59頁：能讓電流通過使燈泡發亮的完整封閉迴路稱為「通路」。"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "導體檢測站",
+        "icon": "⚡",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "在「哪些物品會導電」的實驗中，將下列哪一種物品連接在斷開的電線兩端時，小燈泡會發亮？",
+            "options": [
+              "鐵製迴紋針",
+              "橡皮擦",
+              "塑膠尺"
+            ],
+            "ans": "A",
+            "hint": "想想看習作第50頁實驗表，哪些材質的物品容易讓電流通過（電的良導體）？",
+            "exp": "習作第50頁：鐵製迴紋針屬於金屬材質，是電的良導體，連接電路時能讓電流通過使燈泡發亮；橡皮擦與塑膠尺則是電的不良導體。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【導電性分類挑戰】在「哪些物品會導電」實驗中，請將下列生活物品分入「電的良導體」與「電的不良導體」：",
+            "groups": {
+              "⚡ 電的良導體": [
+                "鐵製迴紋針",
+                "一元硬幣",
+                "鋁箔紙"
+              ],
+              "🧱 電的不良導體": [
+                "橡皮擦",
+                "塑膠尺",
+                "竹筷"
+              ]
+            },
+            "hint": "金屬材質大多容易導電，橡膠、塑膠與木頭則不易導電！",
+            "exp": "習作第50頁結論：容易導電的物品（電的良導體）大多是金屬材質；橡皮擦、塑膠尺與竹筷則是不良導體。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【簡易開關操作排序】請排列使用「厚紙板與兩個長尾夾」製作簡易開關並點亮燈泡的正確步驟：",
+            "items": [
+              "將兩個長尾夾分別夾在對摺厚紙板的兩側邊緣並接上電線",
+              "未按壓時厚紙板隔開兩側長尾夾，電路呈斷路狀態",
+              "用手指壓下厚紙板使兩邊金屬長尾夾碰觸，形成通路點亮燈泡"
+            ],
+            "hint": "紙板是不良導體，只有壓下去讓金屬長尾夾碰在一起才會通電喔！",
+            "exp": "習作第51頁：簡易開關結合良導體（長尾夾）與不良導體（厚紙板），按壓接觸時形成通路使燈泡發亮。"
+          },
+          {
+            "type": "FILL",
+            "q": "【導電材質解密】比較迴紋針、硬幣與鋁箔紙等容易讓電流通過的「電的良導體」，可以發現它們大多屬於「○○」材質！（請輸入 2 個中文字）",
+            "ansList": [
+              "金屬"
+            ],
+            "hint": "像鐵、銅、鋁、銀這類具有光澤且容易導電的物質！",
+            "exp": "習作第50頁結論：容易導電的物品（電的良導體）大多是「金屬」材質。"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "串並聯能量塔",
+        "icon": "🔋",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "在電路中連接「兩個電池」，如果採用「電池並聯（正極接正極、負極接負極）」的方式，燈泡亮度與只連接一個電池相比會如何？",
+            "options": [
+              "燈泡亮度不變",
+              "燈泡變得更亮",
+              "燈泡會熄滅不亮"
+            ],
+            "ans": "A",
+            "hint": "電池並聯時亮度不會變強，但可以讓燈泡亮得更久喔！",
+            "exp": "習作第52、59頁：電池並聯時燈泡亮度與連接一個電池時「不變」。"
+          },
+          {
+            "type": "MC",
+            "q": "在電路中連接「兩個燈泡」，如果採用「燈泡並聯」的方式，燈泡的亮度與只連接一個燈泡相比會有什麼變化？",
+            "options": [
+              "燈泡亮度不變",
+              "燈泡變得更暗",
+              "燈泡完全不會亮"
+            ],
+            "ans": "A",
+            "hint": "燈泡並聯時每個燈泡都有獨立通往電池的路徑喔！",
+            "exp": "習作第53、59頁：燈泡並聯時燈泡亮度與連接一個燈泡時「不變」。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【串並聯亮度分類】與「只連接 1 個電池和 1 個燈泡」比較，請將下列電路連接方式依燈泡亮度變化分類：",
+            "groups": {
+              "💡 燈泡變得更亮": [
+                "兩個電池串聯"
+              ],
+              "🕯️ 燈泡變得更暗": [
+                "兩個燈泡串聯"
+              ]
+            },
+            "hint": "電池串聯電力相加會更亮；燈泡串聯共用電力會變暗！",
+            "exp": "習作第52、53、59頁：電池串聯使燈泡更亮；燈泡串聯使燈泡更暗。"
+          },
+          {
+            "type": "FILL",
+            "q": "【電路連接解密】將兩個電池的「正極連接負極」排成一列，讓電力相加使燈泡變得更亮的連接方式，稱為電池「○○」！（請輸入 2 個中文字）",
+            "ansList": [
+              "串聯"
+            ],
+            "hint": "與「並聯」相對，把電池像串珠子一樣頭尾相接的方式！",
+            "exp": "習作第52、59頁：兩個電池正極接負極稱為電池「串聯」，能使燈泡變得更亮。"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "馬達旋轉堡",
+        "icon": "⚙️",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "用電線連接電池和小馬達，當電路形成通路時小馬達以「逆時針方向」轉動；如果將電池的正極與負極「反過來連接」，小馬達會怎麼轉動？",
+            "options": [
+              "變成順時針方向轉動",
+              "依然維持逆時針方向轉動",
+              "完全停止不會轉動"
+            ],
+            "ans": "A",
+            "hint": "改變電池正負極方向會改變電流方向，轉動方向也會跟著相反！",
+            "exp": "習作第54頁：電池正負極反接會使電流方向相反，小馬達由逆時針變成順時針轉動。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【生活電路分類】當「其中一個燈泡壞掉」時，請依照電路結果將「派對串聯彩燈」與「教室並聯日光燈」分入正確箱子：",
+            "groups": {
+              "❌ 全部熄滅變成斷路": [
+                "派對串聯彩燈"
+              ],
+              "✅ 其他燈依然正常發亮": [
+                "教室並聯日光燈"
+              ]
+            },
+            "hint": "串聯只有一條電流路徑，並聯有多條獨立分支路徑！",
+            "exp": "習作第56、57頁：燈泡串聯一顆壞掉全都不亮；燈泡並聯一顆壞掉其餘仍形成通路正常發亮。"
+          },
+          {
+            "type": "ORDER",
+            "q": "【小馬達轉向實驗排序】請排列「測試電池正負極方向如何影響小馬達轉動」的實驗步驟：",
+            "items": [
+              "用電線將小馬達與電池連接成通路，觀察葉片以逆時針轉動",
+              "斷開電線，將電池的正極與負極方向反過來重新連接",
+              "再次接通電路，發現小馬達改以相反的順時針方向轉動"
+            ],
+            "hint": "先觀察原本轉動方向，再反接電池正負極，最後比較轉向變化！",
+            "exp": "習作第54頁：將電池正負極反過來連接時，電流方向改變，小馬達轉動方向也會跟著相反。"
+          },
+          {
+            "type": "FILL",
+            "q": "【機關動力解密】電風扇、吹風機與電動玩具車裡面都裝有「小○○」，通電形成通路後能旋轉並帶動扇葉或輪子轉動！（請輸入 2 個中文字）",
+            "ansList": [
+              "馬達"
+            ],
+            "hint": "裝在電動玩具車裡負責旋轉帶動輪子的零件！",
+            "exp": "習作第54頁：小馬達通電後會轉動，廣泛應用於電風扇、吹風機與玩具車中。"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "接地安全燈塔",
+        "icon": "🔌",
+        "questions": [
+          {
+            "type": "MC",
+            "q": "洗衣機、冰箱、微波爐等金屬外殼電器通常配備「三插插頭」，使用時應該怎麼做才能確保用電安全？",
+            "options": [
+              "必須插在三孔插座上，不可加裝兩孔轉接頭或折斷接地插腳",
+              "直接把圓形的接地插腳折斷，插進兩孔插座最方便",
+              "加裝兩孔轉接頭再插進兩孔插座，一樣具有接地保護功能"
+            ],
+            "ans": "A",
+            "hint": "折斷接地插腳或用轉接頭會讓電器失去接地防觸電功能喔！",
+            "exp": "習作第60頁：金屬外殼電器必須搭配三孔插座才能發揮接地保護功能。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【用電安全大考驗】請將下列日常生活行為分入「正確安全用電」與「危險錯誤用電」兩個分類箱：",
+            "groups": {
+              "🛡️ 正確安全用電": [
+                "電線塑膠皮破損即時更換",
+                "長期不用的電器取出電池"
+              ],
+              "⚠️ 危險錯誤用電": [
+                "用潮溼的手摸插頭",
+                "延長線插滿高功率電器"
+              ]
+            },
+            "hint": "潮溼的手會導電，延長線過載容易引起電線走火！",
+            "exp": "習作第55頁：電線破損應立即更換、長期不用取出電池可防漏液；潮溼手摸插頭與延長線過載皆非常危險。"
+          },
+          {
+            "type": "GROUP",
+            "q": "【電力來源分類】請將下列日常電器用品依照主要供電來源，分入「乾電池供電」與「電力公司（插座）供電」：",
+            "groups": {
+              "🔋 乾電池供電": [
+                "手電筒",
+                "電視遙控器"
+              ],
+              "🔌 電力公司（插座）供電": [
+                "冷氣機",
+                "微波爐",
+                "洗衣機"
+              ]
+            },
+            "hint": "看看哪些電器需要裝電池隨身攜帶，哪些需要插在牆壁插座上！",
+            "exp": "習作第58、59頁知識地圖：手電筒、遙控器由電池供電；冷氣機、微波爐與洗衣機由電力公司供電。"
+          },
+          {
+            "type": "FILL",
+            "q": "【安全插座解密】三孔插座比兩孔插座多了一個拱形插孔，這個插孔連接的是「○○」，能在電器漏電時將電導入地下避免人們觸電！（請輸入 2 個中文字）",
+            "ansList": [
+              "地線"
+            ],
+            "hint": "兩孔插座有火線與中性線，三孔插座多了連接大地的「○線」！",
+            "exp": "習作第61頁：三孔插座增加了連接「地線」的拱形插孔，漏電時可將電流導入地下避免觸電。"
+          }
+        ]
+      }
+    ]
+  }
+];
 
     // ==========================================
     // 2. 全域狀態與本地儲存
@@ -925,7 +1995,7 @@
 
     // ---- v6 安全機制：管理密碼只存 SHA-256 雜湊，不存明文 ----
     // 雜湊對應的新密碼只在老師的對話紀錄中，不寫進這個檔案。請勿把密碼貼進 HTML 或 Sites 說明。
-    const ADMIN_PASSWORD_HASH_DEFAULT = "78ce83903b94f7fdb1e5506845ed6ab9b167c6eada3a7aff3c50f1decdb2352d";
+    const ADMIN_PASSWORD_HASH_DEFAULT = "7f2a09792be0ebd603bd4dc36449d45332e9e7c18aa3c4a9dea749217a5ecd68";
     const ADMIN_HASH_KEY = "sci3d_admin_hash_v1";
     const ADMIN_LOCK_KEY = "sci3d_admin_lock_v1";
     const ADMIN_FAIL_KEY = "sci3d_admin_fail_v1";
@@ -966,7 +2036,7 @@
       } catch (e) {}
     })();
 
-    let embeddedFirebaseConfig = null;
+    let embeddedFirebaseConfig = {"apiKey":"AIzaSyCCGdv8wI5xoisT9RRKjA2yyum3cop-730","authDomain":"science-island-3d.firebaseapp.com","databaseURL":"https://science-island-3d-default-rtdb.asia-southeast1.firebasedatabase.app","projectId":"science-island-3d","storageBucket":"science-island-3d.firebasestorage.app","messagingSenderId":"344710615658","appId":"1:344710615658:web:4a8e0847b4fbc9a1cbf013","measurementId":"G-9YGER5Q4RY"};
     let firebaseApp = null;
     let db = null;
     let isCloudConnected = false;
@@ -2729,5 +3799,6 @@
       }
     });
   </script>
-</body>
-</html>
+
+
+</body></html>
