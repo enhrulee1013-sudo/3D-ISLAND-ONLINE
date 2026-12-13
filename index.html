@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v12 海岸線燈塔版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v22 海浪海面版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -464,6 +464,9 @@
     <button class="btn-top" onclick="openShopModal()">🛒 島嶼商店</button>
     <button class="btn-top" onclick="openLeaderboardModal()">🏆 即時排行榜</button>
     <button class="btn-top" onclick="openPassportModal()">📖 探險郵票冊</button>
+    <button class="btn-top" onclick="viewWorldOverview()">🌍 全島嶼總覽</button>
+    <button class="btn-top" onclick="zoomCamera(0.72)">🔍＋</button>
+    <button class="btn-top" onclick="zoomCamera(1.38)">🔍－</button>
     <button class="btn-top" onclick="resetCameraView()">🎥 重置視角</button>
     <button class="btn-top admin-btn" onclick="openAdminModal()">🔐 管理後台</button>
     <button class="btn-top" onclick="openProfileModal()">👤 換角色</button>
@@ -2320,8 +2323,8 @@
       playerState.coins -= g.price;
       if (!playerState.gear) playerState.gear = {};
       playerState.gear[id] = true;
-      touchCoins(); renderHUD(); renderShop(); pushScoreToCloud();
-      showToast(`🎉 裝備「${g.icon} ${g.name}」成功，效果立刻生效！`);
+      touchCoins(); renderHUD(); renderShop(); refreshPlayerDoll(); pushScoreToCloud();
+      showToast(`🎉 裝備「${g.icon} ${g.name}」成功，已經穿在玩偶身上囉！`);
     }
     function renderQuizItems() {
       const bar = document.getElementById("quiz-item-bar");
@@ -2437,6 +2440,7 @@
         saveLocalState();
         renderAllUI();
         if (worldGroup) rebuildAll3DIslands();
+        refreshPlayerDoll();
         pushScoreToCloud();
         const afterStamps = Object.keys(playerState.stamps).length;
         if (playerState.score > beforeScore || afterStamps > beforeStamps) {
@@ -2461,8 +2465,10 @@
     let camTarget = new THREE.Vector3(0, 2, 0);
     let camDesiredTarget = new THREE.Vector3(0, 2, 0);
     let camAzimuth = 0.0;
-    let camDistance = 30;
-    let isDragging = false, prevMouseX = 0, downX = 0, downY = 0;
+    let camDistance = 40;
+    let camDesiredDistance = 40;
+    let camElevation = 0.66; // 俯角（弧度），預設約 38 度
+    let isDragging = false, prevMouseX = 0, prevMouseY = 0, downX = 0, downY = 0;
 
     const WEATHER_CONFIGS = {
       sunny:  { label: "☀️ 晴朗微風", sky: 0x38bdf8, fog: 0x7dd3fc, amb: 0xffffff, ambInt: 0.85, dir: 0xfffbeb, dirInt: 1.15, particle: "none" },
@@ -2553,9 +2559,9 @@
       }
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x38bdf8);
-      scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0065);
+      scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0007);
 
-      camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 400);
+      camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 3200);
       camera.position.set(0, 17, 30);
 
       try {
@@ -2581,8 +2587,44 @@
       scene.add(lightningLight);
 
       // 碧藍海面
-      const waterGeo = new THREE.PlaneGeometry(500, 500);
-      const waterMat = new THREE.MeshPhongMaterial({ color: 0x22d3ee, shininess: 80 });
+      const waterGeo = new THREE.PlaneGeometry(2600, 2600, 96, 96);
+      // v22：海面 shader——近島淺、遠處深，波浪光帶移動，遠處溶入天空色（海天交界模糊）
+      window.seaUniforms = {
+        uTime: { value: 0 },
+        uShallow: { value: new THREE.Color(0x1fb6d9) },
+        uDeep: { value: new THREE.Color(0x075985) },
+        uHorizon: { value: new THREE.Color(0x38bdf8) }
+      };
+      const waterMat = new THREE.ShaderMaterial({
+        uniforms: window.seaUniforms,
+        vertexShader: `
+          uniform float uTime;
+          varying vec2 vWorld;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorld = wp.xz;
+            vec3 p = position;
+            p.z += sin(wp.x * 0.07 + uTime * 1.1) * 0.22 + cos(wp.z * 0.06 + uTime * 0.9) * 0.22;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }`,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uShallow;
+          uniform vec3 uDeep;
+          uniform vec3 uHorizon;
+          varying vec2 vWorld;
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          void main() {
+            float dist = length(vWorld - vec2(0.0, -18.0));
+            vec3 col = mix(uShallow, uDeep, smoothstep(30.0, 240.0, dist));
+            float wave = sin(vWorld.x * 0.32 + uTime * 1.25) * sin(vWorld.y * 0.27 - uTime * 0.95);
+            col += wave * 0.035;
+            float sparkle = step(0.997, hash(floor(vWorld * 1.6) + floor(uTime * 2.0)));
+            col += sparkle * 0.10 * (1.0 - smoothstep(40.0, 200.0, dist));
+            col = mix(col, uHorizon, smoothstep(150.0, 720.0, dist));
+            gl_FragColor = vec4(col, 1.0);
+          }`
+      });
       const water = new THREE.Mesh(waterGeo, waterMat);
       water.rotation.x = -Math.PI / 2;
       water.position.y = -0.3;
@@ -2630,13 +2672,17 @@
       dom.addEventListener("pointerdown", (e) => {
         isDragging = true;
         prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
         downX = e.clientX;
         downY = e.clientY;
       });
       window.addEventListener("pointermove", (e) => {
         if (!isDragging) return;
         camAzimuth -= (e.clientX - prevMouseX) * 0.007;
+        // v20：上下拖曳改變俯角（上移更俯瞰、下移更平視），限制 10~72 度
+        camElevation = Math.max(0.18, Math.min(1.25, camElevation - (e.clientY - prevMouseY) * 0.005));
         prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
       });
       window.addEventListener("pointerup", (e) => {
         if (isDragging && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
@@ -2645,7 +2691,8 @@
         isDragging = false;
       });
       dom.addEventListener("wheel", (e) => {
-        camDistance = Math.max(18, Math.min(55, camDistance + e.deltaY * 0.02));
+        // v19：乘法縮放，近看細膩、遠看快速拉到全島嶼總覽
+        camDesiredDistance = Math.max(15, Math.min(190, camDesiredDistance * (1 + e.deltaY * 0.0011)));
       }, { passive: true });
 
       window.addEventListener("resize", () => {
@@ -2665,12 +2712,12 @@
 
     function getIslandPosition(isl, idx) {
       const preset = [
-        { x: 2, z: -48 },    // 空氣島（後方中央偏右）
-        { x: 54, z: -26 },   // 廚房島（右後方）
-        { x: 0, z: 4 },      // 聲光島（前景中央）
-        { x: -54, z: -24 },  // 電路島（左後方）
-        { x: 0, z: 54 },
-        { x: 54, z: 32 }
+        { x: 2, z: -58 },    // 空氣島（後方中央偏右）
+        { x: 66, z: -30 },   // 廚房島（右後方）
+        { x: 0, z: 6 },      // 聲光島（前景中央）
+        { x: -66, z: -28 },  // 電路島（左後方）
+        { x: 0, z: 66 },
+        { x: 66, z: 42 }
       ];
       return preset[idx % preset.length];
     }
@@ -2755,13 +2802,13 @@
     // 南側航道 z=32/44/56、東側 x=74/86、西側 x=-72、北側 z=-68。
     // 船頭一律朝 +X 建造，航行方向由 rotation.y 決定（+X: 0、-X: π、+Z: -π/2、-Z: π/2）。
     const SHIP_DEFS = [
-      { id: "fish1", type: "fish", label: "漁船", icon: "🎣", axis: "x", fixed: 32, min: -70, max: 70, speed: 0.09, baseY: 0 },
-      { id: "fish2", type: "fish", label: "漁船", icon: "🎣", axis: "z", fixed: -72, min: -50, max: 20, speed: 0.07, baseY: 0 },
-      { id: "cargo", type: "cargo", label: "貨輪", icon: "📦", axis: "x", fixed: 44, min: -80, max: 80, speed: 0.05, baseY: 0 },
-      { id: "work", type: "work", label: "工程船", icon: "🏗️", axis: "z", fixed: 74, min: -55, max: 30, speed: 0.06, baseY: 0 },
-      { id: "tug", type: "tug", label: "拖船", icon: "🛟", axis: "x", fixed: -68, min: -60, max: 60, speed: 0.08, baseY: 0 },
-      { id: "war", type: "war", label: "軍艦", icon: "⚓", axis: "z", fixed: 86, min: -55, max: 30, speed: 0.08, baseY: 0 },
-      { id: "sub", type: "sub", label: "潛水艇", icon: "🫧", axis: "x", fixed: 56, min: -75, max: 75, speed: 0.06, baseY: -0.75 }
+      { id: "fish1", type: "fish", label: "漁船", icon: "🎣", axis: "x", fixed: 40, min: -84, max: 84, speed: 0.09, baseY: 0 },
+      { id: "fish2", type: "fish", label: "漁船", icon: "🎣", axis: "z", fixed: -100, min: -62, max: 26, speed: 0.07, baseY: 0 },
+      { id: "cargo", type: "cargo", label: "貨輪", icon: "📦", axis: "x", fixed: 54, min: -92, max: 92, speed: 0.05, baseY: 0 },
+      { id: "work", type: "work", label: "工程船", icon: "🏗️", axis: "z", fixed: 106, min: -66, max: 38, speed: 0.06, baseY: 0 },
+      { id: "tug", type: "tug", label: "拖船", icon: "🛟", axis: "x", fixed: -94, min: -74, max: 74, speed: 0.08, baseY: 0 },
+      { id: "war", type: "war", label: "軍艦", icon: "⚓", axis: "z", fixed: 120, min: -66, max: 38, speed: 0.08, baseY: 0 },
+      { id: "sub", type: "sub", label: "潛水艇", icon: "🫧", axis: "x", fixed: 68, min: -88, max: 88, speed: 0.06, baseY: -0.75 }
     ];
     const SHIP_FACTS = {
       fish: { label: "漁船", icon: "🎣", facts: [
@@ -2909,10 +2956,10 @@
 
     // ===== v12：每座島不同的海岸線輪廓與大小 =====
     const ISLAND_PROFILES = [
-      { scale: 1.12, stretchX: 1.08, stretchZ: 0.96, amp: 0.09, seed: 1.3 },  // 空氣島：大而圓潤
-      { scale: 1.02, stretchX: 1.28, stretchZ: 0.82, amp: 0.13, seed: 4.1 },  // 廚房島：狹長
-      { scale: 1.00, stretchX: 0.95, stretchZ: 1.06, amp: 0.13, seed: 2.6 },  // 聲光島：多海灣
-      { scale: 0.90, stretchX: 1.00, stretchZ: 1.00, amp: 0.15, seed: 5.4 }   // 電路島：小而多角
+      { scale: 1.50, stretchX: 1.08, stretchZ: 0.96, amp: 0.09, seed: 1.3 },  // 空氣島：大而圓潤
+      { scale: 1.38, stretchX: 1.28, stretchZ: 0.82, amp: 0.13, seed: 4.1 },  // 廚房島：狹長
+      { scale: 1.35, stretchX: 0.95, stretchZ: 1.06, amp: 0.13, seed: 2.6 },  // 聲光島：多海灣
+      { scale: 1.22, stretchX: 1.00, stretchZ: 1.00, amp: 0.15, seed: 5.4 }   // 電路島：小而多角
     ];
     function islandProfile(idx) {
       return ISLAND_PROFILES[idx] || { scale: 1, stretchX: 1, stretchZ: 1, amp: 0.12, seed: idx * 1.7 + 0.5 };
@@ -3016,6 +3063,225 @@
       document.getElementById("ship-bonus").innerHTML = "";
       document.getElementById("ship-modal").classList.add("open");
     }
+    // ===== v13：玩家玩偶（裝備穿在身上）=====
+    const CAREER_COLORS = { "自然觀察家": 0x16a34a, "叢林尋寶家": 0xea580c, "小小發明家": 0x0284c7, "科學探險家": 0x7c3aed };
+    function buildPlayerDoll() {
+      const g = new THREE.Group();
+      const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+      const add = (geo, color, x, y, z, parent) => {
+        const m = new THREE.Mesh(geo, mat(color));
+        m.position.set(x, y, z);
+        (parent || g).add(m);
+        return m;
+      };
+      // 小碼頭平台
+      add(new THREE.CylinderGeometry(1.55, 1.7, 0.28, 20), 0xb45309, 0, 0.14, 0);
+      add(new THREE.CylinderGeometry(1.35, 1.35, 0.1, 20), 0xd97706, 0, 0.32, 0);
+      // 腿與鞋
+      add(new THREE.BoxGeometry(0.34, 0.72, 0.38), 0x334155, -0.24, 0.72, 0);
+      add(new THREE.BoxGeometry(0.34, 0.72, 0.38), 0x334155, 0.24, 0.72, 0);
+      add(new THREE.BoxGeometry(0.4, 0.2, 0.58), 0x7c2d12, -0.24, 0.44, 0.08);
+      add(new THREE.BoxGeometry(0.4, 0.2, 0.58), 0x7c2d12, 0.24, 0.44, 0.08);
+      // 身體（職業色）
+      const bodyMat = mat(0x16a34a);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.66, 1.0, 16), bodyMat);
+      body.position.y = 1.56;
+      g.add(body);
+      add(new THREE.TorusGeometry(0.6, 0.09, 8, 20), 0x78350f, 0, 1.12, 0).rotation.x = Math.PI / 2;
+      // 手臂與手
+      const armL = add(new THREE.CylinderGeometry(0.16, 0.19, 0.9, 10), 0xffd9b3, -0.72, 1.62, 0);
+      armL.rotation.z = 0.38;
+      const armR = add(new THREE.CylinderGeometry(0.16, 0.19, 0.9, 10), 0xffd9b3, 0.72, 1.62, 0);
+      armR.rotation.z = -0.38;
+      add(new THREE.SphereGeometry(0.2, 10, 8), 0xffd9b3, -0.9, 1.22, 0);
+      add(new THREE.SphereGeometry(0.2, 10, 8), 0xffd9b3, 0.9, 1.22, 0);
+      // 頭、頭髮、眼睛、臉頰
+      add(new THREE.SphereGeometry(0.54, 18, 14), 0xffd9b3, 0, 2.52, 0);
+      const hair = add(new THREE.SphereGeometry(0.57, 18, 12), 0x57351c, 0, 2.66, -0.07);
+      hair.scale.set(1, 0.78, 1);
+      add(new THREE.SphereGeometry(0.07, 8, 8), 0x1e293b, -0.19, 2.56, 0.49);
+      add(new THREE.SphereGeometry(0.07, 8, 8), 0x1e293b, 0.19, 2.56, 0.49);
+      add(new THREE.SphereGeometry(0.11, 8, 8), 0xfda4af, -0.34, 2.38, 0.42);
+      add(new THREE.SphereGeometry(0.11, 8, 8), 0xfda4af, 0.34, 2.38, 0.42);
+      // 裝備：探險家背包
+      const backpack = new THREE.Group();
+      add(new THREE.BoxGeometry(0.82, 1.0, 0.48), 0xea580c, 0, 0, 0, backpack);
+      add(new THREE.BoxGeometry(0.86, 0.3, 0.52), 0xc2410c, 0, 0.42, 0, backpack);
+      const roll = add(new THREE.CylinderGeometry(0.2, 0.2, 0.8, 10), 0x0ea5e9, 0, 0.72, 0, backpack);
+      roll.rotation.z = Math.PI / 2;
+      backpack.position.set(0, 1.58, -0.68);
+      g.add(backpack);
+      // 裝備：船長帽
+      const captainHat = new THREE.Group();
+      add(new THREE.CylinderGeometry(0.66, 0.66, 0.1, 18), 0x1e3a8a, 0, 0, 0, captainHat);
+      add(new THREE.CylinderGeometry(0.47, 0.52, 0.38, 18), 0xf8fafc, 0, 0.22, 0, captainHat);
+      add(new THREE.CylinderGeometry(0.53, 0.53, 0.12, 18), 0x1e3a8a, 0, 0.08, 0, captainHat);
+      captainHat.position.set(0, 2.98, 0);
+      captainHat.rotation.z = 0.08;
+      g.add(captainHat);
+      // 裝備：幸運水晶（拿在右手邊，旋轉發光）
+      const crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.36, 0),
+        new THREE.MeshPhongMaterial({ color: 0xddd6fe, emissive: 0x7c3aed, emissiveIntensity: 0.75, shininess: 90 })
+      );
+      crystal.position.set(1.02, 1.5, 0.3);
+      g.add(crystal);
+      return { group: g, bodyMat, gearMeshes: { backpack, captainHat, crystal }, crystal, baseY: 0.55, hopStart: 0 };
+    }
+    function refreshPlayerDoll() {
+      const doll = window.playerDoll;
+      if (!doll) return;
+      doll.gearMeshes.backpack.visible = hasGear("backpack");
+      doll.gearMeshes.captainHat.visible = hasGear("captainHat");
+      doll.gearMeshes.crystal.visible = hasGear("crystal");
+      doll.bodyMat.color.setHex(CAREER_COLORS[playerState.career] || 0x0d9488);
+    }
+    // v15：玩偶移動音效（WebAudio 合成，不用音檔）
+    let dollAudioCtx = null;
+    function playDollTone(freq, delayMs, durMs, vol) {
+      try {
+        if (!dollAudioCtx) dollAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (dollAudioCtx.state === "suspended") dollAudioCtx.resume();
+        const t0 = dollAudioCtx.currentTime + delayMs / 1000;
+        const osc = dollAudioCtx.createOscillator();
+        const gain = dollAudioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(vol || 0.12, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + durMs / 1000);
+        osc.connect(gain).connect(dollAudioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + durMs / 1000 + 0.02);
+      } catch (e) { /* 音效失敗不影響遊戲 */ }
+    }
+    function playDollMoveSound() {
+      playDollTone(523, 0, 140, 0.10);
+      playDollTone(659, 130, 140, 0.10);
+    }
+    function playDollArriveSound() {
+      playDollTone(784, 0, 160, 0.13);
+      playDollTone(1047, 140, 260, 0.13);
+    }
+    function stationWorldPos(islandIdx, lmIdx) {
+      const isl = islandsData[islandIdx];
+      const pos = getIslandPosition(isl, islandIdx);
+      const st = landmarkStationLocal(islandIdx, lmIdx, (isl.landmarks || []).length || 5);
+      return { x: pos.x + st.x, z: pos.z + st.z, ang: st.ang };
+    }
+    function moveDollToStation(islandIdx, lmIdx, instant) {
+      if (typeof scene === "undefined" || !scene) return;
+      if (!window.playerDoll) {
+        window.playerDoll = buildPlayerDoll();
+        window.playerDoll.baseY = 1.18;
+        scene.add(window.playerDoll.group);
+        instant = true;
+      }
+      const doll = window.playerDoll;
+      const target = stationWorldPos(islandIdx, lmIdx);
+      window.dollStation = { islandIdx, lmIdx };
+      if (instant) {
+        doll.group.position.set(target.x, doll.baseY, target.z);
+        doll.group.rotation.y = Math.PI / 2 - target.ang;
+        doll.moveTo = null;
+      } else {
+        const islPos = getIslandPosition(islandsData[islandIdx], islandIdx);
+        const fromAng = Math.atan2(doll.group.position.z - islPos.z, doll.group.position.x - islPos.x);
+        let dAng = target.ang - fromAng;
+        while (dAng > Math.PI) dAng -= Math.PI * 2;
+        while (dAng < -Math.PI) dAng += Math.PI * 2;
+        doll.moveFrom = { x: doll.group.position.x, z: doll.group.position.z };
+        doll.moveTo = target;
+        const profile = islandProfile(islandIdx);
+        const lmCount = (islandsData[islandIdx].landmarks || []).length || 5;
+        const stepAng = (Math.PI * 2 / lmCount) / 8;
+        const hops = Math.max(1, Math.round(Math.abs(dAng) / stepAng));
+        const waypoints = [];
+        for (let i = 1; i <= hops; i++) {
+          const ang = fromAng + dAng * i / hops;
+          const rr = Math.min(7.8 * profile.scale, coastRadiusAt(profile, 12.8, ang) * 0.72);
+          waypoints.push({ x: islPos.x + Math.cos(ang) * rr, z: islPos.z + Math.sin(ang) * rr });
+        }
+        waypoints[hops - 1] = { x: target.x, z: target.z };
+        doll.moveArc = { waypoints, hops, lastHop: -1 };
+        doll.moveStart = performance.now();
+        const dist = Math.abs(dAng) * Math.hypot(target.x - islPos.x, target.z - islPos.z);
+        const perHop = Math.min(240, Math.max(135, Math.min(2000, Math.max(650, dist * 95)) / hops));
+        doll.moveDur = perHop * hops;
+      }
+      refreshPlayerDoll();
+    }
+    function placePlayerDoll() {
+      const isl = islandsData[currentIslandIdx];
+      if (!isl) return;
+      const lmIdx = (window.dollStation && window.dollStation.islandIdx === currentIslandIdx)
+        ? window.dollStation.lmIdx : nextLandmarkIdx(isl);
+      if (!window.selectedLandmark || window.selectedLandmark.islandIdx !== currentIslandIdx) {
+        window.selectedLandmark = { islandIdx: currentIslandIdx, lmIdx };
+      }
+      moveDollToStation(currentIslandIdx, lmIdx, true);
+      updateLandmarkCards();
+    }
+    // ===== v14：關卡站點、虛線路徑、懸浮名稱卡片 =====
+    function landmarkStationLocal(islIdx, lmIdx, lmCount) {
+      const profile = islandProfile(islIdx);
+      const ang = (lmIdx / lmCount) * Math.PI * 2 - Math.PI / 2;
+      const lmR = Math.min(7.8 * profile.scale, coastRadiusAt(profile, 12.8, ang) * 0.72);
+      return { x: Math.cos(ang) * lmR, z: Math.sin(ang) * lmR, ang };
+    }
+    function nextLandmarkIdx(isl) {
+      const lms = isl.landmarks || [];
+      for (let i = 0; i < lms.length; i++) {
+        if (!playerState.stamps[`${isl.id}_${lms[i].id}`]) return i;
+      }
+      return lms.length - 1;
+    }
+    function createLandmarkCardTexture(lm, lmIdx, status, selected) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      if (selected) { ctx.shadowColor = "#facc15"; ctx.shadowBlur = 26; }
+      ctx.fillStyle = selected ? "rgba(66,45,4,0.94)" : "rgba(15,23,42,0.90)";
+      ctx.strokeStyle = selected ? "#facc15" : "rgba(148,163,184,0.65)";
+      ctx.lineWidth = selected ? 9 : 4;
+      roundRect(ctx, 14, 18, 484, 92, 46);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // 編號圓圈
+      ctx.beginPath();
+      ctx.arc(72, 64, 34, 0, Math.PI * 2);
+      ctx.fillStyle = status === "done" ? "#10b981" : (status === "next" ? "#f59e0b" : "#475569");
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 38px 'Microsoft JhengHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(status === "done" ? "✓" : String(lmIdx + 1), 72, 66);
+      // 關卡名稱
+      ctx.textAlign = "left";
+      ctx.font = "bold 42px 'Microsoft JhengHei', sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(lm.name || ("關卡 " + (lmIdx + 1)), 126, 66, 300);
+      // 狀態小字
+      ctx.textAlign = "right";
+      ctx.font = "bold 26px 'Microsoft JhengHei', sans-serif";
+      ctx.fillStyle = status === "next" ? "#fde047" : "#94a3b8";
+      ctx.fillText(status === "done" ? "已完成" : (status === "next" ? "下一站" : "可前往"), 478, 66);
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+    function updateLandmarkCards() {
+      const sel = window.selectedLandmark;
+      (window.landmarkCards || []).forEach((cards, islIdx) => {
+        (cards || []).forEach((card, lmIdx) => {
+          const isSel = sel && sel.islandIdx === islIdx && sel.lmIdx === lmIdx;
+          card.sprite.material.map = isSel ? card.texSelected : card.texNormal;
+          card.sprite.material.needsUpdate = true;
+          card.isSelected = !!isSel;
+        });
+      });
+    }
     function rebuildAll3DIslands() {
       // v7：舊物件只 remove 不 dispose 會一直吃顯示記憶體，越切越慢最後空白
       while (worldGroup.children.length > 0) {
@@ -3026,6 +3292,7 @@
       if (window.seagulls) window.seagulls = [];
       if (window.ships) window.ships = [];
       window.lighthouses = [];
+      window.landmarkCards = [];
       windmillBlades = [];
       floatingObjects = [];
       interactiveTargets = [];
@@ -3204,12 +3471,50 @@
         });
 
         const lms = isl.landmarks || [];
+        const stationPos = [];
+        const nextIdx = nextLandmarkIdx(isl);
+        window.landmarkCards[islIdx] = [];
         lms.forEach((lm, lmIdx) => {
-          const ang = (lmIdx / lms.length) * Math.PI * 2 - Math.PI / 2;
-          const lmR = Math.min(7.8 * profile.scale, coastRadiusAt(profile, 12.8, ang) * 0.72);
-          const rx = Math.cos(ang) * lmR;
-          const rz = Math.sin(ang) * lmR;
+          const st = landmarkStationLocal(islIdx, lmIdx, lms.length);
+          const rx = st.x;
+          const rz = st.z;
+          stationPos.push(st);
           const isCleared = !!playerState.stamps[`${isl.id}_${lm.id}`];
+
+          // v14：關卡站點平台（玩偶站的地方）
+          const station = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.0, 2.25, 0.42, 24),
+            new THREE.MeshLambertMaterial({ color: isCleared ? 0x059669 : 0xb45309 })
+          );
+          station.position.set(rx, 1.0, rz);
+          station.userData = { action: "landmark", islandIdx: islIdx, landmarkIdx: lmIdx };
+          group.add(station);
+          interactiveTargets.push(station);
+          const stationRing = new THREE.Mesh(
+            new THREE.TorusGeometry(1.55, 0.1, 8, 28),
+            new THREE.MeshBasicMaterial({ color: lmIdx === nextIdx && !isCleared ? 0xfde047 : 0xffffff })
+          );
+          stationRing.rotation.x = Math.PI / 2;
+          stationRing.position.set(rx, 1.24, rz);
+          group.add(stationRing);
+
+          // v14：懸浮關卡名稱卡片
+          const status = isCleared ? "done" : (lmIdx === nextIdx ? "next" : "todo");
+          const cardSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: createLandmarkCardTexture(lm, lmIdx, status, false), transparent: true, depthWrite: false
+          }));
+          cardSprite.scale.set(8.4, 2.1, 1);
+          cardSprite.position.set(rx, 8.1, rz);
+          cardSprite.renderOrder = 9;
+          cardSprite.userData = { action: "landmark", islandIdx: islIdx, landmarkIdx: lmIdx };
+          group.add(cardSprite);
+          interactiveTargets.push(cardSprite);
+          window.landmarkCards[islIdx][lmIdx] = {
+            sprite: cardSprite,
+            texNormal: cardSprite.material.map,
+            texSelected: createLandmarkCardTexture(lm, lmIdx, status, true),
+            isSelected: false
+          };
 
           const stageColorObj = distinctStageColors[(lmIdx + islIdx * 2) % distinctStageColors.length];
           const stageColorHex = stageColorObj ? stageColorObj.hex : 0xf43f5e;
@@ -3230,7 +3535,7 @@
               shininess: 70
             })
           );
-          mesh.position.set(rx, 2.8, rz);
+          mesh.position.set(rx, 4.7, rz);
           mesh.userData = { action: "landmark", islandIdx: islIdx, landmarkIdx: lmIdx };
           group.add(mesh);
           interactiveTargets.push(mesh);
@@ -3242,9 +3547,28 @@
             new THREE.MeshBasicMaterial({ color: isCleared ? 0x10b981 : 0xfde047 })
           );
           halo.rotation.x = Math.PI / 2;
-          halo.position.set(rx, 4.6, rz);
+          halo.position.set(rx, 6.5, rz);
           group.add(halo);
         });
+
+        // v14/v15：站點之間的虛線路徑，顏色依島嶼亮度自動對比（亮島深色路、暗島亮色路）
+        const islLum = 0.299 * mainColor.r + 0.587 * mainColor.g + 0.114 * mainColor.b;
+        const pathColor = islLum > 0.45
+          ? mainColor.clone().multiplyScalar(0.32)
+          : mainColor.clone().lerp(new THREE.Color(0xffffff), 0.78);
+        const dotGeo = new THREE.SphereGeometry(0.19, 10, 8);
+        const dotMat = new THREE.MeshBasicMaterial({ color: pathColor });
+        for (let s = 0; s < stationPos.length - 1; s++) {
+          const a = stationPos[s], b = stationPos[s + 1];
+          const steps = 8;
+          for (let d = 1; d < steps; d++) {
+            const ang = a.ang + (b.ang - a.ang) * d / steps;
+            const rr = Math.min(7.8 * profile.scale, coastRadiusAt(profile, 12.8, ang) * 0.72);
+            const dot = new THREE.Mesh(dotGeo, dotMat);
+            dot.position.set(Math.cos(ang) * rr, 2.05, Math.sin(ang) * rr);
+            group.add(dot);
+          }
+        }
 
         // 還原原本空中飛船＋尾翼＋吊艙＋下方懸掛看板（招牌距離拉大一倍至 y = -8.3）
         const blimpGroup = new THREE.Group();
@@ -3326,6 +3650,8 @@
       spawnSeagulls();
       // v9：生成海面上航行的船隻（漁船、貨輪、工程船、拖船、軍艦、潛水艇）
       spawnShips();
+      // v13：玩家玩偶站到目前島嶼的海岸碼頭
+      placePlayerDoll();
     }
 
     function focusIslandCamera(idx, instant = false) {
@@ -3333,13 +3659,25 @@
       if (!isl) return;
       const pos = getIslandPosition(isl, idx);
       camDesiredTarget.set(pos.x, 3.2, pos.z);
-      if (instant) camTarget.copy(camDesiredTarget);
+      camDesiredDistance = 40;
+      if (instant) { camTarget.copy(camDesiredTarget); camDistance = 40; }
       applyWeather(isl.weather || "sunny", true);
     }
 
+    function viewWorldOverview() {
+      camAzimuth = 0;
+      camElevation = 0.66;
+      camDesiredTarget.set(0, 2, -18);
+      camDesiredDistance = 185;
+      showToast("🌍 全島嶼總覽：滾輪可以放大，點飛船或上方航行切換回到島嶼！");
+    }
+    function zoomCamera(factor) {
+      camDesiredDistance = Math.max(15, Math.min(190, camDesiredDistance * factor));
+    }
     function resetCameraView() {
       camAzimuth = 0;
-      camDistance = 30;
+      camElevation = 0.66;
+      camDesiredDistance = 40;
       // v7：立即對焦（instant），不再只靠每幀慢慢 lerp，動畫停住時按了也有反應
       focusIslandCamera(currentIslandIdx, true);
       if (typeof renderer !== "undefined" && renderer && scene && camera) {
@@ -3352,7 +3690,8 @@
       const cfg = WEATHER_CONFIGS[weatherKey] || WEATHER_CONFIGS.sunny;
       currentWeather = weatherKey;
       scene.background = new THREE.Color(cfg.sky);
-      scene.fog = new THREE.FogExp2(cfg.fog, 0.0068);
+      scene.fog = new THREE.FogExp2(cfg.fog, 0.0007);
+      if (window.seaUniforms) window.seaUniforms.uHorizon.value = new THREE.Color(cfg.sky);
       ambientLight.color = new THREE.Color(cfg.amb);
       ambientLight.intensity = cfg.ambInt;
       dirLight.color = new THREE.Color(cfg.dir);
@@ -3437,10 +3776,14 @@
 
       // 平滑追蹤目標島嶼
       camTarget.lerp(camDesiredTarget, 0.08);
-      camera.position.x = camTarget.x + Math.sin(camAzimuth) * camDistance;
-      camera.position.z = camTarget.z + Math.cos(camAzimuth) * camDistance;
-      camera.position.y = 16.5;
+      camDistance += (camDesiredDistance - camDistance) * 0.09;
+      const camHoriz = camDistance * Math.cos(camElevation);
+      camera.position.x = camTarget.x + Math.sin(camAzimuth) * camHoriz;
+      camera.position.z = camTarget.z + Math.cos(camAzimuth) * camHoriz;
+      camera.position.y = camTarget.y + camDistance * Math.sin(camElevation);
       camera.lookAt(camTarget);
+      if (scene.fog) scene.fog.density = 0.0007;
+      if (window.seaUniforms) window.seaUniforms.uTime.value = t;
 
       windmillBlades.forEach((b) => { b.rotation.z += currentWeather === "storm" ? 0.09 : 0.03; });
       floatingObjects.forEach((obj, i) => {
@@ -3542,6 +3885,49 @@
       if (window.lighthouses && window.lighthouses.length > 0) {
         window.lighthouses.forEach((lh) => { lh.pivot.rotation.y = t * lh.speed + lh.phase; });
       }
+
+      // v13/v14：玩家玩偶待機輕晃、答對跳躍、站點之間移動、水晶旋轉
+      if (window.playerDoll) {
+        const doll = window.playerDoll;
+        let hopY = 0;
+        const hopElapsed = performance.now() - doll.hopStart;
+        if (doll.hopStart && hopElapsed < 650) hopY = Math.sin(Math.PI * hopElapsed / 650) * 0.95;
+        if (doll.moveTo && doll.moveArc) {
+          const arc = doll.moveArc;
+          const elapsed = performance.now() - doll.moveStart;
+          const perHop = doll.moveDur / arc.hops;
+          const hopIdx = Math.min(arc.hops - 1, Math.floor(elapsed / perHop));
+          const hp = Math.min(1, (elapsed - hopIdx * perHop) / perHop);
+          const from = hopIdx === 0 ? doll.moveFrom : arc.waypoints[hopIdx - 1];
+          const to = arc.waypoints[hopIdx];
+          doll.group.position.x = from.x + (to.x - from.x) * hp;
+          doll.group.position.z = from.z + (to.z - from.z) * hp;
+          doll.group.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+          hopY += Math.sin(Math.PI * hp) * 0.85;
+          if (hopIdx !== arc.lastHop) {
+            if (arc.lastHop >= 0) playDollTone(720, 0, 55, 0.035);
+            arc.lastHop = hopIdx;
+          }
+          if (elapsed >= doll.moveDur) {
+            doll.group.position.x = doll.moveTo.x;
+            doll.group.position.z = doll.moveTo.z;
+            doll.group.rotation.y = Math.PI / 2 - doll.moveTo.ang;
+            doll.moveTo = null;
+            doll.moveArc = null;
+          }
+        }
+        doll.group.position.y = doll.baseY + Math.sin(t * 2.1) * 0.06 + hopY;
+        doll.group.rotation.z = Math.sin(t * 1.6) * 0.03;
+        if (doll.crystal.visible) doll.crystal.rotation.y = t * 2.4;
+      }
+
+      // v14：選取的關卡卡片閃閃發亮（呼吸縮放）
+      (window.landmarkCards || []).forEach((cards) => {
+        (cards || []).forEach((card) => {
+          const s = card.isSelected ? 1 + Math.sin(t * 5) * 0.07 : 1;
+          card.sprite.scale.set(8.4 * s, 2.1 * s, 1);
+        });
+      });
 
       if (weatherParticles) {
         const pos = weatherParticles.geometry.attributes.position.array;
@@ -3645,6 +4031,7 @@
 
       renderAllUI();
       focusIslandCamera(currentIslandIdx, false);
+      placePlayerDoll();
       restoreFromCloud();
       showToast(`⛵ 歡迎 ${playerState.name}（${playerState.career}）登陸【${islandsData[currentIslandIdx].name}】！`);
     }
@@ -3692,6 +4079,7 @@
 
     function switchIsland(idx) {
       currentIslandIdx = idx;
+      placePlayerDoll();
       renderAllUI();
       focusIslandCamera(idx, false);
       showToast(`⛵ 已航行抵達【${islandsData[idx].grade}｜${islandsData[idx].name}】！`);
@@ -3762,13 +4150,34 @@
         showToast("此地標目前尚無題目，請教師從後台批次匯入題庫！");
         return;
       }
-      activeQuiz.lmIndex = lmIdx;
-      activeQuiz.qIndex = 0;
-      quizEffects.doubleCoin = false;
-      activeQuiz.questions = lm.questions;
-      document.getElementById("quiz-lm-title").textContent = `${lm.icon || "📍"} ${isl.name} — ${lm.name}`;
-      document.getElementById("quiz-modal").classList.add("open");
-      renderCurrentQuestion();
+      // v14/v15：選取關卡卡片發亮，玩偶移動到該關卡站點，抵達後才開題目
+      window.selectedLandmark = { islandIdx: currentIslandIdx, lmIdx };
+      updateLandmarkCards();
+      const alreadyThere = window.dollStation
+        && window.dollStation.islandIdx === currentIslandIdx
+        && window.dollStation.lmIdx === lmIdx
+        && !(window.playerDoll && window.playerDoll.moveTo);
+      moveDollToStation(currentIslandIdx, lmIdx, false);
+      const openQuiz = () => {
+        activeQuiz.lmIndex = lmIdx;
+        activeQuiz.qIndex = 0;
+        quizEffects.doubleCoin = false;
+        activeQuiz.questions = lm.questions;
+        document.getElementById("quiz-lm-title").textContent = `${lm.icon || "📍"} ${isl.name} — ${lm.name}`;
+        document.getElementById("quiz-modal").classList.add("open");
+        renderCurrentQuestion();
+      };
+      const token = (window.pendingQuizToken = (window.pendingQuizToken || 0) + 1);
+      if (alreadyThere || !window.playerDoll || !window.playerDoll.moveTo) {
+        openQuiz();
+      } else {
+        playDollMoveSound();
+        setTimeout(() => {
+          if (window.pendingQuizToken !== token) return;
+          playDollArriveSound();
+          openQuiz();
+        }, window.playerDoll.moveDur + 60);
+      }
     }
 
     function renderCurrentQuestion() {
@@ -3950,6 +4359,7 @@
         const coinGain = (3 + (hasGear("backpack") ? 1 : 0)) * (quizEffects.doubleCoin ? 2 : 1);
         playerState.score += starGain;
         addCoins(coinGain);
+        if (window.playerDoll) window.playerDoll.hopStart = performance.now();
         renderHUD();
         renderQuizItems();
         pushScoreToCloud();
