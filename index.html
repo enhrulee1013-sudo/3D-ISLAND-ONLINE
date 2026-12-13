@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v11 商店道具版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v12 海岸線燈塔版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -2907,6 +2907,115 @@
       document.getElementById("ship-modal").classList.add("open");
     }
 
+    // ===== v12：每座島不同的海岸線輪廓與大小 =====
+    const ISLAND_PROFILES = [
+      { scale: 1.12, stretchX: 1.08, stretchZ: 0.96, amp: 0.09, seed: 1.3 },  // 空氣島：大而圓潤
+      { scale: 1.02, stretchX: 1.28, stretchZ: 0.82, amp: 0.13, seed: 4.1 },  // 廚房島：狹長
+      { scale: 1.00, stretchX: 0.95, stretchZ: 1.06, amp: 0.13, seed: 2.6 },  // 聲光島：多海灣
+      { scale: 0.90, stretchX: 1.00, stretchZ: 1.00, amp: 0.15, seed: 5.4 }   // 電路島：小而多角
+    ];
+    function islandProfile(idx) {
+      return ISLAND_PROFILES[idx] || { scale: 1, stretchX: 1, stretchZ: 1, amp: 0.12, seed: idx * 1.7 + 0.5 };
+    }
+    function coastFactor(profile, ang) {
+      return 1 + profile.amp * (0.55 * Math.sin(3 * ang + profile.seed)
+        + 0.30 * Math.sin(5 * ang + profile.seed * 2.1)
+        + 0.15 * Math.sin(8 * ang + profile.seed * 3.7));
+    }
+    function coastRadiusAt(profile, baseR, ang) {
+      return baseR * profile.scale * coastFactor(profile, ang);
+    }
+    // 把圓柱底座的每個頂點依海岸線函數往外/往內推，做出不規則輪廓
+    function makeCoastGeometry(profile, rTop, rBottom, h, seg) {
+      const geo = new THREE.CylinderGeometry(rTop, rBottom, h, seg || 64);
+      const posAttr = geo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i), z = posAttr.getZ(i);
+        if (Math.abs(x) < 0.001 && Math.abs(z) < 0.001) continue;
+        const ang = Math.atan2(z, x);
+        const f = profile.scale * coastFactor(profile, ang);
+        posAttr.setX(i, x * f * profile.stretchX);
+        posAttr.setZ(i, z * f * profile.stretchZ);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+    // ===== v12：四種造型的燈塔，光束旋轉運轉 =====
+    const LIGHTHOUSE_FACTS = [
+      { t: "燈塔的光為什麼要旋轉？", x: "燈塔的光束慢慢轉圈，每艘船輪流被照到，就知道燈塔在哪個方向。不同燈塔轉的速度和閃爍方式不一樣，船長一看就知道是哪一座燈塔。" },
+      { t: "小燈泡怎麼照那麼遠？", x: "燈塔裡有大透鏡把光聚成一束。光沿直線前進，聚在一起就不容易散開，所以很遠的船也看得到，這是聲光單元學過的光的直進喔！" },
+      { t: "燈塔為什麼蓋在海岸邊？", x: "海岸邊有礁石和淺灘，船靠近陸地時最危險。燈塔站在岸邊發光，提醒船長這裡是陸地邊緣，要小心繞過去。" },
+      { t: "白天燈塔有什麼用？", x: "白天不用開燈，燈塔的條紋和顏色就是標誌。紅白條紋在海上特別醒目，船長遠遠看到就知道自己到哪裡了。" }
+    ];
+    function buildLighthouse(styleIdx) {
+      const g = new THREE.Group();
+      const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+      const add = (geo, color, x, y, z) => {
+        const m = new THREE.Mesh(geo, mat(color));
+        m.position.set(x || 0, y, z || 0);
+        g.add(m);
+        return m;
+      };
+      let lampY = 5.0;
+      if (styleIdx === 0) {
+        // 紅白條紋塔
+        for (let i = 0; i < 4; i++) {
+          add(new THREE.CylinderGeometry(0.95 - i * 0.09, 1.04 - i * 0.09, 1.15, 14), i % 2 ? 0xffffff : 0xdc2626, 0, 0.58 + i * 1.15, 0);
+        }
+        add(new THREE.CylinderGeometry(0.95, 0.95, 0.22, 14), 0x334155, 0, 4.72, 0);
+        lampY = 5.25;
+        add(new THREE.ConeGeometry(0.85, 0.9, 12), 0xdc2626, 0, 6.05, 0);
+      } else if (styleIdx === 1) {
+        // 石砌灰塔
+        add(new THREE.CylinderGeometry(0.72, 1.15, 4.8, 12), 0x94a3b8, 0, 2.4, 0);
+        add(new THREE.BoxGeometry(0.34, 0.5, 0.12), 0x1e293b, 0, 3.4, 0.82);
+        add(new THREE.BoxGeometry(0.34, 0.5, 0.12), 0x1e293b, 0, 2.0, 0.95);
+        add(new THREE.CylinderGeometry(0.92, 0.92, 0.22, 12), 0x475569, 0, 4.92, 0);
+        lampY = 5.45;
+        add(new THREE.CylinderGeometry(0.78, 0.78, 0.18, 12), 0x334155, 0, 5.95, 0);
+      } else if (styleIdx === 2) {
+        // 木造小燈塔
+        const body = add(new THREE.CylinderGeometry(0.78, 1.05, 3.6, 4), 0x92400e, 0, 1.8, 0);
+        body.rotation.y = Math.PI / 4;
+        add(new THREE.BoxGeometry(1.7, 0.2, 1.7), 0x78350f, 0, 3.72, 0);
+        lampY = 4.3;
+        const roof = add(new THREE.ConeGeometry(1.05, 1.0, 4), 0x7c2d12, 0, 5.15, 0);
+        roof.rotation.y = Math.PI / 4;
+      } else {
+        // 現代白塔
+        add(new THREE.CylinderGeometry(0.5, 0.72, 5.2, 14), 0xf8fafc, 0, 2.6, 0);
+        add(new THREE.CylinderGeometry(0.56, 0.6, 0.7, 14), 0x0284c7, 0, 3.6, 0);
+        lampY = 5.55;
+        add(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 14), 0x334155, 0, 6.0, 0);
+      }
+      // 燈室（發光球）+ 旋轉光束
+      const lamp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 14, 10),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      lamp.position.y = lampY;
+      g.add(lamp);
+      const pivot = new THREE.Group();
+      pivot.position.y = lampY;
+      const beamGeo = new THREE.ConeGeometry(1.7, 10, 18, 1, true);
+      beamGeo.translate(0, -5, 0);
+      const beamMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide });
+      const beam1 = new THREE.Mesh(beamGeo, beamMat);
+      beam1.rotation.z = -Math.PI / 2;
+      const beam2 = new THREE.Mesh(beamGeo, beamMat);
+      beam2.rotation.z = Math.PI / 2;
+      pivot.add(beam1);
+      pivot.add(beam2);
+      g.add(pivot);
+      return { group: g, pivot };
+    }
+    function showLighthouseInfo(islandIdx) {
+      const fact = LIGHTHOUSE_FACTS[Math.floor(Math.random() * LIGHTHOUSE_FACTS.length)];
+      document.getElementById("ship-title").textContent = "🗼 燈塔 ・ 光的小知識";
+      document.getElementById("ship-fact").innerHTML = `<strong>💡 ${fact.t}</strong><br>${fact.x}`;
+      document.getElementById("ship-bonus").innerHTML = "";
+      document.getElementById("ship-modal").classList.add("open");
+    }
     function rebuildAll3DIslands() {
       // v7：舊物件只 remove 不 dispose 會一直吃顯示記憶體，越切越慢最後空白
       while (worldGroup.children.length > 0) {
@@ -2916,6 +3025,7 @@
       }
       if (window.seagulls) window.seagulls = [];
       if (window.ships) window.ships = [];
+      window.lighthouses = [];
       windmillBlades = [];
       floatingObjects = [];
       interactiveTargets = [];
@@ -2929,17 +3039,18 @@
 
         const terrain = isl.terrain || "atoll";
         const mainColor = new THREE.Color(isl.color || "#0ea5e9");
+        const profile = islandProfile(islIdx);
 
-        // 淺水浪花圈 + 沙灘底座
+        // 淺水浪花圈 + 沙灘底座（v12：依每座島的海岸線輪廓變形）
         const foam = new THREE.Mesh(
-          new THREE.CylinderGeometry(14.5, 15.2, 0.25, 32),
+          makeCoastGeometry(profile, 14.5, 15.2, 0.25, 64),
           new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.7 })
         );
         foam.position.y = -0.15;
         group.add(foam);
 
         const sand = new THREE.Mesh(
-          new THREE.CylinderGeometry(12.8, 14.0, 1.1, 32),
+          makeCoastGeometry(profile, 12.8, 14.0, 1.1, 64),
           new THREE.MeshLambertMaterial({ color: terrain === "glacier" ? 0xf0f9ff : 0xfde68a })
         );
         sand.position.y = 0.25;
@@ -3028,7 +3139,7 @@
         ];
         for (let tr = 0; tr < 7; tr++) {
           const tang = (tr / 7) * Math.PI * 2 + 0.35;
-          const radiusOffset = 9.8 + (tr % 2) * 1.1;
+          const radiusOffset = Math.min((9.8 + (tr % 2) * 1.1) * profile.scale, coastRadiusAt(profile, 12.8, tang) * 0.86);
           const tx = Math.cos(tang) * radiusOffset;
           const tz = Math.sin(tang) * radiusOffset;
           const layers = (tr % 3) + 1; // 1層、2層、3層圓錐交錯
@@ -3095,8 +3206,9 @@
         const lms = isl.landmarks || [];
         lms.forEach((lm, lmIdx) => {
           const ang = (lmIdx / lms.length) * Math.PI * 2 - Math.PI / 2;
-          const rx = Math.cos(ang) * 7.8;
-          const rz = Math.sin(ang) * 7.8;
+          const lmR = Math.min(7.8 * profile.scale, coastRadiusAt(profile, 12.8, ang) * 0.72);
+          const rx = Math.cos(ang) * lmR;
+          const rz = Math.sin(ang) * lmR;
           const isCleared = !!playerState.stamps[`${isl.id}_${lm.id}`];
 
           const stageColorObj = distinctStageColors[(lmIdx + islIdx * 2) % distinctStageColors.length];
@@ -3194,6 +3306,20 @@
 
         group.add(blimpGroup);
         floatingObjects.push(blimpGroup);
+
+        // v12：海岸邊的燈塔（每座島造型不同，光束旋轉）
+        const lhAng = profile.seed * 1.9 + 0.6;
+        const lhR = coastRadiusAt(profile, 12.8, lhAng) * 0.90;
+        const lh = buildLighthouse(islIdx % 4);
+        lh.group.position.set(Math.cos(lhAng) * lhR * profile.stretchX, 0.75, Math.sin(lhAng) * lhR * profile.stretchZ);
+        lh.group.traverse((m) => {
+          if (m.isMesh && m.geometry && m.geometry.type !== "ConeGeometry") {
+            m.userData = { action: "lighthouse", islandIdx: islIdx };
+            interactiveTargets.push(m);
+          }
+        });
+        group.add(lh.group);
+        window.lighthouses.push({ pivot: lh.pivot, speed: 0.35 + (islIdx % 4) * 0.09, phase: islIdx * 1.7 });
       });
 
       // 生成海面上大大小小隨機飛翔與停棲樹梢的海鷗
@@ -3299,6 +3425,8 @@
           openIslandChest();
         } else if (data.action === "ship") {
           showShipInfo(data.shipId);
+        } else if (data.action === "lighthouse") {
+          showLighthouseInfo(data.islandIdx);
         }
       }
     }
@@ -3408,6 +3536,11 @@
           ship.position.y = ud.baseY + Math.sin(t * 1.4 + ud.phase) * (ud.type === "sub" ? 0.08 : 0.15);
           ship.rotation.z = Math.sin(t * 1.1 + ud.phase) * 0.03;
         });
+      }
+
+      // v12：燈塔光束旋轉
+      if (window.lighthouses && window.lighthouses.length > 0) {
+        window.lighthouses.forEach((lh) => { lh.pivot.rotation.y = t * lh.speed + lh.phase; });
       }
 
       if (weatherParticles) {
