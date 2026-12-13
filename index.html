@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v39 重複登入防護版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v40 班級座號限制版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -71,7 +71,7 @@
     .identity-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; }
     .id-field { display: flex; flex-direction: column; gap: 4px; }
     .id-field label { font-size: 12px; font-weight: 800; color: #475569; }
-    .id-field input {
+    .id-field input, .id-field select {
       background: #ffffff; border: 2px solid #cbd5e1; border-radius: 11px;
       padding: 8px 11px; font-size: 14px; font-weight: 900; color: #0f172a; width: 100%;
     }
@@ -349,7 +349,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v39</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v40</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
@@ -418,11 +418,11 @@
         <div class="identity-grid">
           <div class="id-field">
             <label>班級</label>
-            <input type="text" id="login-class" placeholder="例如：401 或 701">
+            <select id="login-class"><option value="">請選擇班級</option><option value="301">301班</option><option value="401">401班</option><option value="501">501班</option><option value="601">601班</option></select>
           </div>
           <div class="id-field">
             <label>座號</label>
-            <input type="text" id="login-seat" placeholder="例如：1">
+            <select id="login-seat"><option value="">請選擇座號</option><option value="1">1號</option><option value="2">2號</option><option value="3">3號</option><option value="4">4號</option><option value="5">5號</option><option value="6">6號</option><option value="7">7號</option><option value="8">8號</option><option value="9">9號</option><option value="10">10號</option><option value="11">11號</option><option value="12">12號</option><option value="13">13號</option><option value="14">14號</option><option value="15">15號</option><option value="16">16號</option><option value="17">17號</option><option value="18">18號</option><option value="19">19號</option><option value="20">20號</option></select>
           </div>
           <div class="id-field">
             <label>探險家代號（暱稱）</label>
@@ -4767,8 +4767,8 @@
       const cls = document.getElementById("login-class").value.trim();
       const seat = document.getElementById("login-seat").value.trim();
       const nick = document.getElementById("login-name").value.trim().slice(0, 10);
-      if (!cls || !seat) {
-        showToast("⚠️ 請先輸入班級和座號再出發喔！代號可以空白。");
+      if (!["301", "401", "501", "601"].includes(cls) || !(Number(seat) >= 1 && Number(seat) <= 20)) {
+        showToast("⚠️ 請選擇班級（301、401、501、601）和座號（1～20號）再出發喔！代號可以空白。");
         if (!cls) document.getElementById("login-class").focus(); else document.getElementById("login-seat").focus();
         return;
       }
