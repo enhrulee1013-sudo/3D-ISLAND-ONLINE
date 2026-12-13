@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v36 航行下拉選單版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v37 飛船看板文字版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -2554,14 +2554,27 @@
       roundRect(ctx, 166, 16, 180, 36, 18);
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 20px 'Microsoft JhengHei', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("🎓 " + (island.grade || "自然科"), 256, 41);
+      ctx.textBaseline = "middle";
+      const gradeText = "🎓 " + (island.grade || "自然科");
+      let gradeSize = 20;
+      ctx.font = `bold ${gradeSize}px 'Microsoft JhengHei', 'PingFang TC', sans-serif`;
+      while (ctx.measureText(gradeText).width > 160 && gradeSize > 12) {
+        gradeSize -= 1;
+        ctx.font = `bold ${gradeSize}px 'Microsoft JhengHei', 'PingFang TC', sans-serif`;
+      }
+      ctx.fillText(gradeText, 256, 35);
 
-      // 島嶼大標題
+      // 島嶼大標題（v37：量測文字寬度自動縮小字體，確保不超出看板框）
       ctx.fillStyle = "#0f172a";
-      ctx.font = "900 38px 'Microsoft JhengHei', sans-serif";
-      ctx.fillText(`${island.icon || "🏝️"} ${island.name}`, 256, 118);
+      const titleText = `${island.icon || "🏝️"} ${island.name}`;
+      let titleSize = 38;
+      ctx.font = `900 ${titleSize}px 'Microsoft JhengHei', 'PingFang TC', sans-serif`;
+      while (ctx.measureText(titleText).width > 420 && titleSize > 20) {
+        titleSize -= 2;
+        ctx.font = `900 ${titleSize}px 'Microsoft JhengHei', 'PingFang TC', sans-serif`;
+      }
+      ctx.fillText(titleText, 256, 104);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.needsUpdate = true;
