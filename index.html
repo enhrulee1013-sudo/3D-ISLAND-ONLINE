@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v27 換角色在線修正版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v32 海怪擊敗動畫版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -488,6 +488,17 @@
         <button class="btn-close" onclick="closeModal('quiz-modal')">✕</button>
       </div>
       <div id="quiz-progress-text" style="font-size:13px; color:#64748b; font-weight:800; margin-bottom:8px;">關卡進度：第 4 / 4 題</div>
+      <div id="quiz-boss-hud" style="display:none; align-items:center; gap:10px; background:#1e293b; border:2px solid #f87171; border-radius:14px; padding:8px 12px; margin-bottom:10px; position:relative; overflow:hidden;">
+        <div id="quiz-boss-icon" style="font-size:34px; line-height:1;">🐙</div>
+        <div style="flex:1;">
+          <div id="quiz-boss-name" style="color:#fff; font-weight:900; font-size:14px;">海怪</div>
+          <div style="background:rgba(255,255,255,0.22); border-radius:8px; height:14px; margin-top:4px; overflow:hidden;">
+            <div id="quiz-boss-hpbar" style="background:#ef4444; height:100%; width:100%; border-radius:8px; transition:width 0.45s ease;"></div>
+          </div>
+        </div>
+        <div id="quiz-boss-hptext" style="color:#fecaca; font-weight:900; font-size:13px; white-space:nowrap;">300 / 300</div>
+        <div id="quiz-boss-dmg" style="position:absolute; right:70px; top:2px; color:#fde047; font-weight:900; font-size:30px; text-shadow:2px 2px 0 #991b1b; opacity:0; pointer-events:none;">-10</div>
+      </div>
       <span class="q-badge FILL" id="quiz-type-badge">🔑 關鍵字填空解密</span>
       <div class="q-text" id="quiz-question-text">【空氣存在密碼解密】空氣看不見也摸不著，但在我們周圍的環境與物品孔隙中都充滿了空氣，這種特性稱為「無所○○」！（請輸入 2 個中文字）</div>
       <div id="quiz-interactive-area"><input type="text" id="fill-answer-input" class="fill-input" placeholder="請在此輸入通關密碼..." onkeydown="if(event.key==='Enter') submitCurrentAnswer()"></div>
@@ -612,6 +623,17 @@
           </div>
           <div class="form-group"><label>確認新密碼</label><input type="password" id="admin-new-pwd2" class="form-control" placeholder="再輸入一次新密碼" autocomplete="off"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary btn-warning" onclick="changeAdminPassword()">🔐 更換管理密碼</button><button class="btn-primary btn-secondary" onclick="adminLogout()">🚪 登出後台</button></div>
+        </div>
+        <div style="background:#fdf2f8;border:2px solid #f9a8d4;border-radius:14px;padding:12px;margin-bottom:12px;">
+          <strong style="font-size:14px;color:#9d174d;">🐙 同島海怪控制</strong>
+          <div style="font-size:12px;color:#9d174d;font-weight:700;margin:4px 0 8px;">海怪平常在島邊沉睡，全班該島郵票達標自動醒來；也可以在這裡手動召喚配合上課節奏。重置會回到 Lv.1 沉睡狀態。</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="summonBoss(0)">🌪️ 召喚空氣島海怪</button>
+            <button class="btn-primary" onclick="summonBoss(1)">🍲 召喚廚房島海怪</button>
+            <button class="btn-primary" onclick="summonBoss(2)">🦇 召喚聲光島海怪</button>
+            <button class="btn-primary" onclick="summonBoss(3)">🤖 召喚電路島海怪</button>
+            <button class="btn-primary btn-warning" onclick="resetAllBosses()">↩️ 全部重置 Lv.1</button>
+          </div>
         </div>
         <div class="tab-bar">
           <button class="tab-btn" onclick="switchAdminTab('tab-manage', this)">🏝️ 現有島嶼與批次匯入</button>
@@ -2207,6 +2229,7 @@
           if (loginText) loginText.textContent = isCloudConnected ? "Firebase 雲端多人同步中" : "本地離線探索模式（可隨時連線雲端）";
           if (isCloudConnected) {
             startPresence();
+            startBossListener();
             publishPresence(true);
             const overlay = document.getElementById("login-overlay");
             if (overlay && overlay.classList.contains("hidden")) restoreFromCloud();
@@ -3352,6 +3375,474 @@
         }
       });
     }
+    // ===== v28：同島海怪（沉睡／達標或老師召喚喚醒／全班共打） =====
+    const BOSS_DEFS = [
+      { name: "龍捲風怪", icon: "🌪️", color: 0x64748b, accent: 0x38bdf8 },
+      { name: "火焰鍋怪", icon: "🍲", color: 0x44403c, accent: 0xf97316 },
+      { name: "噪音蝙蝠", icon: "🦇", color: 0x6d28d9, accent: 0xfacc15 },
+      { name: "漏電機器人", icon: "🤖", color: 0x475569, accent: 0xfde047 }
+    ];
+    function bossMaxHp(level) { return 300 + (level - 1) * 200; }
+    function bossThreshold(level) { return 15 + (level - 1) * 10; }
+    function bossState(idx) {
+      const raw = (window.bossData || {})[idx] || (window.bossData || {})[String(idx)];
+      if (!raw) return { level: 1, hp: bossMaxHp(1), maxHp: bossMaxHp(1), state: "sleeping", updatedAt: 0 };
+      return raw;
+    }
+    function buildBossMesh(idx) {
+      const def = BOSS_DEFS[idx % BOSS_DEFS.length];
+      const g = new THREE.Group();
+      const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
+      const add = (geo, color, x, y, z) => {
+        const m = new THREE.Mesh(geo, mat(color));
+        m.position.set(x, y, z);
+        g.add(m);
+        return m;
+      };
+      if (idx % 4 === 0) {
+        // 龍捲風怪：倒錐龍捲風＋旋轉環
+        const cone = add(new THREE.ConeGeometry(3.4, 7.5, 18), def.color, 0, 3.4, 0);
+        cone.rotation.x = Math.PI;
+        [5.6, 4.2, 2.8].forEach((y, i) => {
+          const ring = add(new THREE.TorusGeometry(3.2 - i * 0.8, 0.28, 8, 24), def.accent, 0, y, 0);
+          ring.rotation.x = Math.PI / 2;
+        });
+        add(new THREE.SphereGeometry(0.42, 10, 8), 0xffffff, -1.0, 5.9, 2.6);
+        add(new THREE.SphereGeometry(0.42, 10, 8), 0xffffff, 1.0, 5.9, 2.6);
+        add(new THREE.SphereGeometry(0.2, 8, 8), 0x1e293b, -1.0, 5.9, 3.0);
+        add(new THREE.SphereGeometry(0.2, 8, 8), 0x1e293b, 1.0, 5.9, 3.0);
+      } else if (idx % 4 === 1) {
+        // 火焰鍋怪：大鍋＋火焰
+        add(new THREE.CylinderGeometry(3.2, 2.4, 3.4, 18), def.color, 0, 2.2, 0);
+        add(new THREE.CylinderGeometry(3.45, 3.45, 0.5, 18), 0x78716c, 0, 4.0, 0);
+        add(new THREE.SphereGeometry(2.9, 18, 12), 0xea580c, 0, 4.2, 0).scale.y = 0.35;
+        [-1.6, 0, 1.6].forEach((x) => {
+          add(new THREE.ConeGeometry(0.85, 2.6, 10), def.accent, x, 5.6, 0);
+          add(new THREE.ConeGeometry(0.45, 1.6, 8), 0xfde047, x, 5.4, 0.3);
+        });
+        add(new THREE.SphereGeometry(0.42, 10, 8), 0xffffff, -1.1, 2.9, 2.85);
+        add(new THREE.SphereGeometry(0.42, 10, 8), 0xffffff, 1.1, 2.9, 2.85);
+        add(new THREE.SphereGeometry(0.2, 8, 8), 0x1e293b, -1.1, 2.9, 3.25);
+        add(new THREE.SphereGeometry(0.2, 8, 8), 0x1e293b, 1.1, 2.9, 3.25);
+      } else if (idx % 4 === 2) {
+        // 噪音蝙蝠：圓身＋大翅膀＋耳朵
+        add(new THREE.SphereGeometry(2.5, 18, 14), def.color, 0, 3.6, 0);
+        const wingL = add(new THREE.BoxGeometry(4.6, 0.25, 2.2), 0x4c1d95, -4.2, 4.6, -0.4);
+        wingL.rotation.z = 0.35;
+        const wingR = add(new THREE.BoxGeometry(4.6, 0.25, 2.2), 0x4c1d95, 4.2, 4.6, -0.4);
+        wingR.rotation.z = -0.35;
+        add(new THREE.ConeGeometry(0.55, 1.5, 8), def.color, -1.2, 6.2, 0);
+        add(new THREE.ConeGeometry(0.55, 1.5, 8), def.color, 1.2, 6.2, 0);
+        add(new THREE.SphereGeometry(0.45, 10, 8), def.accent, -0.9, 4.1, 2.25);
+        add(new THREE.SphereGeometry(0.45, 10, 8), def.accent, 0.9, 4.1, 2.25);
+        add(new THREE.ConeGeometry(0.3, 0.9, 6), 0xffffff, -0.5, 2.9, 2.35).rotation.x = Math.PI;
+        add(new THREE.ConeGeometry(0.3, 0.9, 6), 0xffffff, 0.5, 2.9, 2.35).rotation.x = Math.PI;
+      } else {
+        // 漏電機器人：方頭方身＋天線閃電
+        add(new THREE.BoxGeometry(4.4, 3.6, 3.2), def.color, 0, 2.6, 0);
+        add(new THREE.BoxGeometry(3.4, 2.6, 3.0), 0x64748b, 0, 5.7, 0);
+        add(new THREE.CylinderGeometry(0.14, 0.14, 1.8, 8), 0x334155, 0, 7.8, 0);
+        add(new THREE.OctahedronGeometry(0.65, 0), def.accent, 0, 8.9, 0);
+        add(new THREE.BoxGeometry(0.9, 0.55, 0.2), def.accent, -0.85, 6.0, 1.55);
+        add(new THREE.BoxGeometry(0.9, 0.55, 0.2), def.accent, 0.85, 6.0, 1.55);
+        add(new THREE.BoxGeometry(1.8, 0.35, 0.2), 0x1e293b, 0, 4.9, 1.55);
+        const armL = add(new THREE.CylinderGeometry(0.45, 0.45, 3.4, 10), def.color, -2.9, 3.4, 0);
+        armL.rotation.z = 0.5;
+        const armR = add(new THREE.CylinderGeometry(0.45, 0.45, 3.4, 10), def.color, 2.9, 3.4, 0);
+        armR.rotation.z = -0.5;
+      }
+      // 血條看板
+      const canvas = document.createElement("canvas");
+      canvas.width = 512; canvas.height = 128;
+      const tex = new THREE.CanvasTexture(canvas);
+      const bar = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+      bar.scale.set(10.5, 2.63, 1);
+      bar.position.y = 10.6;
+      bar.renderOrder = 20;
+      g.add(bar);
+      return { group: g, barCanvas: canvas, barTex: tex, shakeUntil: 0, phase: idx * 1.7 };
+    }
+    function drawBossBar(idx) {
+      const entry = (window.bossMeshes || {})[idx];
+      if (!entry) return;
+      const def = BOSS_DEFS[idx % BOSS_DEFS.length];
+      const st = bossState(idx);
+      const ctx = entry.barCanvas.getContext("2d");
+      ctx.clearRect(0, 0, 512, 128);
+      ctx.fillStyle = "rgba(15,23,42,0.88)";
+      ctx.strokeStyle = st.state === "awake" ? "#f87171" : "rgba(148,163,184,0.7)";
+      ctx.lineWidth = 5;
+      roundRect(ctx, 10, 10, 492, 108, 24);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 37px 'Microsoft JhengHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const title = st.state === "sleeping"
+        ? `${def.icon} ${def.name} Lv.${st.level} 💤 沉睡中`
+        : st.state === "defeated"
+          ? `${def.icon} ${def.name} Lv.${st.level} 🎉 已擊敗！`
+          : `${def.icon} ${def.name} Lv.${st.level}`;
+      ctx.fillText(title, 256, 42);
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      roundRect(ctx, 46, 72, 420, 30, 15);
+      ctx.fill();
+      const ratio = Math.max(0, Math.min(1, (st.hp || 0) / (st.maxHp || 1)));
+      ctx.fillStyle = st.state === "awake" ? "#ef4444" : "#64748b";
+      if (ratio > 0) { roundRect(ctx, 46, 72, 420 * ratio, 30, 15); ctx.fill(); }
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 26px 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(st.state === "sleeping" ? `集滿 ${bossThreshold(st.level)} 枚郵票喚醒` : `${Math.max(0, st.hp || 0)} / ${st.maxHp}`, 256, 88);
+      entry.barTex.needsUpdate = true;
+    }
+    function spawnBosses() {
+      if (typeof scene === "undefined" || !scene) return;
+      if (window.bossMeshes) {
+        Object.values(window.bossMeshes).forEach((entry) => {
+          scene.remove(entry.group);
+          if (typeof disposeObject3D === "function") disposeObject3D(entry.group);
+        });
+      }
+      window.bossMeshes = {};
+      islandsData.forEach((isl, idx) => {
+        const pos = getIslandPosition(isl, idx);
+        const profile = islandProfile(idx);
+        let dx = pos.x - 0, dz = pos.z - (-18);
+        const len = Math.hypot(dx, dz) || 1;
+        dx /= len; dz /= len;
+        const dist = 12.8 * profile.scale + 9;
+        const entry = buildBossMesh(idx);
+        entry.group.position.set(pos.x + dx * dist, -0.4, pos.z + dz * dist);
+        entry.group.rotation.y = Math.atan2(-dx, -dz);
+        entry.baseY = -0.4;
+        entry.baseX = entry.group.position.x;
+        scene.add(entry.group);
+        window.bossMeshes[idx] = entry;
+        drawBossBar(idx);
+      });
+    }
+    function startBossListener() {
+      if (!db || window.bossStarted) return;
+      window.bossStarted = true;
+      window.bossPrevStates = {};
+      db.ref("sci3d/boss").on("value", (snap) => {
+        window.bossData = snap.val() || {};
+        islandsData.forEach((isl, idx) => {
+          const st = bossState(idx);
+          const prev = window.bossPrevStates[idx];
+          drawBossBar(idx);
+          const entry = (window.bossMeshes || {})[idx];
+          if (entry && prev && prev.state === "awake" && st.state === "awake" && st.hp < prev.hp) {
+            entry.shakeUntil = performance.now() + 450;
+          }
+          if (prev && prev.state === "awake" && st.state === "defeated") {
+            const overlay = document.getElementById("login-overlay");
+            if (overlay && overlay.classList.contains("hidden") && currentIslandIdx === idx) {
+              addCoins(50);
+              renderHUD();
+              pushScoreToCloud();
+              playBossDefeatCutscene(idx);
+            }
+          }
+          if (prev && prev.state === "sleeping" && st.state === "awake" && currentIslandIdx === idx) {
+            showToast(`🐙 ${BOSS_DEFS[idx % 4].name}醒來了！答對題目一起打牠！`);
+            playBossRoar();
+            bossAwakenFlash();
+            if (entry) { entry.shakeUntil = performance.now() + 1600; entry.awakenUntil = performance.now() + 1600; }
+          }
+          window.bossPrevStates[idx] = { state: st.state, hp: st.hp };
+        });
+        checkBossRespawn();
+        updateQuizBossHud();
+      }, () => {});
+      setInterval(() => { checkBossRespawn(); checkBossMilestone(); }, 30000);
+    }
+    function checkBossRespawn() {
+      if (!db || !isCloudConnected) return;
+      islandsData.forEach((isl, idx) => {
+        const st = bossState(idx);
+        if (st.state === "defeated" && Date.now() - (st.defeatedAt || 0) > 60000) {
+          db.ref("sci3d/boss/" + idx).transaction((cur) => {
+            if (!cur || cur.state !== "defeated") return cur;
+            const level = (cur.level || 1) + 1;
+            return { level, hp: bossMaxHp(level), maxHp: bossMaxHp(level), state: "sleeping", updatedAt: Date.now() };
+          }).catch(() => {});
+        }
+      });
+    }
+    let lastMilestoneCheck = 0;
+    function checkBossMilestone() {
+      if (!db || !isCloudConnected) return;
+      const now = Date.now();
+      if (now - lastMilestoneCheck < 55000) return;
+      const sleeping = islandsData.map((isl, idx) => idx).filter((idx) => bossState(idx).state === "sleeping");
+      if (!sleeping.length) return;
+      lastMilestoneCheck = now;
+      db.ref("sci3d/scores").once("value").then((snap) => {
+        const scores = snap.val() || {};
+        sleeping.forEach((idx) => {
+          const isl = islandsData[idx];
+          let total = 0;
+          Object.values(scores).forEach((rec) => {
+            if (rec && rec.stamps) {
+              Object.keys(rec.stamps).forEach((k) => { if (k.startsWith(isl.id + "_")) total++; });
+            }
+          });
+          if (total >= bossThreshold(bossState(idx).level)) awakenBoss(idx);
+        });
+      }).catch(() => {});
+    }
+    function awakenBoss(idx) {
+      if (!db || !isCloudConnected) return;
+      db.ref("sci3d/boss/" + idx).transaction((cur) => {
+        const base = cur || { level: 1, hp: bossMaxHp(1), maxHp: bossMaxHp(1), state: "sleeping" };
+        if (base.state !== "sleeping") return base;
+        return { level: base.level || 1, hp: base.maxHp || bossMaxHp(base.level || 1), maxHp: base.maxHp || bossMaxHp(base.level || 1), state: "awake", updatedAt: Date.now() };
+      }).catch(() => {});
+    }
+    function summonBoss(idx) {
+      if (!db || !isCloudConnected) { showToast("⚠️ 尚未連上雲端，無法召喚海怪。"); return; }
+      awakenBoss(idx);
+      showToast(`🐙 已召喚${BOSS_DEFS[idx % 4].name}，學生答對題目就能打牠！`);
+    }
+    function resetAllBosses() {
+      if (!db || !isCloudConnected) { showToast("⚠️ 尚未連上雲端，無法重置海怪。"); return; }
+      islandsData.forEach((isl, idx) => {
+        db.ref("sci3d/boss/" + idx).set({ level: 1, hp: bossMaxHp(1), maxHp: bossMaxHp(1), state: "sleeping", updatedAt: Date.now() }).catch(() => {});
+      });
+      showToast("↩️ 全部海怪已重置為 Lv.1 沉睡狀態。");
+    }
+    function playBossRoar() {
+      try {
+        if (!dollAudioCtx) dollAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (dollAudioCtx.state === "suspended") dollAudioCtx.resume();
+        const ctx = dollAudioCtx;
+        const t0 = ctx.currentTime;
+        // 低沉咆哮：鋸齒波由低往上掃＋顫音
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(65, t0);
+        osc.frequency.exponentialRampToValueAtTime(160, t0 + 0.55);
+        osc.frequency.exponentialRampToValueAtTime(80, t0 + 1.5);
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.setValueAtTime(22, t0);
+        lfoGain.gain.setValueAtTime(28, t0);
+        lfo.connect(lfoGain).connect(osc.frequency);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 1.6);
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(700, t0);
+        osc.connect(filter).connect(gain).connect(ctx.destination);
+        osc.start(t0); lfo.start(t0);
+        osc.stop(t0 + 1.65); lfo.stop(t0 + 1.65);
+        // 緊張鼓點：兩下低音鼓
+        [0, 0.38].forEach((delay) => {
+          const drum = ctx.createOscillator();
+          const dGain = ctx.createGain();
+          drum.type = "sine";
+          drum.frequency.setValueAtTime(110, t0 + delay);
+          drum.frequency.exponentialRampToValueAtTime(45, t0 + delay + 0.3);
+          dGain.gain.setValueAtTime(0.28, t0 + delay);
+          dGain.gain.exponentialRampToValueAtTime(0.001, t0 + delay + 0.35);
+          drum.connect(dGain).connect(ctx.destination);
+          drum.start(t0 + delay);
+          drum.stop(t0 + delay + 0.4);
+        });
+      } catch (e) { /* 音效失敗不影響遊戲 */ }
+    }
+    function bossAwakenFlash() {
+      let el = document.getElementById("boss-flash");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "boss-flash";
+        el.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:60;box-shadow:inset 0 0 140px 50px rgba(220,38,38,0.75);opacity:0;transition:opacity 0.18s;";
+        document.body.appendChild(el);
+      }
+      el.style.opacity = "1";
+      setTimeout(() => { el.style.opacity = "0"; }, 420);
+      setTimeout(() => { el.style.opacity = "0.85"; }, 640);
+      setTimeout(() => { el.style.opacity = "0"; }, 1050);
+    }
+    function ensureBossFxStyles() {
+      if (document.getElementById("boss-fx-style")) return;
+      const style = document.createElement("style");
+      style.id = "boss-fx-style";
+      style.textContent = `
+        @keyframes bossShake { 0%,100%{transform:translateX(0) rotate(0)} 20%{transform:translateX(-5px) rotate(-7deg)} 40%{transform:translateX(5px) rotate(7deg)} 60%{transform:translateX(-4px) rotate(-5deg)} 80%{transform:translateX(4px) rotate(5deg)} }
+        @keyframes dmgPop { 0%{opacity:0; transform:translateY(10px) scale(0.6)} 25%{opacity:1; transform:translateY(-4px) scale(1.25)} 100%{opacity:0; transform:translateY(-26px) scale(1)} }
+        .boss-shaking { animation: bossShake 0.45s ease; }
+        .dmg-popping { animation: dmgPop 0.85s ease forwards; }
+      `;
+      document.head.appendChild(style);
+    }
+    function updateQuizBossHud() {
+      const hud = document.getElementById("quiz-boss-hud");
+      if (!hud) return;
+      const st = bossState(currentIslandIdx);
+      if (st.state !== "awake") { hud.style.display = "none"; return; }
+      const def = BOSS_DEFS[currentIslandIdx % 4];
+      hud.style.display = "flex";
+      document.getElementById("quiz-boss-icon").textContent = def.icon;
+      document.getElementById("quiz-boss-name").textContent = `${def.name} Lv.${st.level}（答對就打牠！）`;
+      document.getElementById("quiz-boss-hpbar").style.width = Math.max(0, Math.min(100, (st.hp || 0) / (st.maxHp || 1) * 100)) + "%";
+      document.getElementById("quiz-boss-hptext").textContent = `${Math.max(0, st.hp || 0)} / ${st.maxHp}`;
+    }
+    function playBossHitSound() {
+      try {
+        if (!dollAudioCtx) dollAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (dollAudioCtx.state === "suspended") dollAudioCtx.resume();
+        const ctx = dollAudioCtx;
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(190, t0);
+        osc.frequency.exponentialRampToValueAtTime(55, t0 + 0.16);
+        gain.gain.setValueAtTime(0.3, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t0); osc.stop(t0 + 0.22);
+        playDollTone(880, 30, 90, 0.06);
+      } catch (e) {}
+    }
+    function spawnDamageSprite(idx, dmg) {
+      const entry = (window.bossMeshes || {})[idx];
+      if (!entry || typeof scene === "undefined" || !scene) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = 256; canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      ctx.font = "900 84px 'Microsoft JhengHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = "#991b1b";
+      ctx.strokeText("-" + dmg, 128, 64);
+      ctx.fillStyle = "#fde047";
+      ctx.fillText("-" + dmg, 128, 64);
+      const tex = new THREE.CanvasTexture(canvas);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+      sprite.scale.set(6, 3, 1);
+      sprite.position.set(entry.group.position.x, entry.group.position.y + 8.2, entry.group.position.z);
+      sprite.renderOrder = 30;
+      scene.add(sprite);
+      if (!window.dmgSprites) window.dmgSprites = [];
+      window.dmgSprites.push({ sprite, born: performance.now() });
+    }
+    function bossHitFx(idx, dmg) {
+      ensureBossFxStyles();
+      playBossHitSound();
+      spawnDamageSprite(idx, dmg);
+      const entry = (window.bossMeshes || {})[idx];
+      if (entry) entry.shakeUntil = performance.now() + 500;
+      const icon = document.getElementById("quiz-boss-icon");
+      const dmgEl = document.getElementById("quiz-boss-dmg");
+      const hud = document.getElementById("quiz-boss-hud");
+      if (icon) { icon.classList.remove("boss-shaking"); void icon.offsetWidth; icon.classList.add("boss-shaking"); }
+      if (dmgEl) {
+        dmgEl.textContent = "-" + dmg;
+        dmgEl.classList.remove("dmg-popping"); void dmgEl.offsetWidth; dmgEl.classList.add("dmg-popping");
+      }
+      if (hud) {
+        hud.style.background = "#7f1d1d";
+        setTimeout(() => { hud.style.background = "#1e293b"; }, 220);
+      }
+      updateQuizBossHud();
+    }
+    function playBossScream() {
+      try {
+        if (!dollAudioCtx) dollAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (dollAudioCtx.state === "suspended") dollAudioCtx.resume();
+        const ctx = dollAudioCtx;
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(420, t0);
+        osc.frequency.exponentialRampToValueAtTime(520, t0 + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(70, t0 + 1.9);
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.setValueAtTime(16, t0);
+        lfoGain.gain.setValueAtTime(45, t0);
+        lfoGain.gain.exponentialRampToValueAtTime(4, t0 + 1.9);
+        lfo.connect(lfoGain).connect(osc.frequency);
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1400, t0);
+        filter.frequency.exponentialRampToValueAtTime(300, t0 + 1.9);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.2, t0 + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 2.1);
+        osc.connect(filter).connect(gain).connect(ctx.destination);
+        osc.start(t0); lfo.start(t0);
+        osc.stop(t0 + 2.15); lfo.stop(t0 + 2.15);
+      } catch (e) {}
+    }
+    function playBossDefeatCutscene(idx) {
+      if (window.bossCutscene) return;
+      window.bossCutscene = true;
+      const entry = (window.bossMeshes || {})[idx];
+      const quizModal = document.getElementById("quiz-modal");
+      const quizWasOpen = quizModal && quizModal.classList.contains("open");
+      if (quizWasOpen) quizModal.classList.remove("open");
+      const saved = {
+        target: camDesiredTarget.clone(),
+        dist: camDesiredDistance,
+        az: camAzimuth,
+        elev: camElevation
+      };
+      if (entry) {
+        const islPos = getIslandPosition(islandsData[idx], idx);
+        camDesiredTarget.set(entry.group.position.x, 4, entry.group.position.z);
+        camDesiredDistance = 34;
+        camAzimuth = Math.atan2(islPos.x - entry.group.position.x, islPos.z - entry.group.position.z);
+        camElevation = 0.34;
+        entry.shakeUntil = performance.now() + 2200;
+        entry.defeatStart = performance.now();
+      }
+      playBossScream();
+      [523, 659, 784, 1047].forEach((f, i) => playDollTone(f, 500 + i * 170, 320, 0.14));
+      let banner = document.getElementById("boss-defeat-banner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "boss-defeat-banner";
+        banner.style.cssText = "position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:70;background:rgba(15,23,42,0.92);border:3px solid #facc15;border-radius:20px;padding:16px 30px;color:#fff;font-weight:900;font-size:30px;text-align:center;pointer-events:none;box-shadow:0 12px 40px rgba(0,0,0,0.45);";
+        document.body.appendChild(banner);
+      }
+      banner.innerHTML = `🎉 擊敗${BOSS_DEFS[idx % 4].name}！<br><span style="font-size:20px;color:#fde047;">同島獎勵 +50 島嶼幣</span>`;
+      banner.style.display = "block";
+      setTimeout(() => {
+        banner.style.display = "none";
+        camDesiredTarget.copy(saved.target);
+        camDesiredDistance = saved.dist;
+        camAzimuth = saved.az;
+        camElevation = saved.elev;
+        if (quizWasOpen) quizModal.classList.add("open");
+        window.bossCutscene = false;
+        updateQuizBossHud();
+      }, 2500);
+    }
+    function damageBoss() {
+      const idx = currentIslandIdx;
+      const st = bossState(idx);
+      if (!db || !isCloudConnected || st.state !== "awake") return "";
+      let dmg = 10;
+      if (hasGear("backpack")) dmg += 2;
+      if (hasGear("captainHat")) dmg += 3;
+      if (hasGear("crystal")) dmg += 5;
+      db.ref("sci3d/boss/" + idx).transaction((cur) => {
+        if (!cur || cur.state !== "awake") return cur;
+        const hp = Math.max(0, (cur.hp || 0) - dmg);
+        if (hp <= 0) return { level: cur.level || 1, hp: 0, maxHp: cur.maxHp || bossMaxHp(cur.level || 1), state: "defeated", defeatedAt: Date.now(), updatedAt: Date.now() };
+        return { level: cur.level || 1, hp, maxHp: cur.maxHp || bossMaxHp(cur.level || 1), state: "awake", updatedAt: Date.now() };
+      }).catch(() => {});
+      bossHitFx(idx, dmg);
+      return `<br/>⚔️ 對${BOSS_DEFS[idx % 4].name}造成 <strong>${dmg}</strong> 傷害！`;
+    }
     // ===== v14：關卡站點、虛線路徑、懸浮名稱卡片 =====
     function landmarkStationLocal(islIdx, lmIdx, lmCount) {
       const profile = islandProfile(islIdx);
@@ -3779,6 +4270,7 @@
 
       // 生成海面上大大小小隨機飛翔與停棲樹梢的海鷗
       spawnSeagulls();
+      spawnBosses();
       // v9：生成海面上航行的船隻（漁船、貨輪、工程船、拖船、軍艦、潛水艇）
       spawnShips();
       // v13：玩家玩偶站到目前島嶼的海岸碼頭
@@ -4050,6 +4542,53 @@
         doll.group.position.y = doll.baseY + Math.sin(t * 2.1) * 0.06 + hopY;
         doll.group.rotation.z = Math.sin(t * 1.6) * 0.03;
         if (doll.crystal.visible) doll.crystal.rotation.y = t * 2.4;
+      }
+      // v28：海怪漂浮、沉睡慢晃、受擊抖動
+      if (window.bossMeshes) {
+        Object.keys(window.bossMeshes).forEach((k) => {
+          const entry = window.bossMeshes[k];
+          const st = bossState(Number(k));
+          const speed = st.state === "awake" ? 1.6 : 0.6;
+          entry.group.position.y = entry.baseY + Math.sin(t * speed + entry.phase) * 0.35;
+          if (entry.awakenUntil && performance.now() < entry.awakenUntil) {
+            const ap = 1 - (entry.awakenUntil - performance.now()) / 1600;
+            entry.group.position.y += Math.sin(Math.PI * Math.min(1, ap * 1.6)) * 2.4;
+            const bs = 1 + Math.sin(Math.PI * ap) * 0.16;
+            entry.group.scale.setScalar(bs);
+          } else if (entry.group.scale.x !== 1) {
+            entry.group.scale.setScalar(1);
+          }
+          entry.group.rotation.z = Math.sin(t * speed * 0.8 + entry.phase) * (st.state === "awake" ? 0.05 : 0.02);
+          entry.group.position.x = entry.baseX + (performance.now() < entry.shakeUntil ? (Math.random() - 0.5) * 0.35 : 0);
+          if (entry.defeatStart && performance.now() - entry.defeatStart < 2500) {
+            const dp = (performance.now() - entry.defeatStart) / 2500;
+            entry.group.rotation.z = Math.sin(dp * 22) * (1 - dp) * 0.6;
+            entry.group.rotation.x = Math.sin(dp * 15) * (1 - dp) * 0.3;
+            if (dp > 0.45) entry.group.position.y -= ((dp - 0.45) / 0.55) * 6.5;
+          } else if (st.state === "defeated") {
+            entry.group.position.y -= 6.5;
+            entry.group.rotation.z = 0.35;
+          } else {
+            entry.defeatStart = 0;
+            entry.group.rotation.x = 0;
+          }
+        });
+      }
+      // v31：海怪頭上傷害數字上飄消失
+      if (window.dmgSprites && window.dmgSprites.length) {
+        const nowMs = performance.now();
+        window.dmgSprites = window.dmgSprites.filter((d) => {
+          const age = nowMs - d.born;
+          if (age > 1100) {
+            scene.remove(d.sprite);
+            if (d.sprite.material.map) d.sprite.material.map.dispose();
+            d.sprite.material.dispose();
+            return false;
+          }
+          d.sprite.position.y += 0.045;
+          d.sprite.material.opacity = 1 - age / 1100;
+          return true;
+        });
       }
       // v23：同島同學玩偶待機輕晃
       if (window.classmateDolls) {
@@ -4331,6 +4870,7 @@
 
       document.getElementById("quiz-progress-text").textContent =
         `關卡進度：第 ${activeQuiz.qIndex + 1} / ${activeQuiz.questions.length} 題`;
+      updateQuizBossHud();
       document.getElementById("quiz-question-text").textContent = qObj.q;
 
       const fb = document.getElementById("quiz-feedback");
@@ -4507,7 +5047,7 @@
 
         fb.className = "feedback-box ok";
         fb.style.display = "block";
-        fb.innerHTML = `🎉 <strong>答對了！獲得 +${starGain} 探險星星、+${coinGain} 島嶼幣！</strong>${luckyDouble ? " 🔮 幸運水晶發動，星星雙倍！" : ""}<br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
+        fb.innerHTML = `🎉 <strong>答對了！獲得 +${starGain} 探險星星、+${coinGain} 島嶼幣！</strong>${luckyDouble ? " 🔮 幸運水晶發動，星星雙倍！" : ""}${damageBoss()}<br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
 
         document.getElementById("btn-submit-answer").style.display = "none";
         const nextBtn = document.getElementById("btn-next-question");
