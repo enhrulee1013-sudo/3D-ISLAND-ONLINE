@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v32 海怪擊敗動畫版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v34 登入空白版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -323,7 +323,7 @@
   <div id="toast" style="display: none;">🔓 已登入教師管理後台</div>
 
   <!-- Original 3-Step Login Overlay (保留原本登入方式) -->
-  <div id="login-overlay" class="hidden">
+  <div id="login-overlay">
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
@@ -597,14 +597,14 @@
   </div>
 
   <!-- Admin Modal -->
-  <div class="modal-backdrop open" id="admin-modal">
+  <div class="modal-backdrop" id="admin-modal">
     <div class="modal-card wide">
       <div class="modal-header">
         <div class="modal-title">🔐 教師管理後台（地形・氣候・批次匯入・雲端同步）</div>
         <button class="btn-close" onclick="closeModal('admin-modal')">✕</button>
       </div>
 
-      <div id="admin-login-box" style="display: none;">
+      <div id="admin-login-box" style="display: block;">
         <div class="form-group">
           <label>請輸入教師管理密碼</label>
           <div style="font-size:12px;color:#64748b;font-weight:700;margin:4px 0 8px;">🔒 密碼不在網頁上顯示，請見老師保管的筆記。連錯 5 次會鎖定 5 分鐘。</div>
@@ -613,7 +613,7 @@
         <button class="btn-primary" onclick="verifyAdmin()">🔓 登入管理後台</button>
       </div>
 
-      <div id="admin-panel-box" style="display: block;">
+      <div id="admin-panel-box" style="display: none;">
         <div style="background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:12px;margin-bottom:12px;">
           <strong style="font-size:14px;color:#92400e;">🔐 更換管理密碼</strong>
           <div style="font-size:12px;color:#92400e;font-weight:700;margin:4px 0 8px;">新密碼至少 8 字元。更換後請到「☁️ Firebase 雲端與匯出」分頁按「下載已綁定雲端的完整 HTML 檔」備份，否則換電腦會回到舊密碼。</div>
@@ -5522,6 +5522,20 @@
       const docClone = document.documentElement.cloneNode(true);
       const cc = docClone.querySelector("#canvas-container");
       if (cc) cc.innerHTML = "";
+      // v33：下載複本正規化開機狀態，避免把當下開啟的後台/隱藏的登入一起存進檔案
+      const lo = docClone.querySelector("#login-overlay");
+      if (lo) lo.classList.remove("hidden");
+      const am = docClone.querySelector("#admin-modal");
+      if (am) am.classList.remove("open");
+      const alb = docClone.querySelector("#admin-login-box");
+      if (alb) alb.style.display = "block";
+      const apb = docClone.querySelector("#admin-panel-box");
+      if (apb) apb.style.display = "none";
+      docClone.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+      ["#login-class", "#login-seat", "#login-name"].forEach((sel) => {
+        const input = docClone.querySelector(sel);
+        if (input) { input.removeAttribute("value"); input.value = ""; }
+      });
       let htmlSource = docClone.outerHTML;
       const customHash = localStorage.getItem(ADMIN_HASH_KEY);
       if (customHash) {
@@ -5552,9 +5566,10 @@
       // v7：開機一定先顯示學生登入，後台絕不自動開
       document.getElementById("login-overlay").classList.remove("hidden");
       document.getElementById("admin-modal").classList.remove("open");
-      document.getElementById("login-class").value = playerState.classNum || "701";
-      document.getElementById("login-seat").value = playerState.seatNum || "1";
-      document.getElementById("login-name").value = playerState.nickname || "";
+      // v34：開機登入欄位保持空白，只顯示淺灰範例，不自動帶入上一個人的資料
+      document.getElementById("login-class").value = "";
+      document.getElementById("login-seat").value = "";
+      document.getElementById("login-name").value = "";
       selectedLoginCareer = playerState.career || "自然觀察家";
       selectedLoginIcon = playerState.avatar || "🔭";
       renderAllUI();
