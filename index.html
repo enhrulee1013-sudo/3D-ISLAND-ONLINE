@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v10 完整還原版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v11 商店道具版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -448,6 +448,7 @@
         </div>
         <div class="player-stats-row">
           <span>⭐ 星星：<strong id="score-display" style="color:#d97706;">130</strong></span>
+          <span>🪙 島嶼幣：<strong id="coins-display" style="color:#b45309;">0</strong></span>
           <span>📮 本島郵票：<strong id="island-stamp-display" style="color:#0284c7;">1/5</strong></span>
           <span>🌐 總蒐集：<strong id="total-stamp-display" style="color:#059669;">1/20</strong></span>
         </div>
@@ -460,6 +461,7 @@
   <!-- Top Right: Action Buttons + Weather Toggle -->
   <div id="top-right-panel">
     <button class="btn-top weather-btn" id="btn-weather-toggle" onclick="cycleWeatherManual()">❄️ 飄雪極光</button>
+    <button class="btn-top" onclick="openShopModal()">🛒 島嶼商店</button>
     <button class="btn-top" onclick="openLeaderboardModal()">🏆 即時排行榜</button>
     <button class="btn-top" onclick="openPassportModal()">📖 探險郵票冊</button>
     <button class="btn-top" onclick="resetCameraView()">🎥 重置視角</button>
@@ -491,7 +493,19 @@
         <button class="btn-primary btn-success" id="btn-submit-answer" onclick="submitCurrentAnswer()" style="display: none;">✅ 送出答案</button>
         <button class="btn-primary" id="btn-next-question" style="display: inline-flex;" onclick="nextQuestion()">🏅 領取地標紀念郵票！</button>
       </div>
+      <div id="quiz-item-bar" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
       <div class="feedback-box ok" id="quiz-feedback" style="display: block;">🎉 <strong>答對了！獲得 +20 探險星星！</strong><br>📘 <strong>科學解析：</strong>課本第77頁：空氣雖然看不見，但無所不在，充滿在我們的周圍。</div>
+    </div>
+  </div>
+
+  <!-- Shop Modal (v11) -->
+  <div class="modal-backdrop" id="shop-modal">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div class="modal-title">🛒 島嶼商店</div>
+        <button class="btn-close" onclick="closeModal('shop-modal')">✕</button>
+      </div>
+      <div id="shop-content"></div>
     </div>
   </div>
 
@@ -2003,7 +2017,11 @@
       stamps: {},
       chests: {},
       shieldUsed: {},
-      shipBonus: {}
+      shipBonus: {},
+      coins: 0,
+      items: {},
+      gear: {},
+      coinsUpdatedAt: 0
     };
     let selectedLoginIslandIdx = 0;
     let selectedLoginCareer = "自然觀察家";
@@ -2047,6 +2065,7 @@
           playerState.classNum = cls; playerState.seatNum = seat; playerState.nickname = nick;
           playerState.name = formatPlayerFullName(cls, seat, nick);
           playerState.score = 0; playerState.stamps = {}; playerState.chests = {}; playerState.shieldUsed = {}; playerState.shipBonus = {};
+          playerState.coins = 0; playerState.items = {}; playerState.gear = {}; playerState.coinsUpdatedAt = 0;
           if (career) playerState.career = career;
           if (avatar) playerState.avatar = avatar;
         }
@@ -2060,6 +2079,10 @@
       if (!playerState.chests) playerState.chests = {};
       if (!playerState.shieldUsed) playerState.shieldUsed = {};
       if (!playerState.shipBonus) playerState.shipBonus = {};
+      if (typeof playerState.coins !== "number") playerState.coins = 0;
+      if (!playerState.items) playerState.items = {};
+      if (!playerState.gear) playerState.gear = {};
+      if (typeof playerState.coinsUpdatedAt !== "number") playerState.coinsUpdatedAt = 0;
       saveLocalState(); savePlayerToMap();
     }
 
@@ -2228,6 +2251,116 @@
     }
     // v10：把本機紀錄和雲端既有紀錄合併（分數取高、郵票/寶箱/船隻獎勵取聯集），
     // 換裝置從 0 開始的本機資料再也蓋不掉雲端高分。舊雲端紀錄沒有明細欄位也相容。
+    // ===== v11 島嶼商店：島嶼幣、答題道具、永久裝備 =====
+    const SHOP_ITEMS = [
+      { id: "doubleStar", icon: "⭐", name: "雙倍星星卡", price: 25, desc: "使用後，下一題答對的星星變雙倍（+40）" },
+      { id: "removeWrong", icon: "🔍", name: "刪去卡", price: 15, desc: "單選題使用，刪掉一個錯誤選項" },
+      { id: "doubleCoin", icon: "🪙", name: "雙倍島嶼幣卡", price: 20, desc: "這個地標剩下的題目，答對的島嶼幣變雙倍" }
+    ];
+    const SHOP_GEAR = [
+      { id: "backpack", icon: "🎒", name: "探險家背包", price: 200, desc: "永久裝備：每答對一題，島嶼幣多 +1" },
+      { id: "captainHat", icon: "🧢", name: "船長帽", price: 150, desc: "永久裝備：郵票獎勵星星 +10、寶箱星星 +50" },
+      { id: "crystal", icon: "🔮", name: "幸運水晶", price: 300, desc: "永久裝備：答對時有 15% 機率星星變雙倍" }
+    ];
+    let quizEffects = { doubleStar: false, doubleCoin: false, removeWrongUsed: false };
+    function cleanCountMap(map) {
+      const out = {};
+      Object.keys(map || {}).forEach((k) => {
+        const v = Math.floor(Number(map[k]) || 0);
+        if (v > 0 && /^[A-Za-z0-9_-]{1,60}$/.test(k)) out[k] = Math.min(999, v);
+      });
+      return out;
+    }
+    function touchCoins() { playerState.coinsUpdatedAt = Date.now(); }
+    function addCoins(n) {
+      if (!n) return;
+      playerState.coins = Math.max(0, (Number(playerState.coins) || 0) + n);
+      touchCoins();
+    }
+    function itemCount(id) { return Math.max(0, Math.floor(Number((playerState.items || {})[id]) || 0)); }
+    function hasGear(id) { return !!(playerState.gear && playerState.gear[id]); }
+    function openShopModal() { renderShop(); document.getElementById("shop-modal").classList.add("open"); }
+    function renderShop() {
+      const coins = Number(playerState.coins) || 0;
+      let html = `<div style="font-size:16px;font-weight:900;color:#b45309;margin-bottom:12px;">🪙 我的島嶼幣：${coins}</div>`;
+      html += `<div style="font-size:13px;color:#64748b;font-weight:800;margin-bottom:12px;">答對題目 +3 幣、拿到郵票 +30 幣、發現新船 +10 幣、開寶箱 +50 幣。排行榜星星不會被花掉喔！</div>`;
+      html += `<h4 style="margin:10px 0 8px;">🎴 答題道具（用完就沒了）</h4>`;
+      SHOP_ITEMS.forEach((it) => {
+        const owned = itemCount(it.id);
+        const afford = coins >= it.price;
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:10px 14px;margin-bottom:8px;">
+          <div><strong>${it.icon} ${it.name}</strong> <span style="color:#64748b;font-size:13px;font-weight:800;">持有 ${owned} 張</span><br><span style="font-size:13px;color:#475569;">${it.desc}</span></div>
+          <button class="btn-primary" ${afford ? "" : "disabled style='opacity:.45;'"} onclick="buyShopItem('${it.id}')">🪙 ${it.price} 購買</button>
+        </div>`;
+      });
+      html += `<h4 style="margin:16px 0 8px;">🎒 永久裝備（買一次一直有效）</h4>`;
+      SHOP_GEAR.forEach((g) => {
+        const owned = hasGear(g.id);
+        const afford = coins >= g.price;
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f0f9ff;border:2px solid #bae6fd;border-radius:14px;padding:10px 14px;margin-bottom:8px;">
+          <div><strong>${g.icon} ${g.name}</strong>${owned ? ' <span style="color:#059669;font-size:13px;font-weight:800;">已裝備</span>' : ""}<br><span style="font-size:13px;color:#475569;">${g.desc}</span></div>
+          ${owned ? `<span style="font-size:22px;">✅</span>` : `<button class="btn-primary" ${afford ? "" : "disabled style='opacity:.45;'"} onclick="buyShopGear('${g.id}')">🪙 ${g.price} 購買</button>`}
+        </div>`;
+      });
+      document.getElementById("shop-content").innerHTML = html;
+    }
+    function buyShopItem(id) {
+      const it = SHOP_ITEMS.find((x) => x.id === id);
+      if (!it || (Number(playerState.coins) || 0) < it.price) { showToast("🪙 島嶼幣不夠喔，先去答題賺幣吧！"); return; }
+      playerState.coins -= it.price;
+      if (!playerState.items) playerState.items = {};
+      playerState.items[id] = itemCount(id) + 1;
+      touchCoins(); renderHUD(); renderShop(); pushScoreToCloud();
+      showToast(`🎴 買到「${it.name}」！答題時在題目下方就可以使用。`);
+    }
+    function buyShopGear(id) {
+      const g = SHOP_GEAR.find((x) => x.id === id);
+      if (!g || hasGear(id)) return;
+      if ((Number(playerState.coins) || 0) < g.price) { showToast("🪙 島嶼幣不夠喔，先去答題賺幣吧！"); return; }
+      playerState.coins -= g.price;
+      if (!playerState.gear) playerState.gear = {};
+      playerState.gear[id] = true;
+      touchCoins(); renderHUD(); renderShop(); pushScoreToCloud();
+      showToast(`🎉 裝備「${g.icon} ${g.name}」成功，效果立刻生效！`);
+    }
+    function renderQuizItems() {
+      const bar = document.getElementById("quiz-item-bar");
+      if (!bar) return;
+      const qObj = activeQuiz.questions[activeQuiz.qIndex];
+      const type = qObj ? (qObj.type || "MC").toUpperCase() : "MC";
+      const btn = (id, label, enabled) => `<button class="btn-primary btn-secondary" ${enabled ? "" : "disabled style='opacity:.45;'"} onclick="useQuizItem('${id}')">${label}</button>`;
+      let html = "";
+      html += btn("doubleStar", `⭐ 雙倍星星卡 ×${itemCount("doubleStar")}${quizEffects.doubleStar ? "（生效中）" : ""}`, itemCount("doubleStar") > 0 && !quizEffects.doubleStar && !activeQuiz.answered);
+      html += btn("removeWrong", `🔍 刪去卡 ×${itemCount("removeWrong")}`, itemCount("removeWrong") > 0 && type === "MC" && !quizEffects.removeWrongUsed && !activeQuiz.answered);
+      html += btn("doubleCoin", `🪙 雙倍島嶼幣卡 ×${itemCount("doubleCoin")}${quizEffects.doubleCoin ? "（生效中）" : ""}`, itemCount("doubleCoin") > 0 && !quizEffects.doubleCoin && !activeQuiz.answered);
+      bar.innerHTML = html;
+    }
+    function useQuizItem(id) {
+      if (activeQuiz.answered || itemCount(id) <= 0) return;
+      if (id === "doubleStar") {
+        if (quizEffects.doubleStar) return;
+        quizEffects.doubleStar = true;
+        showToast("⭐ 雙倍星星卡生效！下一題答對星星變雙倍！");
+      } else if (id === "doubleCoin") {
+        if (quizEffects.doubleCoin) return;
+        quizEffects.doubleCoin = true;
+        showToast("🪙 雙倍島嶼幣卡生效！這個地標答對的幣變雙倍！");
+      } else if (id === "removeWrong") {
+        const qObj = activeQuiz.questions[activeQuiz.qIndex];
+        if (!qObj || (qObj.type || "MC").toUpperCase() !== "MC" || quizEffects.removeWrongUsed) return;
+        const labels = ["A", "B", "C", "D"];
+        const ans = (qObj.ans || "A").toUpperCase();
+        const wrongIdx = labels.map((l, i) => i).filter((i) => labels[i] !== ans && i < (qObj.options || []).length);
+        if (!wrongIdx.length) return;
+        const pick = wrongIdx[Math.floor(Math.random() * wrongIdx.length)];
+        const opts = document.querySelectorAll("#quiz-interactive-area .mc-option");
+        if (opts[pick]) { opts[pick].style.opacity = "0.35"; opts[pick].style.pointerEvents = "none"; }
+        quizEffects.removeWrongUsed = true;
+        showToast("🔍 已經幫你刪掉一個錯誤選項！");
+      } else return;
+      playerState.items[id] = itemCount(id) - 1;
+      touchCoins(); saveLocalState(); renderQuizItems();
+    }
     function mergeCloudRecord(cur, payload) {
       if (!cur) return payload;
       const stamps = unionDetailMaps(cur.stamps, payload.stamps);
@@ -2237,6 +2370,12 @@
       merged.chests = unionDetailMaps(cur.chests, payload.chests);
       merged.shipBonus = unionDetailMaps(cur.shipBonus, payload.shipBonus);
       merged.stampsCount = Math.max(Object.keys(stamps).length, Number(cur.stampsCount) || 0, Number(payload.stampsCount) || 0);
+      merged.gear = unionDetailMaps(cur.gear, payload.gear);
+      if ((Number(cur.coinsUpdatedAt) || 0) > (Number(payload.coinsUpdatedAt) || 0)) {
+        merged.coins = Math.max(0, Number(cur.coins) || 0);
+        merged.items = cleanCountMap(cur.items);
+        merged.coinsUpdatedAt = Number(cur.coinsUpdatedAt) || 0;
+      }
       merged.updatedAt = Date.now();
       return merged;
     }
@@ -2258,13 +2397,17 @@
           stamps: cleanDetailMap(playerState.stamps),
           chests: cleanDetailMap(playerState.chests),
           shipBonus: cleanDetailMap(playerState.shipBonus),
+          coins: Math.max(0, Math.min(100000, Number(playerState.coins) || 0)),
+          items: cleanCountMap(playerState.items),
+          gear: cleanDetailMap(playerState.gear),
+          coinsUpdatedAt: Number(playerState.coinsUpdatedAt) || 0,
           stampsCount: Object.keys(playerState.stamps || {}).length,
           updatedAt: Date.now()
         };
         const p = db.ref("sci3d/scores/" + safeKey).transaction((cur) => mergeCloudRecord(cur, payload));
         if (p && p.catch) p.catch((e) => {
           console.warn("pushScore blocked:", e && e.code);
-          if (e && e.code === "PERMISSION_DENIED") showToast("☁️ 雲端寫入被 Rules 擋下，請先套用新的 firebase-rules-v10.json 再上架 v10");
+          if (e && e.code === "PERMISSION_DENIED") showToast("☁️ 雲端寫入被 Rules 擋下，請先套用新的 firebase-rules-v11.json 再上架 v11");
         });
       }
     }
@@ -2285,6 +2428,12 @@
         playerState.stamps = unionDetailMaps(playerState.stamps, cloud.stamps);
         playerState.chests = unionDetailMaps(playerState.chests, cloud.chests);
         playerState.shipBonus = unionDetailMaps(playerState.shipBonus, cloud.shipBonus);
+        playerState.gear = unionDetailMaps(playerState.gear, cloud.gear);
+        if ((Number(cloud.coinsUpdatedAt) || 0) > (Number(playerState.coinsUpdatedAt) || 0)) {
+          playerState.coins = Math.max(0, Number(cloud.coins) || 0);
+          playerState.items = cleanCountMap(cloud.items);
+          playerState.coinsUpdatedAt = Number(cloud.coinsUpdatedAt) || 0;
+        }
         saveLocalState();
         renderAllUI();
         if (worldGroup) rebuildAll3DIslands();
@@ -2745,9 +2894,10 @@
       if (!playerState.shipBonus[shipId]) {
         playerState.shipBonus[shipId] = true;
         playerState.score = (Number(playerState.score) || 0) + 10;
+        addCoins(10);
         renderHUD();
         pushScoreToCloud();
-        bonusHtml = `<div style="padding:10px 12px; border-radius:12px; background:#dcfce7; border:2px solid #86efac; font-weight:800; color:#065f46;">🎁 首次發現「${info.label}」！+10 星星，已經加進你的分數囉！</div>`;
+        bonusHtml = `<div style="padding:10px 12px; border-radius:12px; background:#dcfce7; border:2px solid #86efac; font-weight:800; color:#065f46;">🎁 首次發現「${info.label}」！+10 星星、+10 島嶼幣，已經加進你的紀錄囉！</div>`;
       } else {
         bonusHtml = `<div style="padding:10px 12px; border-radius:12px; background:#f1f5f9; border:2px solid #e2e8f0; font-weight:800; color:#64748b;">這艘船的發現獎勵已經領過囉，再看看小知識吧！</div>`;
       }
@@ -3382,6 +3532,8 @@
       const careerTag = document.getElementById("player-career-display");
       if (careerTag) careerTag.textContent = playerState.career || "自然觀察家";
       document.getElementById("score-display").textContent = playerState.score;
+      const coinsEl = document.getElementById("coins-display");
+      if (coinsEl) coinsEl.textContent = Number(playerState.coins) || 0;
 
       const curIsl = islandsData[currentIslandIdx];
       const curStamps = curIsl ? (curIsl.landmarks || []).filter((lm) => playerState.stamps[`${curIsl.id}_${lm.id}`]).length : 0;
@@ -3444,12 +3596,13 @@
       }
       if (!playerState.chests[isl.id]) {
         playerState.chests[isl.id] = true;
-        const bonus = playerState.career === "叢林尋寶家" ? 200 : 100;
+        const bonus = (playerState.career === "叢林尋寶家" ? 200 : 100) + (hasGear("captainHat") ? 50 : 0);
         playerState.score += bonus;
+        addCoins(50);
         renderHUD();
         rebuildAll3DIslands();
         pushScoreToCloud();
-        showToast(`🎊 恭喜開啟「${isl.name}」榮譽寶箱！${playerState.career === "叢林尋寶家" ? "【叢林尋寶家雙倍技能發動】" : ""}獲得 +${bonus} 星星獎勵！`);
+        showToast(`🎊 恭喜開啟「${isl.name}」榮譽寶箱！${playerState.career === "叢林尋寶家" ? "【叢林尋寶家雙倍技能發動】" : ""}獲得 +${bonus} 星星獎勵與 +50 島嶼幣！`);
       } else {
         showToast(`🏆 你已經領取過「${isl.name}」的寶箱獎勵囉！可至郵票冊查看證書！`);
       }
@@ -3478,6 +3631,7 @@
       }
       activeQuiz.lmIndex = lmIdx;
       activeQuiz.qIndex = 0;
+      quizEffects.doubleCoin = false;
       activeQuiz.questions = lm.questions;
       document.getElementById("quiz-lm-title").textContent = `${lm.icon || "📍"} ${isl.name} — ${lm.name}`;
       document.getElementById("quiz-modal").classList.add("open");
@@ -3487,6 +3641,8 @@
     function renderCurrentQuestion() {
       const qObj = activeQuiz.questions[activeQuiz.qIndex];
       activeQuiz.answered = false;
+      quizEffects.removeWrongUsed = false;
+      renderQuizItems();
       activeQuiz.selectedMc = null;
       activeQuiz.selectedChip = null;
 
@@ -3655,13 +3811,19 @@
       const fb = document.getElementById("quiz-feedback");
       if (isCorrect) {
         activeQuiz.answered = true;
-        playerState.score += 20;
+        const luckyDouble = hasGear("crystal") && Math.random() < 0.15;
+        const starGain = (quizEffects.doubleStar || luckyDouble) ? 40 : 20;
+        quizEffects.doubleStar = false;
+        const coinGain = (3 + (hasGear("backpack") ? 1 : 0)) * (quizEffects.doubleCoin ? 2 : 1);
+        playerState.score += starGain;
+        addCoins(coinGain);
         renderHUD();
+        renderQuizItems();
         pushScoreToCloud();
 
         fb.className = "feedback-box ok";
         fb.style.display = "block";
-        fb.innerHTML = `🎉 <strong>答對了！獲得 +20 探險星星！</strong><br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
+        fb.innerHTML = `🎉 <strong>答對了！獲得 +${starGain} 探險星星、+${coinGain} 島嶼幣！</strong>${luckyDouble ? " 🔮 幸運水晶發動，星星雙倍！" : ""}<br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
 
         document.getElementById("btn-submit-answer").style.display = "none";
         const nextBtn = document.getElementById("btn-next-question");
@@ -3684,9 +3846,12 @@
         const stampKey = `${isl.id}_${lm.id}`;
         if (!playerState.stamps[stampKey]) {
           playerState.stamps[stampKey] = true;
-          playerState.score += 50;
-          showToast(`🎊 恭喜通關「${lm.name}」！獲得紀念郵票與 +50 獎勵星星！`);
+          const stampStars = 50 + (hasGear("captainHat") ? 10 : 0);
+          playerState.score += stampStars;
+          addCoins(30);
+          showToast(`🎊 恭喜通關「${lm.name}」！獲得紀念郵票、+${stampStars} 獎勵星星與 +30 島嶼幣！`);
         }
+        quizEffects.doubleCoin = false;
         renderAllUI();
         rebuildAll3DIslands();
         pushScoreToCloud();
