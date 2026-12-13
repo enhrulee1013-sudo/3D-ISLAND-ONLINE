@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v26 同學專屬色修正版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v27 換角色在線修正版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -4170,6 +4170,8 @@
       renderAllUI();
       focusIslandCamera(currentIslandIdx, false);
       placePlayerDoll();
+      publishPresence(true);
+      syncClassmateDolls();
       restoreFromCloud();
       showToast(`⛵ 歡迎 ${playerState.name}（${playerState.career}）登陸【${islandsData[currentIslandIdx].name}】！`);
     }
@@ -4638,6 +4640,9 @@
       // v7：同上，換身分就切換到該生的獨立進度
       switchPlayerTo(cls, seat, nick, playerState.career, playerState.avatar);
       renderHUD();
+      placePlayerDoll();
+      publishPresence(true);
+      syncClassmateDolls();
       restoreFromCloud();
       closeModal("profile-modal");
       showToast(`✅ 已更新左上角資訊：${playerState.name}（${playerState.career}）`);
