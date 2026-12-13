@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v34 登入空白版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v35 iPad 精簡版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -315,6 +315,22 @@
       #bottom-left-hint { display: none; }
       #bottom-right-dock { max-width: 96vw; right: 2vw; }
     }
+    /* v35：iPad 等較小畫面精簡資訊卡片，留更多面積給島嶼 */
+    @media (max-width: 1200px) {
+      #top-left-panel { top: 8px; left: 8px; gap: 6px; }
+      .player-card { padding: 5px 10px; border-radius: 14px; gap: 7px; }
+      .avatar-badge { width: 30px; height: 30px; font-size: 17px; border-radius: 9px; }
+      .player-name-row { font-size: 12px; }
+      .player-stats-row { font-size: 11px; gap: 7px; }
+      .sail-bar { max-width: 47vw; padding: 4px 7px; border-radius: 13px; gap: 4px; }
+      .sail-label { display: none; }
+      .sail-chip { padding: 3px 8px; font-size: 11px; }
+      #top-right-panel { top: 8px; right: 8px; gap: 5px; max-width: 52vw; }
+      .btn-top { padding: 5px 8px; font-size: 11px; border-radius: 11px; }
+      #bottom-left-hint { display: none; }
+      #bottom-right-dock { bottom: 8px; right: 8px; padding: 5px 7px; gap: 4px; max-width: 72vw; border-radius: 14px; }
+      .lm-pill { padding: 4px 7px; font-size: 11px; border-radius: 9px; }
+    }
   </style>
 </head>
 <body>
@@ -465,8 +481,6 @@
     <button class="btn-top" onclick="openLeaderboardModal()">🏆 即時排行榜</button>
     <button class="btn-top" onclick="openPassportModal()">📖 探險郵票冊</button>
     <button class="btn-top" onclick="viewWorldOverview()">🌍 全島嶼總覽</button>
-    <button class="btn-top" onclick="zoomCamera(0.72)">🔍＋</button>
-    <button class="btn-top" onclick="zoomCamera(1.38)">🔍－</button>
     <button class="btn-top" onclick="resetCameraView()">🎥 重置視角</button>
     <button class="btn-top admin-btn" onclick="openAdminModal()">🔐 管理後台</button>
     <button class="btn-top" onclick="openProfileModal()">👤 換角色</button>
@@ -2694,7 +2708,17 @@
 
       // 滑鼠與觸控操作
       const dom = renderer.domElement;
+      dom.style.touchAction = "none";
+      const activePointers = new Map();
+      let pinchDist = 0;
       dom.addEventListener("pointerdown", (e) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = [...activePointers.values()];
+          pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          isDragging = false;
+          return;
+        }
         isDragging = true;
         prevMouseX = e.clientX;
         prevMouseY = e.clientY;
@@ -2702,6 +2726,19 @@
         downY = e.clientY;
       });
       window.addEventListener("pointermove", (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (activePointers.size === 2) {
+          // v35：兩根手指捏合縮放
+          const pts = [...activePointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (pinchDist > 0 && dist > 0) {
+            camDesiredDistance = Math.max(15, Math.min(190, camDesiredDistance * pinchDist / dist));
+          }
+          pinchDist = dist;
+          return;
+        }
         if (!isDragging) return;
         camAzimuth -= (e.clientX - prevMouseX) * 0.007;
         // v20：上下拖曳改變俯角（上移更俯瞰、下移更平視），限制 10~72 度
@@ -2709,12 +2746,17 @@
         prevMouseX = e.clientX;
         prevMouseY = e.clientY;
       });
-      window.addEventListener("pointerup", (e) => {
-        if (isDragging && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+      const endPointer = (e) => {
+        const wasPinching = activePointers.size >= 2;
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchDist = 0;
+        if (!wasPinching && isDragging && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
           handleCanvasClick(e);
         }
-        isDragging = false;
-      });
+        if (activePointers.size === 0) isDragging = false;
+      };
+      window.addEventListener("pointerup", endPointer);
+      window.addEventListener("pointercancel", endPointer);
       dom.addEventListener("wheel", (e) => {
         // v19：乘法縮放，近看細膩、遠看快速拉到全島嶼總覽
         camDesiredDistance = Math.max(15, Math.min(190, camDesiredDistance * (1 + e.deltaY * 0.0011)));
