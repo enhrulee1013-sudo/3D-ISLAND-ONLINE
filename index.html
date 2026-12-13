@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v38 飛船看板修正版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v39 重複登入防護版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -349,7 +349,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v38</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v39</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
@@ -3310,6 +3310,16 @@
     }
     // ===== v23：同島同學玩偶（雲端在線名單 presence） =====
     let lastPresenceAt = 0;
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem("sci3d_device_id");
+        if (!id) {
+          id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem("sci3d_device_id", id);
+        }
+        return id;
+      } catch (e) { return "unknown"; }
+    }
     function publishPresence(force) {
       try {
         if (!db || !isCloudConnected || !playerState.classNum || !playerState.seatNum) return;
@@ -3338,6 +3348,7 @@
           islandIdx: currentIslandIdx,
           stationIdx,
           gear,
+          deviceId: getDeviceId(),
           updatedAt: now
         }).catch(() => {});
       } catch (e) { /* presence 失敗不影響遊戲 */ }
@@ -4761,7 +4772,8 @@
         if (!cls) document.getElementById("login-class").focus(); else document.getElementById("login-seat").focus();
         return;
       }
-      // v7：換到不同班級座號時，載入該生的進度（沒有就從 0 開始），不再沿用上一位
+      // v39：同班級座號已在別台裝置線上時擋下登入；同一台裝置重新登入不受影響
+      const proceedLogin = () => {
       switchPlayerTo(cls, seat, nick, selectedLoginCareer, selectedLoginIcon);
 
       currentIslandIdx = selectedLoginIslandIdx < islandsData.length ? selectedLoginIslandIdx : 0;
@@ -4774,6 +4786,21 @@
       syncClassmateDolls();
       restoreFromCloud();
       showToast(`⛵ 歡迎 ${playerState.name}（${playerState.career}）登陸【${islandsData[currentIslandIdx].name}】！`);
+      };
+      if (db && isCloudConnected) {
+        const key = (cls + "_" + seat).replace(/[^A-Za-z0-9_]/g, "_");
+        db.ref("sci3d/presence/" + key).once("value").then((snap) => {
+          const cur = snap.val();
+          const fresh = cur && (Date.now() - (cur.updatedAt || 0) < 100000);
+          if (fresh && cur.deviceId && cur.deviceId !== getDeviceId()) {
+            showToast(`🚫 ${cls}班 ${seat}號已經在另一台裝置線上，請確認座號，或等對方離線後再登入。`);
+            return;
+          }
+          proceedLogin();
+        }).catch(() => proceedLogin());
+      } else {
+        proceedLogin();
+      }
     }
 
     function reopenLoginOverlay() {
