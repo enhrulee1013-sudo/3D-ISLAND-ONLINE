@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v35 iPad 精簡版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v36 航行下拉選單版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -151,6 +151,12 @@
       background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;
       border-color: #0284c7; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
     }
+    .sail-select {
+      border: 1.5px solid #0284c7; background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff; border-radius: 999px; padding: 5px 10px; font-size: 12px;
+      font-weight: 900; cursor: pointer; max-width: 62vw;
+    }
+    .sail-select option { color: #0f172a; background: #ffffff; font-weight: 800; }
 
     /* Top Right Action Buttons (還原截圖右上角白底功能列 + 🌤️ 天氣切換) */
     #top-right-panel {
@@ -471,7 +477,7 @@
       </div>
     </div>
 
-    <div class="sail-bar" id="sail-bar"><span class="sail-label">⛵ 航行切換：</span><button class="sail-chip active">🌬️ [三上自然] 奇妙的空氣島</button><button class="sail-chip">🧪 [三上自然] 廚房裡的秘密島</button><button class="sail-chip">☀️ [四上自然] 聲光奇幻島</button><button class="sail-chip">🧲 [四上自然] 電路能量島</button></div>
+    <div class="sail-bar" id="sail-bar"><span class="sail-label">⛵ 航行切換：</span><select class="sail-select" onchange="switchIsland(Number(this.value))"><option value="0">🌬️ [三上自然] 奇妙的空氣島</option><option value="1">🧪 [三上自然] 廚房裡的秘密島</option><option value="2">☀️ [四上自然] 聲光奇幻島</option><option value="3">🧲 [四上自然] 電路能量島</option></select></div>
   </div>
 
   <!-- Top Right: Action Buttons + Weather Toggle -->
@@ -4789,13 +4795,18 @@
     function renderSailBar() {
       const bar = document.getElementById("sail-bar");
       bar.innerHTML = `<span class="sail-label">⛵ 航行切換：</span>`;
+      const select = document.createElement("select");
+      select.className = "sail-select";
+      select.setAttribute("aria-label", "航行切換島嶼");
       islandsData.forEach((isl, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "sail-chip" + (idx === currentIslandIdx ? " active" : "");
-        btn.innerHTML = `${isl.icon || "🏝️"} [${isl.grade}] ${isl.name}`;
-        btn.onclick = () => switchIsland(idx);
-        bar.appendChild(btn);
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${isl.icon || "🏝️"} [${isl.grade}] ${isl.name}`;
+        if (idx === currentIslandIdx) opt.selected = true;
+        select.appendChild(opt);
       });
+      select.onchange = () => switchIsland(Number(select.value));
+      bar.appendChild(select);
     }
 
     function switchIsland(idx) {
