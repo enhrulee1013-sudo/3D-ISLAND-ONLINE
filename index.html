@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v22 海浪海面版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v26 同學專屬色修正版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -2206,6 +2206,8 @@
           if (loginDot) loginDot.classList.toggle("online", isCloudConnected);
           if (loginText) loginText.textContent = isCloudConnected ? "Firebase 雲端多人同步中" : "本地離線探索模式（可隨時連線雲端）";
           if (isCloudConnected) {
+            startPresence();
+            publishPresence(true);
             const overlay = document.getElementById("login-overlay");
             if (overlay && overlay.classList.contains("hidden")) restoreFromCloud();
           }
@@ -2323,7 +2325,7 @@
       playerState.coins -= g.price;
       if (!playerState.gear) playerState.gear = {};
       playerState.gear[id] = true;
-      touchCoins(); renderHUD(); renderShop(); refreshPlayerDoll(); pushScoreToCloud();
+      touchCoins(); renderHUD(); renderShop(); refreshPlayerDoll(); pushScoreToCloud(); publishPresence(true);
       showToast(`🎉 裝備「${g.icon} ${g.name}」成功，已經穿在玩偶身上囉！`);
     }
     function renderQuizItems() {
@@ -3209,6 +3211,7 @@
         doll.moveDur = perHop * hops;
       }
       refreshPlayerDoll();
+      publishPresence(false);
     }
     function placePlayerDoll() {
       const isl = islandsData[currentIslandIdx];
@@ -3220,6 +3223,134 @@
       }
       moveDollToStation(currentIslandIdx, lmIdx, true);
       updateLandmarkCards();
+    }
+    // ===== v23：同島同學玩偶（雲端在線名單 presence） =====
+    let lastPresenceAt = 0;
+    function publishPresence(force) {
+      try {
+        if (!db || !isCloudConnected || !playerState.classNum || !playerState.seatNum) return;
+        const overlay = document.getElementById("login-overlay");
+        if (!overlay || !overlay.classList.contains("hidden")) return;
+        const now = Date.now();
+        if (!force && now - lastPresenceAt < 2000) return;
+        lastPresenceAt = now;
+        const key = getCloudStudentKey();
+        if (window.presenceKey && window.presenceKey !== key) {
+          db.ref("sci3d/presence/" + window.presenceKey).remove().catch(() => {});
+        }
+        window.presenceKey = key;
+        const isl = islandsData[currentIslandIdx];
+        const stationIdx = (window.dollStation && window.dollStation.islandIdx === currentIslandIdx)
+          ? window.dollStation.lmIdx : (isl ? nextLandmarkIdx(isl) : 0);
+        const gear = {};
+        ["backpack", "captainHat", "crystal"].forEach((id) => { if (hasGear(id)) gear[id] = true; });
+        const ref = db.ref("sci3d/presence/" + key);
+        ref.onDisconnect().remove();
+        ref.set({
+          displayName: playerState.name || "",
+          nickname: (playerState.nickname || "").slice(0, 10),
+          career: playerState.career || "",
+          avatar: playerState.avatar || "",
+          islandIdx: currentIslandIdx,
+          stationIdx,
+          gear,
+          updatedAt: now
+        }).catch(() => {});
+      } catch (e) { /* presence 失敗不影響遊戲 */ }
+    }
+    function startPresence() {
+      if (!db || window.presenceStarted) return;
+      window.presenceStarted = true;
+      db.ref("sci3d/presence").on("value", (snap) => {
+        window.presenceData = snap.val() || {};
+        syncClassmateDolls();
+      }, () => {});
+      setInterval(() => publishPresence(true), 45000);
+    }
+    function makeNameLabel(text) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 320; canvas.height = 96;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "rgba(15,23,42,0.82)";
+      ctx.strokeStyle = "rgba(125,211,252,0.8)";
+      ctx.lineWidth = 4;
+      roundRect(ctx, 10, 14, 300, 68, 34);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 36px 'Microsoft JhengHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text.slice(0, 10), 160, 50);
+      const tex = new THREE.CanvasTexture(canvas);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+      sprite.scale.set(5.8, 1.74, 1);
+      sprite.position.y = 4.35;
+      return sprite;
+    }
+    function syncClassmateDolls() {
+      if (typeof scene === "undefined" || !scene) return;
+      if (!window.classmateDolls) window.classmateDolls = {};
+      const data = window.presenceData || {};
+      const selfKey = (playerState.classNum && playerState.seatNum) ? getCloudStudentKey() : null;
+      const now = Date.now();
+      const desired = {};
+      Object.keys(data).forEach((key) => {
+        const p = data[key];
+        if (!p || key === selfKey) return;
+        if (p.islandIdx !== currentIslandIdx) return;
+        if (!p.updatedAt || now - p.updatedAt > 180000) return;
+        desired[key] = p;
+      });
+      Object.keys(window.classmateDolls).forEach((key) => {
+        if (!desired[key]) {
+          const entry = window.classmateDolls[key];
+          scene.remove(entry.doll.group);
+          if (typeof disposeObject3D === "function") disposeObject3D(entry.doll.group);
+          delete window.classmateDolls[key];
+        }
+      });
+      const stationCounts = {};
+      Object.keys(desired).sort().forEach((key) => {
+        const p = desired[key];
+        const lmCount = (islandsData[currentIslandIdx].landmarks || []).length || 5;
+        const stationIdx = Math.max(0, Math.min(lmCount - 1, Number(p.stationIdx) || 0));
+        const slot = stationCounts[stationIdx] = (stationCounts[stationIdx] || 0) + 1;
+        const target = stationWorldPos(currentIslandIdx, stationIdx);
+        const offAng = slot * 2.4;
+        const offR = 1.15 + Math.floor((slot - 1) / 8) * 0.85;
+        let entry = window.classmateDolls[key];
+        if (!entry) {
+          const doll = buildPlayerDoll();
+          doll.baseY = 1.18;
+          doll.group.children[0].visible = false;
+          doll.group.children[1].visible = false;
+          doll.group.scale.setScalar(0.55);
+          const seatLabel = key.split("_")[1] ? key.split("_")[1] + "號" : "";
+          const labelText0 = p.nickname ? p.nickname + " " + seatLabel : (p.displayName || "同學");
+          const label = makeNameLabel(labelText0);
+          doll.group.add(label);
+          scene.add(doll.group);
+          entry = window.classmateDolls[key] = { doll, label, labelText: labelText0, phase: Math.random() * 6.28 };
+        }
+        const doll = entry.doll;
+        doll.group.position.set(target.x + Math.cos(offAng) * offR, doll.baseY, target.z + Math.sin(offAng) * offR);
+        doll.group.rotation.y = Math.PI / 2 - target.ang;
+        const seatNum = parseInt(key.split("_")[1], 10) || 0;
+        const classNum = parseInt(key.split("_")[0], 10) || 0;
+        doll.bodyMat.color.setHSL(((seatNum * 137.508 + classNum * 47) % 360) / 360, 0.65, 0.45);
+        const gear = p.gear || {};
+        doll.gearMeshes.backpack.visible = !!gear.backpack;
+        doll.gearMeshes.captainHat.visible = !!gear.captainHat;
+        doll.gearMeshes.crystal.visible = !!gear.crystal;
+        const seatLabel2 = key.split("_")[1] ? key.split("_")[1] + "號" : "";
+        const labelText = p.nickname ? p.nickname + " " + seatLabel2 : (p.displayName || "同學");
+        if (entry.labelText !== labelText) {
+          doll.group.remove(entry.label);
+          entry.label = makeNameLabel(labelText);
+          doll.group.add(entry.label);
+          entry.labelText = labelText;
+        }
+      });
     }
     // ===== v14：關卡站點、虛線路徑、懸浮名稱卡片 =====
     function landmarkStationLocal(islIdx, lmIdx, lmCount) {
@@ -3920,6 +4051,13 @@
         doll.group.rotation.z = Math.sin(t * 1.6) * 0.03;
         if (doll.crystal.visible) doll.crystal.rotation.y = t * 2.4;
       }
+      // v23：同島同學玩偶待機輕晃
+      if (window.classmateDolls) {
+        Object.values(window.classmateDolls).forEach((entry) => {
+          entry.doll.group.position.y = entry.doll.baseY + Math.sin(t * 2.1 + entry.phase) * 0.06;
+          if (entry.doll.crystal.visible) entry.doll.crystal.rotation.y = t * 2.4 + entry.phase;
+        });
+      }
 
       // v14：選取的關卡卡片閃閃發亮（呼吸縮放）
       (window.landmarkCards || []).forEach((cards) => {
@@ -4080,6 +4218,7 @@
     function switchIsland(idx) {
       currentIslandIdx = idx;
       placePlayerDoll();
+      syncClassmateDolls();
       renderAllUI();
       focusIslandCamera(idx, false);
       showToast(`⛵ 已航行抵達【${islandsData[idx].grade}｜${islandsData[idx].name}】！`);
