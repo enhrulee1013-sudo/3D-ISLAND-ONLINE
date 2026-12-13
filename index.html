@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v9 船隻版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v10 完整還原版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -2179,6 +2179,10 @@
           }
           if (loginDot) loginDot.classList.toggle("online", isCloudConnected);
           if (loginText) loginText.textContent = isCloudConnected ? "Firebase 雲端多人同步中" : "本地離線探索模式（可隨時連線雲端）";
+          if (isCloudConnected) {
+            const overlay = document.getElementById("login-overlay");
+            if (overlay && overlay.classList.contains("hidden")) restoreFromCloud();
+          }
         });
 
         db.ref("sci3d/islands").on("value", (snap) => {
@@ -2208,6 +2212,34 @@
       }
     }
 
+    // v10：只上傳值為 true 且 key 合乎 Rules 格式的明細，避免把怪 key 寫上雲端
+    function cleanDetailMap(map) {
+      const out = {};
+      Object.keys(map || {}).forEach((k) => {
+        if (map[k] && /^[A-Za-z0-9_-]{1,60}$/.test(k)) out[k] = true;
+      });
+      return out;
+    }
+    function unionDetailMaps(a, b) {
+      const out = cleanDetailMap(a);
+      const bb = cleanDetailMap(b);
+      Object.keys(bb).forEach((k) => { out[k] = true; });
+      return out;
+    }
+    // v10：把本機紀錄和雲端既有紀錄合併（分數取高、郵票/寶箱/船隻獎勵取聯集），
+    // 換裝置從 0 開始的本機資料再也蓋不掉雲端高分。舊雲端紀錄沒有明細欄位也相容。
+    function mergeCloudRecord(cur, payload) {
+      if (!cur) return payload;
+      const stamps = unionDetailMaps(cur.stamps, payload.stamps);
+      const merged = Object.assign({}, payload);
+      merged.score = Math.max(Number(cur.score) || 0, Number(payload.score) || 0);
+      merged.stamps = stamps;
+      merged.chests = unionDetailMaps(cur.chests, payload.chests);
+      merged.shipBonus = unionDetailMaps(cur.shipBonus, payload.shipBonus);
+      merged.stampsCount = Math.max(Object.keys(stamps).length, Number(cur.stampsCount) || 0, Number(payload.stampsCount) || 0);
+      merged.updatedAt = Date.now();
+      return merged;
+    }
     function pushScoreToCloud() {
       saveLocalState();
       if (db && isCloudConnected) {
@@ -2215,7 +2247,6 @@
         const seat = String(playerState.seatNum || "").trim();
         if (!cls || !seat) return;
         const safeKey = getCloudStudentKey();
-        // v6：刻意不含 name / rawName。Firebase Rules 也會擋下含這兩個欄位的寫入。
         const payload = {
           classNum: cls,
           seatNum: seat,
@@ -2224,16 +2255,47 @@
           avatar: playerState.avatar || "🧑‍🚀",
           career: playerState.career || "自然觀察家",
           score: Math.max(0, Math.min(10000, Number(playerState.score) || 0)),
+          stamps: cleanDetailMap(playerState.stamps),
+          chests: cleanDetailMap(playerState.chests),
+          shipBonus: cleanDetailMap(playerState.shipBonus),
           stampsCount: Object.keys(playerState.stamps || {}).length,
           updatedAt: Date.now()
         };
-        const p = db.ref("sci3d/scores/" + safeKey).set(payload);
+        const p = db.ref("sci3d/scores/" + safeKey).transaction((cur) => mergeCloudRecord(cur, payload));
         if (p && p.catch) p.catch((e) => {
           console.warn("pushScore blocked:", e && e.code);
-          if (e && e.code === "PERMISSION_DENIED") showToast("☁️ 雲端寫入被 Rules 擋下，請確認已套用新的 firebase-rules.json");
+          if (e && e.code === "PERMISSION_DENIED") showToast("☁️ 雲端寫入被 Rules 擋下，請先套用新的 firebase-rules-v10.json 再上架 v10");
         });
       }
     }
+    // v10：登入 / 換身分 / 重新連上雲端時，把雲端紀錄讀回來合併到本機。
+    function restoreFromCloud() {
+      if (!db || !isCloudConnected) return;
+      const cls = String(playerState.classNum || "").trim();
+      const seat = String(playerState.seatNum || "").trim();
+      if (!cls || !seat) return;
+      const safeKey = getCloudStudentKey();
+      db.ref("sci3d/scores/" + safeKey).once("value").then((snap) => {
+        if (getCloudStudentKey() !== safeKey) return;
+        const cloud = snap.val();
+        if (!cloud) { pushScoreToCloud(); return; }
+        const beforeScore = Number(playerState.score) || 0;
+        const beforeStamps = Object.keys(playerState.stamps || {}).length;
+        playerState.score = Math.max(beforeScore, Number(cloud.score) || 0);
+        playerState.stamps = unionDetailMaps(playerState.stamps, cloud.stamps);
+        playerState.chests = unionDetailMaps(playerState.chests, cloud.chests);
+        playerState.shipBonus = unionDetailMaps(playerState.shipBonus, cloud.shipBonus);
+        saveLocalState();
+        renderAllUI();
+        if (worldGroup) rebuildAll3DIslands();
+        pushScoreToCloud();
+        const afterStamps = Object.keys(playerState.stamps).length;
+        if (playerState.score > beforeScore || afterStamps > beforeStamps) {
+          showToast(`☁️ 已從雲端還原你的進度：${playerState.score} 分、${afterStamps} 枚郵票！`);
+        }
+      }).catch((e) => { console.warn("restoreFromCloud failed:", e && e.code); });
+    }
+
 
     // ==========================================
     // 5. Three.js 多島嶼同屏 3D 世界 + 飛船看板 + 5種地形 + 5種動態氣候
@@ -3300,7 +3362,7 @@
 
       renderAllUI();
       focusIslandCamera(currentIslandIdx, false);
-      pushScoreToCloud();
+      restoreFromCloud();
       showToast(`⛵ 歡迎 ${playerState.name}（${playerState.career}）登陸【${islandsData[currentIslandIdx].name}】！`);
     }
 
@@ -3729,7 +3791,7 @@
       // v7：同上，換身分就切換到該生的獨立進度
       switchPlayerTo(cls, seat, nick, playerState.career, playerState.avatar);
       renderHUD();
-      pushScoreToCloud();
+      restoreFromCloud();
       closeModal("profile-modal");
       showToast(`✅ 已更新左上角資訊：${playerState.name}（${playerState.career}）`);
     }
