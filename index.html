@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v49 海怪造型修正版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v51 影子方向修正版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -438,7 +438,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v49</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v51</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
@@ -589,6 +589,23 @@
 
   <!-- Bottom Right Landmark Dock -->
   <div id="bottom-right-dock"><button class="lm-pill cleared">🫧 氣泡尋蹤港 ✓</button><button class="lm-pill">🥤 乾紙團潛水鐘 </button><button class="lm-pill">🎐 風車旋風嶺 </button><button class="lm-pill">🚀 空氣砲發射台 </button><button class="lm-pill">🌱 清新綠能燈塔 </button><button class="lm-pill chest-btn">🎁 單元寶箱</button></div>
+
+
+  <!-- v50 互動實驗小遊戲 -->
+  <div class="modal-backdrop" id="exp-modal">
+    <div class="modal-card" style="max-width:640px;">
+      <div class="modal-header">
+        <div class="modal-title" id="exp-title">🧪 互動實驗</div>
+        <button class="btn-close" onclick="closeExperiment(true)">✕</button>
+      </div>
+      <div id="exp-body" style="text-align:center;"></div>
+      <div id="exp-obs" style="margin:12px 0; padding:10px 14px; background:#fffbeb; border:2px dashed #f59e0b; border-radius:12px; font-weight:800; color:#92400e; min-height:24px;"></div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <span id="exp-actions" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;"></span>
+        <button class="btn-primary btn-success" id="exp-done-btn" onclick="closeExperiment(false)" style="display:none;">✅ 完成實驗，開始挑戰</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Quiz Modal -->
   <div class="modal-backdrop" id="quiz-modal">
@@ -6543,6 +6560,121 @@
       answered: false
     };
 
+
+    // ===== v50 互動實驗小遊戲（沉浸式學習原型）=====
+    const EXPERIMENTS = {
+      "5_0": { title: "🕯️ 實驗：蠟燭罩杯子", build: buildCandleExp },
+      "7_2": { title: "🧲 實驗：電磁鐵吸迴紋針", build: buildMagnetExp },
+      "4_0": { title: "☀️ 實驗：太陽與影子", build: buildShadowExp }
+    };
+    let expCallback = null;
+    function maybeOpenExperiment(islandIdx, lmIdx, next) {
+      const exp = EXPERIMENTS[islandIdx + "_" + lmIdx];
+      if (!exp) { next(); return; }
+      expCallback = next;
+      document.getElementById("exp-title").textContent = exp.title;
+      document.getElementById("exp-done-btn").style.display = "none";
+      document.getElementById("exp-actions").innerHTML = "";
+      exp.build(document.getElementById("exp-body"), document.getElementById("exp-obs"), document.getElementById("exp-actions"));
+      document.getElementById("exp-modal").classList.add("open");
+    }
+    function expUnlockDone() { document.getElementById("exp-done-btn").style.display = ""; }
+    function closeExperiment(skipped) {
+      document.getElementById("exp-modal").classList.remove("open");
+      const cb = expCallback; expCallback = null;
+      if (cb) cb();
+    }
+    function expBtn(label, fn) {
+      const b = document.createElement("button");
+      b.className = "btn-primary"; b.textContent = label; b.onclick = fn;
+      return b;
+    }
+    // 實驗一：蠟燭罩杯子（五上燃燒與生鏽）
+    function buildCandleExp(body, obs, actions) {
+      body.innerHTML = `<div style="position:relative; height:230px;">
+        <div id="exp-flame" style="position:absolute; left:50%; bottom:118px; transform:translateX(-50%); font-size:54px; transition:all .6s;">🔥</div>
+        <div id="exp-cup" style="position:absolute; left:50%; bottom:60px; transform:translate(-50%,-160px); width:130px; height:150px; border:5px solid rgba(125,211,252,.9); border-bottom:none; border-radius:18px 18px 0 0; background:rgba(186,230,253,.25); transition:transform .8s;"></div>
+        <div style="position:absolute; left:50%; bottom:40px; transform:translateX(-50%); font-size:64px;">🕯️</div>
+      </div>`;
+      obs.textContent = "蠟燭正在燃燒。試著把玻璃杯罩上去，觀察火焰會發生什麼變化？";
+      let covered = false, seenOut = false;
+      const flame = body.querySelector("#exp-flame"), cup = body.querySelector("#exp-cup");
+      actions.appendChild(expBtn("🥛 罩上玻璃杯", () => {
+        if (covered) return; covered = true;
+        cup.style.transform = "translate(-50%,0)";
+        obs.textContent = "杯子罩住了……火焰慢慢變小了……";
+        flame.style.fontSize = "30px"; flame.style.opacity = ".7";
+        setTimeout(() => {
+          flame.textContent = "💨"; flame.style.fontSize = "40px";
+          obs.textContent = "火焰熄滅了！杯子裡的空氣用完，沒有空氣（氧氣）蠟燭就不能燃燒。";
+          seenOut = true; expUnlockDone();
+        }, 1600);
+      }));
+      actions.appendChild(expBtn("✋ 拿開杯子", () => {
+        if (!covered) return; covered = false;
+        cup.style.transform = "translate(-50%,-160px)";
+        if (seenOut) {
+          flame.textContent = "🔥"; flame.style.fontSize = "54px"; flame.style.opacity = "1";
+          obs.textContent = "重新點燃後，空氣進來了，火焰又燒起來。燃燒需要空氣，這就是滅火的原理之一！";
+        }
+      }));
+    }
+    // 實驗二：電磁鐵磁力增強（六上奇妙的電磁世界）
+    function buildMagnetExp(body, obs, actions) {
+      body.innerHTML = `<div style="font-size:17px; font-weight:800; line-height:2.2;">
+        線圈圈數：<input type="range" id="exp-coils" min="10" max="50" step="10" value="10" style="width:180px; vertical-align:middle;"> <span id="exp-coils-v">10 圈</span><br>
+        電池數量：<input type="range" id="exp-batts" min="1" max="3" step="1" value="1" style="width:180px; vertical-align:middle;"> <span id="exp-batts-v">1 顆</span>
+        </div>
+        <div style="font-size:56px; margin:6px 0;">🧲</div>
+        <div id="exp-clips" style="font-size:30px; min-height:44px; letter-spacing:2px;"></div>
+        <div id="exp-clip-count" style="font-weight:900; color:#0369a1;"></div>`;
+      obs.textContent = "拖動滑桿改變線圈圈數和電池數量，看看電磁鐵能吸起幾支迴紋針？";
+      const coils = body.querySelector("#exp-coils"), batts = body.querySelector("#exp-batts");
+      let tried = new Set();
+      const update = () => {
+        body.querySelector("#exp-coils-v").textContent = coils.value + " 圈";
+        body.querySelector("#exp-batts-v").textContent = batts.value + " 顆";
+        const n = Math.round((Number(coils.value) / 10) * Number(batts.value) * 2);
+        body.querySelector("#exp-clips").textContent = "📎".repeat(n);
+        body.querySelector("#exp-clip-count").textContent = "吸起 " + n + " 支迴紋針";
+        tried.add(coils.value + "_" + batts.value);
+        if (tried.size >= 3) {
+          obs.textContent = "發現了嗎？線圈圈數越多、電池越多，電磁鐵的磁力就越強，吸起的迴紋針越多！";
+          expUnlockDone();
+        }
+      };
+      coils.oninput = update; batts.oninput = update; update();
+    }
+    // 實驗三：太陽位置與影子（五上神祕的天空）
+    function buildShadowExp(body, obs, actions) {
+      body.innerHTML = `<div style="position:relative; height:220px; overflow:hidden; border-radius:14px; background:linear-gradient(#7dd3fc,#e0f2fe 70%,#bbf7d0 70%);">
+        <div id="exp-sun" style="position:absolute; font-size:46px; transition:all .3s;">☀️</div>
+        <div style="position:absolute; left:50%; bottom:52px; transform:translateX(-50%); font-size:58px;">🌳</div>
+        <div id="exp-shadow" style="position:absolute; bottom:44px; height:14px; background:rgba(30,41,59,.45); border-radius:50%; transition:all .3s;"></div>
+      </div>
+      <div style="font-size:17px; font-weight:800; margin-top:10px;">時刻：<input type="range" id="exp-time" min="6" max="18" step="1" value="6" style="width:220px; vertical-align:middle;"> <span id="exp-time-v">早上 6 點</span></div>`;
+      obs.textContent = "拖動時刻滑桿，從早上到傍晚，觀察太陽位置和大樹影子的變化。";
+      const time = body.querySelector("#exp-time"), sun = body.querySelector("#exp-sun"), shadow = body.querySelector("#exp-shadow");
+      let tried = new Set();
+      const update = () => {
+        const h = Number(time.value), t = (h - 6) / 12;
+        sun.style.left = (6 + t * 84) + "%";
+        sun.style.top = (120 - Math.sin(t * Math.PI) * 105) + "px";
+        const len = 150 - Math.sin(t * Math.PI) * 115;
+        shadow.style.width = len + "px";
+        // 影子與太陽反方向：早上太陽在東（左）、影子往西（右）；中午太陽正上方、影子在樹正下方最短；傍晚影子往東（左）
+        shadow.style.left = "calc(50% + " + Math.round((0.5 - t) * len * 0.95) + "px)";
+        shadow.style.transform = "translateX(-50%)";
+        body.querySelector("#exp-time-v").textContent = (h < 12 ? "早上 " + h + " 點" : h === 12 ? "中午 12 點" : "下午 " + (h - 12) + " 點");
+        tried.add(h);
+        if (tried.size >= 4) {
+          obs.textContent = "發現了嗎？太陽從東邊升起、西邊落下；影子方向和太陽相反，中午影子最短、早晚最長！";
+          expUnlockDone();
+        }
+      };
+      time.oninput = update; update();
+    }
+
     function openLandmarkQuiz(lmIdx) {
       const isl = islandsData[currentIslandIdx];
       const lm = isl.landmarks[lmIdx];
@@ -6558,7 +6690,7 @@
         && window.dollStation.lmIdx === lmIdx
         && !(window.playerDoll && window.playerDoll.moveTo);
       moveDollToStation(currentIslandIdx, lmIdx, false);
-      const openQuiz = () => {
+      const openQuiz = () => maybeOpenExperiment(currentIslandIdx, lmIdx, () => {
         activeQuiz.lmIndex = lmIdx;
         activeQuiz.qIndex = 0;
         quizEffects.doubleCoin = false;
@@ -6566,7 +6698,7 @@
         document.getElementById("quiz-lm-title").textContent = `${lm.icon || "📍"} ${isl.name} — ${lm.name}`;
         document.getElementById("quiz-modal").classList.add("open");
         renderCurrentQuestion();
-      };
+      });
       const token = (window.pendingQuizToken = (window.pendingQuizToken || 0) + 1);
       if (alreadyThere || !window.playerDoll || !window.playerDoll.moveTo) {
         openQuiz();
