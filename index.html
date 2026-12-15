@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v55 互動實驗概念修正版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v58 航道修正版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -438,7 +438,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v55</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v58</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
@@ -609,7 +609,7 @@
   </div>
 
 
-  <!-- v55 NPC 島民任務 -->
+  <!-- v56 NPC 島民任務 -->
   <div class="modal-backdrop" id="npc-modal">
     <div class="modal-card" style="max-width:560px;">
       <div class="modal-header">
@@ -4184,8 +4184,8 @@
       { id: "fish2", type: "fish", label: "漁船", icon: "🎣", axis: "z", fixed: -100, min: -62, max: 26, speed: 0.07, baseY: 0 },
       { id: "cargo", type: "cargo", label: "貨輪", icon: "📦", axis: "x", fixed: 54, min: -92, max: 92, speed: 0.05, baseY: 0 },
       { id: "work", type: "work", label: "工程船", icon: "🏗️", axis: "z", fixed: 106, min: -66, max: 38, speed: 0.06, baseY: 0 },
-      { id: "tug", type: "tug", label: "拖船", icon: "🛟", axis: "x", fixed: -94, min: -74, max: 74, speed: 0.08, baseY: 0 },
-      { id: "war", type: "war", label: "軍艦", icon: "⚓", axis: "z", fixed: 120, min: -66, max: 38, speed: 0.08, baseY: 0 },
+      { id: "tug", type: "tug", label: "拖船", icon: "🛟", axis: "x", fixed: -70, min: -74, max: 74, speed: 0.08, baseY: 0 },
+      { id: "war", type: "war", label: "軍艦", icon: "⚓", axis: "z", fixed: 140, min: -66, max: 38, speed: 0.08, baseY: 0 },
       { id: "sub", type: "sub", label: "潛水艇", icon: "🫧", axis: "x", fixed: 68, min: -88, max: 88, speed: 0.06, baseY: -0.75 }
     ];
     const SHIP_FACTS = {
@@ -5799,7 +5799,7 @@
       }
       const w = makeWhale();
       worldGroup.add(w);
-      window.seaLife.whale = { g: w, cx: 52, cz: -64, r: 26, speed: 0.07, phase: 0, breachAt: performance.now() + 9000 };
+      window.seaLife.whale = { g: w, cx: 24, cz: -40, r: 22, speed: 0.07, phase: 0, breachAt: performance.now() + 9000 };
     }
     let diveAudio = null;
     let whaleAudio = null;
@@ -6850,19 +6850,39 @@
     }
 
 
-    // ===== v55 NPC 島民任務故事 =====
+    // ===== v56 NPC 島民任務故事（獎勵雲端防重領＋角色語音） =====
     const NPC_DEFS = [
-      { face: "👩‍🌾", name: "阿風姐姐（風車管理員）", story: "歡迎來到奇妙的空氣島！最近風車轉得怪怪的，我懷疑是空氣在搞鬼。你能幫我調查空氣的秘密嗎？先去氣泡尋蹤港做實驗，再收集郵票證明你懂空氣！", quest: "收集本島 3 枚郵票" },
-      { face: "👨‍🍳", name: "阿湯師傅（廚房島主廚）", story: "哎呀，我的調味料全混在一起了！砂糖、沙子、麵粉分不清楚，湯都沒辦法煮。拜託你去溶解魔法泉做實驗，找出哪一些會溶解在水裡，救救我的廚房！", quest: "收集本島 3 枚郵票" },
-      { face: "👩‍🎤", name: "小音（聲光島歌手）", story: "我的演唱會快開始了，可是聲音和光的機關都失靈了！你能幫我搞懂聲音怎麼傳播、光怎麼走路嗎？收集郵票，我就唱歌給你聽！", quest: "收集本島 3 枚郵票" },
-      { face: "👨‍🔧", name: "阿電師傅（電路島工程師）", story: "島上的燈全熄了！我檢查了電池，好像是電路沒接通。你去通路發光港動手接電路，學會怎麼讓燈泡亮起來，幫我把島上的燈修好！", quest: "收集本島 3 枚郵票" },
-      { face: "👩‍🚀", name: "星星姐姐（天文台觀測員）", story: "今晚有流星雨，可是我還沒記錄完太陽和影子的變化！你去太陽觀測站拖動時刻做實驗，幫我把天空的秘密調查清楚，好嗎？", quest: "收集本島 3 枚郵票" },
-      { face: "👨‍🚒", name: "阿火隊長（消防隊長）", story: "火焰防鏽島最近常有小火災，鐵欄杆也鏽得厲害！你去空氣與燃燒地標做蠟燭實驗，學會燃燒的條件和滅火方法，成為我的小小消防員！", quest: "收集本島 3 枚郵票" },
-      { face: "👩‍🔬", name: "地質博士（大地調查員）", story: "這座島的地形每年都在變！流水把山坡沖出溝紋，下游又堆出平原。你去流水作用谷做侵蝕實驗，幫我記錄大地變動的證據！", quest: "收集本島 3 枚郵票" },
-      { face: "👨‍🏭", name: "磁力爺爺（電磁工廠廠長）", story: "工廠的電磁起重機吸力變弱了，鐵塊都吊不起來！你去磁力增強所做實驗，找出讓電磁鐵變強的方法，救救我的工廠！", quest: "收集本島 3 枚郵票" }
+      { face: "👩‍🌾", name: "阿風姐姐（風車管理員）", pitch: 1.08, rate: 0.97, story: "歡迎來到奇妙的空氣島！最近風車轉得怪怪的，我懷疑是空氣在搞鬼。你能幫我調查空氣的秘密嗎？先去氣泡尋蹤港做實驗，再收集郵票證明你懂空氣！", quest: "收集本島 3 枚郵票" },
+      { face: "👨‍🍳", name: "阿湯師傅（廚房島主廚）", pitch: 0.94, rate: 0.95, story: "哎呀，我的調味料全混在一起了！砂糖、沙子、麵粉分不清楚，湯都沒辦法煮。拜託你去溶解魔法泉做實驗，找出哪一些會溶解在水裡，救救我的廚房！", quest: "收集本島 3 枚郵票" },
+      { face: "👩‍🎤", name: "小音（聲光島歌手）", pitch: 1.12, rate: 0.99, story: "我的演唱會快開始了，可是聲音和光的機關都失靈了！你能幫我搞懂聲音怎麼傳播、光怎麼走路嗎？收集郵票，我就唱歌給你聽！", quest: "收集本島 3 枚郵票" },
+      { face: "👨‍🔧", name: "阿電師傅（電路島工程師）", pitch: 0.92, rate: 0.96, story: "島上的燈全熄了！我檢查了電池，好像是電路沒接通。你去通路發光港動手接電路，學會怎麼讓燈泡亮起來，幫我把島上的燈修好！", quest: "收集本島 3 枚郵票" },
+      { face: "👩‍🚀", name: "星星姐姐（天文台觀測員）", pitch: 1.10, rate: 0.96, story: "今晚有流星雨，可是我還沒記錄完太陽和影子的變化！你去太陽觀測站拖動時刻做實驗，幫我把天空的秘密調查清楚，好嗎？", quest: "收集本島 3 枚郵票" },
+      { face: "👨‍🚒", name: "阿火隊長（消防隊長）", pitch: 0.90, rate: 0.97, story: "火焰防鏽島最近常有小火災，鐵欄杆也鏽得厲害！你去空氣與燃燒地標做蠟燭實驗，學會燃燒的條件和滅火方法，成為我的小小消防員！", quest: "收集本島 3 枚郵票" },
+      { face: "👩‍🔬", name: "地質博士（大地調查員）", pitch: 1.00, rate: 0.94, story: "這座島的地形每年都在變！流水把山坡沖出溝紋，下游又堆出平原。你去流水作用谷做侵蝕實驗，幫我記錄大地變動的證據！", quest: "收集本島 3 枚郵票" },
+      { face: "👨‍🏭", name: "磁力爺爺（電磁工廠廠長）", pitch: 0.85, rate: 0.90, story: "工廠的電磁起重機吸力變弱了，鐵塊都吊不起來！你去磁力增強所做實驗，找出讓電磁鐵變強的方法，救救我的工廠！", quest: "收集本島 3 枚郵票" }
     ];
     function npcRewardKey(islandIdx) {
       return "sci3d_npc_reward_" + (playerState.classNum || "") + "_" + (playerState.seatNum || "") + "_" + islandIdx;
+    }
+    // v56：領獎紀錄存進 gear 明細（雲端 transaction 取聯集、換裝置會還原），
+    // 不再只靠本機 localStorage，避免換裝置／清快取重複領 +30 幣。Firebase 規則不用改。
+    function npcRewardGearKey(islandIdx) {
+      const isl = islandsData[islandIdx];
+      const id = String((isl && isl.id) || islandIdx).replace(/[^A-Za-z0-9_-]/g, "_");
+      return "npcReward_" + id;
+    }
+    function npcRewardClaimed(islandIdx) {
+      const gearKey = npcRewardGearKey(islandIdx);
+      if (playerState.gear && playerState.gear[gearKey]) return true;
+      if (localStorage.getItem(npcRewardKey(islandIdx))) {
+        // v54/v55 只存在本機的舊紀錄：搬進雲端明細，之後換裝置也認得
+        if (!playerState.gear) playerState.gear = {};
+        playerState.gear[gearKey] = true;
+        saveLocalState();
+        pushScoreToCloud();
+        return true;
+      }
+      return false;
     }
     function islandStampCount(islandIdx) {
       const isl = islandsData[islandIdx];
@@ -6874,7 +6894,7 @@
       const npc = NPC_DEFS[idx % NPC_DEFS.length];
       const isl = islandsData[idx];
       const stamps = islandStampCount(idx);
-      const claimed = !!localStorage.getItem(npcRewardKey(idx));
+      const claimed = npcRewardClaimed(idx);
       document.getElementById("npc-title").textContent = "💬 " + (isl ? isl.name : "") + "的島民任務";
       document.getElementById("npc-face").textContent = npc.face;
       document.getElementById("npc-name").textContent = npc.name;
@@ -6889,32 +6909,75 @@
     }
     function claimNpcReward() {
       const idx = currentIslandIdx;
-      if (localStorage.getItem(npcRewardKey(idx))) return;
+      if (npcRewardClaimed(idx)) return;
       if (islandStampCount(idx) < 3) return;
+      if (!playerState.gear) playerState.gear = {};
+      playerState.gear[npcRewardGearKey(idx)] = true;
       localStorage.setItem(npcRewardKey(idx), "1");
       addCoins(30);
+      saveLocalState();
+      pushScoreToCloud();
       renderHUD();
       showToast("🎁 完成島民任務，獲得 +30 島嶼幣！");
       openNpcQuest();
     }
 
 
-    // v55：NPC 語音（瀏覽器內建中文語音合成，免檔案、免費用）
+    // v58：NPC 自然台灣口語語音（優先挑自然語音、逐句朗讀、口語化台詞）
+    const NPC_SPOKEN_LINES = [
+      "欸，你來啦！歡迎來到奇妙的空氣島。最近啊，風車轉得怪怪的，我懷疑是空氣在搞鬼耶。你可以幫我調查一下空氣的秘密嗎？先去氣泡尋蹤港做個實驗，再收集郵票，證明你真的懂空氣喔！",
+      "哎呀，我的調味料全部混在一起了啦！砂糖、沙子、麵粉都分不清楚，湯根本沒辦法煮。拜託你去溶解魔法泉做實驗，幫我找出哪一些會溶解在水裡，救救我的廚房好不好？",
+      "我的演唱會就快要開始了，可是聲音跟光的機關都失靈了耶！你可以幫我搞懂，聲音是怎麼傳播的、光又是怎麼走的嗎？收集到郵票，我就唱歌給你聽喔！",
+      "島上的燈全部都熄掉了啦！我檢查過電池，好像是電路沒有接通。你去通路發光港動手接電路，學會怎麼讓燈泡亮起來，幫我把島上的燈修好，好嗎？",
+      "今晚有流星雨喔，可是我還沒記錄完太陽跟影子的變化耶。你去太陽觀測站，拖動時刻做個實驗，幫我把天空的秘密調查清楚，好不好？",
+      "火焰防鏽島最近常常有小火災，鐵欄杆也鏽得很厲害！你去空氣與燃燒那個地標，做蠟燭實驗，學會燃燒的條件跟滅火的方法，來當我的小小消防員吧！",
+      "這座島的地形啊，每年都在變喔！流水把山坡沖出一條一條的溝，下游又堆出平原。你去流水作用谷做侵蝕實驗，幫我記錄大地變動的證據，好嗎？",
+      "工廠的電磁起重機，吸力變弱了，鐵塊都吊不起來啦！你去磁力增強所做實驗，找出讓電磁鐵變強的方法，救救爺爺的工廠，好不好？"
+    ];
+    function pickNaturalTaiwanVoice() {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const score = (v) => {
+        const name = (v.name || "").toLowerCase();
+        const lang = (v.lang || "").toLowerCase().replace("_", "-");
+        let s = 0;
+        if (lang === "zh-tw") s += 50;
+        else if (lang.startsWith("zh")) s += 10;
+        // 台灣自然語音優先（Edge 神經語音、Google 台灣國語、iOS 美佳）
+        ["hsiaochen", "hsiaoyu", "yunjhe", "mei-jia", "meijia", "國語（臺灣）", "國語(臺灣)", "台灣", "臺灣"].forEach((k) => { if (name.includes(k)) s += 40; });
+        if (name.includes("natural") || name.includes("online") || name.includes("neural")) s += 30;
+        if (name.includes("google")) s += 15;
+        // 避開明顯機械的老語音
+        if (name.includes("hanhan") || name.includes("zhiwei") || name.includes("kangkang") || name.includes("yaoyao")) s -= 25;
+        return s;
+      };
+      const ranked = voices.map((v) => [score(v), v]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]);
+      return ranked.length ? ranked[0][1] : null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
     function speakNpcDialog() {
       if (!("speechSynthesis" in window)) { showToast("⚠️ 這個瀏覽器不支援語音朗讀"); return; }
       window.speechSynthesis.cancel();
-      const name = document.getElementById("npc-name").textContent;
-      const dialog = document.getElementById("npc-dialog").textContent;
-      const quest = document.getElementById("npc-quest").textContent;
-      const utter = new SpeechSynthesisUtterance(name + "說：" + dialog + "。" + quest);
-      utter.lang = "zh-TW";
-      utter.rate = 0.95;
-      utter.pitch = 1.05;
-      const voices = window.speechSynthesis.getVoices();
-      const zh = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("zh-tw"))
-        || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("zh"));
-      if (zh) utter.voice = zh;
-      window.speechSynthesis.speak(utter);
+      const idx = currentIslandIdx % NPC_DEFS.length;
+      const npc = NPC_DEFS[idx];
+      const claimed = npcRewardClaimed(currentIslandIdx);
+      const spoken = claimed
+        ? "謝謝你上次的幫忙，島上已經恢復正常了！有空再來玩，順便把剩下的郵票也收集完吧！"
+        : NPC_SPOKEN_LINES[idx] + "任務是，收集本島三枚郵票，完成之後，回來找我領三十枚島嶼幣喔！";
+      const voice = pickNaturalTaiwanVoice();
+      // 逐句朗讀、句間自然停頓，比一整段念完更接近真人說話
+      const sentences = spoken.match(/[^。！？]+[。！？]?/g) || [spoken];
+      sentences.forEach((sentence, i) => {
+        const utter = new SpeechSynthesisUtterance(sentence.trim());
+        utter.lang = "zh-TW";
+        if (voice) utter.voice = voice;
+        utter.rate = (npc.rate || 0.96) + (i % 2 ? 0.015 : -0.01);
+        utter.pitch = npc.pitch || 1.0;
+        window.speechSynthesis.speak(utter);
+      });
     }
     function stopNpcSpeech() {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -7289,6 +7352,7 @@
     let adminSessionActive = false;
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
+      if (id === "npc-modal") stopNpcSpeech();
       if (id === "admin-modal") {
         // v7：按 ✕ 關掉就是登出，下次再開一定要重新輸密碼
         adminSessionActive = false;
