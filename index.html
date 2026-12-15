@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v51 影子方向修正版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v52 互動實驗概念修正版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -438,7 +438,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v51</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v52</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
@@ -6594,7 +6594,8 @@
       body.innerHTML = `<div style="position:relative; height:230px;">
         <div id="exp-flame" style="position:absolute; left:50%; bottom:118px; transform:translateX(-50%); font-size:54px; transition:all .6s;">🔥</div>
         <div id="exp-cup" style="position:absolute; left:50%; bottom:60px; transform:translate(-50%,-160px); width:130px; height:150px; border:5px solid rgba(125,211,252,.9); border-bottom:none; border-radius:18px 18px 0 0; background:rgba(186,230,253,.25); transition:transform .8s;"></div>
-        <div style="position:absolute; left:50%; bottom:40px; transform:translateX(-50%); font-size:64px;">🕯️</div>
+        <div style="position:absolute; left:50%; bottom:40px; transform:translateX(-50%); width:34px; height:74px; background:linear-gradient(#fff7ed,#fde68a); border:3px solid #d97706; border-radius:6px;"></div>
+        <div style="position:absolute; left:50%; bottom:112px; transform:translateX(-50%); width:4px; height:12px; background:#44403c; border-radius:2px;"></div>
       </div>`;
       obs.textContent = "蠟燭正在燃燒。試著把玻璃杯罩上去，觀察火焰會發生什麼變化？";
       let covered = false, seenOut = false;
@@ -6605,19 +6606,32 @@
         obs.textContent = "杯子罩住了……火焰慢慢變小了……";
         flame.style.fontSize = "30px"; flame.style.opacity = ".7";
         setTimeout(() => {
+          if (!covered) return;
           flame.textContent = "💨"; flame.style.fontSize = "40px";
           obs.textContent = "火焰熄滅了！杯子裡的空氣用完，沒有空氣（氧氣）蠟燭就不能燃燒。";
           seenOut = true; expUnlockDone();
         }, 1600);
       }));
+      const relightBtn = expBtn("🔥 重新點燃蠟燭", () => {
+        if (covered || !seenOut) return;
+        flame.textContent = "🔥"; flame.style.fontSize = "54px"; flame.style.opacity = "1";
+        obs.textContent = "點燃後火焰又燒起來了。燃燒需要空氣（氧氣），隔絕空氣就是滅火的原理之一！";
+        relightBtn.style.display = "none"; seenOut = false;
+      });
+      relightBtn.style.display = "none";
       actions.appendChild(expBtn("✋ 拿開杯子", () => {
         if (!covered) return; covered = false;
         cup.style.transform = "translate(-50%,-160px)";
         if (seenOut) {
-          flame.textContent = "🔥"; flame.style.fontSize = "54px"; flame.style.opacity = "1";
-          obs.textContent = "重新點燃後，空氣進來了，火焰又燒起來。燃燒需要空氣，這就是滅火的原理之一！";
+          flame.textContent = "💨";
+          obs.textContent = "拿開杯子，火焰也不會自己復燃喔！空氣進來了，但還需要重新點燃才會再燒起來。";
+          relightBtn.style.display = "";
+        } else {
+          flame.style.fontSize = "54px"; flame.style.opacity = "1";
+          obs.textContent = "杯子拿開了，空氣進來，火焰恢復原來的大小。";
         }
       }));
+      actions.appendChild(relightBtn);
     }
     // 實驗二：電磁鐵磁力增強（六上奇妙的電磁世界）
     function buildMagnetExp(body, obs, actions) {
@@ -6625,35 +6639,51 @@
         線圈圈數：<input type="range" id="exp-coils" min="10" max="50" step="10" value="10" style="width:180px; vertical-align:middle;"> <span id="exp-coils-v">10 圈</span><br>
         電池數量：<input type="range" id="exp-batts" min="1" max="3" step="1" value="1" style="width:180px; vertical-align:middle;"> <span id="exp-batts-v">1 顆</span>
         </div>
-        <div style="font-size:56px; margin:6px 0;">🧲</div>
+        <div style="font-size:20px; font-weight:800; margin:8px 0;">電源開關：<button type="button" id="exp-power" class="btn-primary" style="padding:4px 18px;">🔌 通電中（按我斷電）</button></div>
+        <div style="font-size:20px; font-weight:800; margin:8px 0;">鐵芯：<button type="button" id="exp-core" class="btn-primary" style="padding:4px 18px;">🧲 有鐵芯（按我拿掉）</button></div>
+        <div id="exp-magnet-visual" style="font-size:44px; margin:6px 0;">🔋 🌀</div>
         <div id="exp-clips" style="font-size:30px; min-height:44px; letter-spacing:2px;"></div>
         <div id="exp-clip-count" style="font-weight:900; color:#0369a1;"></div>`;
-      obs.textContent = "拖動滑桿改變線圈圈數和電池數量，看看電磁鐵能吸起幾支迴紋針？";
+      obs.textContent = "拖動滑桿改變線圈圈數和電池數量，也可以試試斷電、拿掉鐵芯，看看電磁鐵能吸起幾支迴紋針？";
       const coils = body.querySelector("#exp-coils"), batts = body.querySelector("#exp-batts");
-      let tried = new Set();
+      const powerBtn = body.querySelector("#exp-power"), coreBtn = body.querySelector("#exp-core");
+      let power = true, core = true, tried = new Set(), sawOff = false;
       const update = () => {
         body.querySelector("#exp-coils-v").textContent = coils.value + " 圈";
         body.querySelector("#exp-batts-v").textContent = batts.value + " 顆";
-        const n = Math.round((Number(coils.value) / 10) * Number(batts.value) * 2);
+        powerBtn.textContent = power ? "🔌 通電中（按我斷電）" : "⛔ 已斷電（按我通電）";
+        coreBtn.textContent = core ? "🧲 有鐵芯（按我拿掉）" : "🌀 沒有鐵芯（按我放回去）";
+        body.querySelector("#exp-magnet-visual").textContent = "🔋".repeat(Number(batts.value)) + " 🌀" + (core ? "🧲" : "");
+        const n = power ? Math.max(1, Math.round((Number(coils.value) / 10) * Number(batts.value) * (core ? 2 : 1))) : 0;
         body.querySelector("#exp-clips").textContent = "📎".repeat(n);
-        body.querySelector("#exp-clip-count").textContent = "吸起 " + n + " 支迴紋針";
-        tried.add(coils.value + "_" + batts.value);
-        if (tried.size >= 3) {
-          obs.textContent = "發現了嗎？線圈圈數越多、電池越多，電磁鐵的磁力就越強，吸起的迴紋針越多！";
+        body.querySelector("#exp-clip-count").textContent = power ? ("吸起 " + n + " 支迴紋針") : "斷電了，迴紋針全部掉下來！";
+        if (!power) sawOff = true;
+        tried.add(coils.value + "_" + batts.value + "_" + power + "_" + core);
+        if (tried.size >= 4 && sawOff) {
+          obs.textContent = "發現了嗎？線圈圈數越多、電池越多、有鐵芯，電磁鐵磁力越強；一斷電，磁力就消失了！";
           expUnlockDone();
+        } else if (tried.size >= 3 && !sawOff) {
+          obs.textContent = "再按上面「通電中」把電源斷掉看看，電磁鐵會發生什麼事？";
+        } else if (!power) {
+          obs.textContent = "電磁鐵和一般磁鐵不一樣：通電才有磁力，斷電磁力就消失。按「通電」再繼續試試增強磁力的方法！";
         }
       };
-      coils.oninput = update; batts.oninput = update; update();
+      coils.oninput = update; batts.oninput = update;
+      powerBtn.onclick = () => { power = !power; update(); };
+      coreBtn.onclick = () => { core = !core; update(); };
+      update();
     }
     // 實驗三：太陽位置與影子（五上神祕的天空）
     function buildShadowExp(body, obs, actions) {
       body.innerHTML = `<div style="position:relative; height:220px; overflow:hidden; border-radius:14px; background:linear-gradient(#7dd3fc,#e0f2fe 70%,#bbf7d0 70%);">
+        <div style="position:absolute; left:10px; bottom:8px; font-size:20px; font-weight:900; color:#166534;">東</div>
+        <div style="position:absolute; right:10px; bottom:8px; font-size:20px; font-weight:900; color:#166534;">西</div>
         <div id="exp-sun" style="position:absolute; font-size:46px; transition:all .3s;">☀️</div>
         <div style="position:absolute; left:50%; bottom:52px; transform:translateX(-50%); font-size:58px;">🌳</div>
         <div id="exp-shadow" style="position:absolute; bottom:44px; height:14px; background:rgba(30,41,59,.45); border-radius:50%; transition:all .3s;"></div>
       </div>
       <div style="font-size:17px; font-weight:800; margin-top:10px;">時刻：<input type="range" id="exp-time" min="6" max="18" step="1" value="6" style="width:220px; vertical-align:middle;"> <span id="exp-time-v">早上 6 點</span></div>`;
-      obs.textContent = "拖動時刻滑桿，從早上到傍晚，觀察太陽位置和大樹影子的變化。";
+      obs.textContent = "拖動時刻滑桿，早上、中午、下午都看一看，觀察太陽位置和大樹影子的變化。";
       const time = body.querySelector("#exp-time"), sun = body.querySelector("#exp-sun"), shadow = body.querySelector("#exp-shadow");
       let tried = new Set();
       const update = () => {
@@ -6666,10 +6696,13 @@
         shadow.style.left = "calc(50% + " + Math.round((0.5 - t) * len * 0.95) + "px)";
         shadow.style.transform = "translateX(-50%)";
         body.querySelector("#exp-time-v").textContent = (h < 12 ? "早上 " + h + " 點" : h === 12 ? "中午 12 點" : "下午 " + (h - 12) + " 點");
-        tried.add(h);
-        if (tried.size >= 4) {
+        if (h <= 9) tried.add("morning"); else if (h >= 11 && h <= 13) tried.add("noon"); else if (h >= 15) tried.add("afternoon");
+        if (tried.size >= 3) {
           obs.textContent = "發現了嗎？太陽從東邊升起、西邊落下；影子方向和太陽相反，中午影子最短、早晚最長！";
           expUnlockDone();
+        } else {
+          const left = [["morning","早上"],["noon","中午"],["afternoon","下午"]].filter(([k]) => !tried.has(k)).map(([,v]) => v).join("、");
+          obs.textContent = "再拖到" + left + "看看，比較太陽和影子的位置。";
         }
       };
       time.oninput = update; update();
