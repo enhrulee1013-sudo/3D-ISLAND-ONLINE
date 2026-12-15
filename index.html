@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v46 手機 HUD 收合版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v47 五六年級島鏈版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -438,7 +438,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v46</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v47</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
@@ -507,7 +507,7 @@
         <div class="identity-grid">
           <div class="id-field">
             <label>班級</label>
-            <select id="login-class"><option value="">請選擇班級</option><option value="301">301班</option><option value="401">401班</option><option value="501">501班</option><option value="601">601班</option></select>
+            <select id="login-class" onchange="autoSelectGradeIsland()"><option value="">請選擇班級</option><option value="301">301班</option><option value="401">401班</option><option value="501">501班</option><option value="601">601班</option></select>
           </div>
           <div class="id-field">
             <label>座號</label>
@@ -2131,12 +2131,1160 @@
       }
     ]
   }
+,
+{
+  "id": "sky_island",
+  "grade": "五上自然",
+  "name": "神祕天空島",
+  "unit": "神祕的天空",
+  "icon": "🔭",
+  "color": "#7c3aed",
+  "terrain": "crystal",
+  "weather": "aurora",
+  "landmarks": [
+    {
+      "id": 1,
+      "name": "太陽觀測站",
+      "icon": "☀️",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "什麼是太陽高度角？",
+          "options": [
+            "太陽光線與地面的夾角",
+            "太陽和月亮的夾角",
+            "影子的長度"
+          ],
+          "ans": "A",
+          "hint": "想想陽光和地面形成的角",
+          "exp": "太陽高度角是太陽光線與地面的夾角"
+        },
+        {
+          "type": "MC",
+          "q": "同一天中，太陽高度角最大的時候大約是？",
+          "options": [
+            "清晨",
+            "中午",
+            "傍晚"
+          ],
+          "ans": "B",
+          "hint": "太陽爬到最高的時候",
+          "exp": "中午太陽位置最高，高度角最大"
+        },
+        {
+          "type": "MC",
+          "q": "太陽高度角越大，物體的影子會？",
+          "options": [
+            "越長",
+            "不變",
+            "越短"
+          ],
+          "ans": "C",
+          "hint": "中午的影子比較短還是長",
+          "exp": "高度角越大，影子越短"
+        },
+        {
+          "type": "FILL",
+          "q": "測量太陽高度角時，可以利用物體的「○○」長度和位置來推算",
+          "ansList": [
+            "影子"
+          ],
+          "hint": "想想地上黑黑的那一塊",
+          "exp": "利用影子的長度和位置可以推算太陽高度角"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "四季太陽軌道",
+      "icon": "🌍",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "一年中，台灣白天最長的一天大約在？",
+          "options": [
+            "夏至",
+            "春分",
+            "冬至"
+          ],
+          "ans": "A",
+          "hint": "夏天白天比較長",
+          "exp": "夏至白天最長、夜晚最短"
+        },
+        {
+          "type": "MC",
+          "q": "冬至時太陽直射哪裡？",
+          "options": [
+            "赤道",
+            "南回歸線",
+            "北回歸線"
+          ],
+          "ans": "B",
+          "hint": "冬至和夏至相反",
+          "exp": "冬至太陽直射南回歸線"
+        },
+        {
+          "type": "ORDER",
+          "q": "把四個節氣依一年中出現的先後排序",
+          "items": [
+            "春分",
+            "夏至",
+            "秋分",
+            "冬至"
+          ],
+          "hint": "從春天開始想",
+          "exp": "一年中依序是春分、夏至、秋分、冬至"
+        },
+        {
+          "type": "MC",
+          "q": "春分和秋分時，太陽直射？",
+          "options": [
+            "北回歸線",
+            "南回歸線",
+            "赤道"
+          ],
+          "ans": "C",
+          "hint": "這兩天白天和夜晚一樣長",
+          "exp": "春分、秋分太陽直射赤道"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "太陽系大門",
+      "icon": "🪐",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "太陽屬於哪一種天體？",
+          "options": [
+            "恆星",
+            "行星",
+            "衛星"
+          ],
+          "ans": "A",
+          "hint": "太陽會自己發光",
+          "exp": "太陽是會自己發光的恆星"
+        },
+        {
+          "type": "MC",
+          "q": "月球是哪一種天體？",
+          "options": [
+            "恆星",
+            "地球的衛星",
+            "行星"
+          ],
+          "ans": "B",
+          "hint": "月球繞著地球轉",
+          "exp": "月球是繞著地球運行的衛星"
+        },
+        {
+          "type": "GROUP",
+          "q": "把下列天體分類",
+          "groups": {
+            "恆星": [
+              "太陽"
+            ],
+            "行星": [
+              "地球",
+              "火星"
+            ],
+            "衛星": [
+              "月球"
+            ]
+          },
+          "hint": "想想誰會自己發光、誰繞著誰轉",
+          "exp": "太陽是恆星，地球和火星是行星，月球是衛星"
+        },
+        {
+          "type": "MC",
+          "q": "行星和恆星最大的不同是？",
+          "options": [
+            "行星比較大",
+            "行星會自己發光",
+            "恆星會自己發光，行星不會"
+          ],
+          "ans": "C",
+          "hint": "地球晚上不會自己亮",
+          "exp": "恆星會自己發光，行星是反射恆星的光"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "八大行星走廊",
+      "icon": "🚀",
+      "questions": [
+        {
+          "type": "ORDER",
+          "q": "八大行星依距離太陽由近到遠，排列前四顆",
+          "items": [
+            "水星",
+            "金星",
+            "地球",
+            "火星"
+          ],
+          "hint": "地球是第三顆",
+          "exp": "順序是水星、金星、地球、火星"
+        },
+        {
+          "type": "MC",
+          "q": "八大行星中體積最大的是？",
+          "options": [
+            "木星",
+            "土星",
+            "海王星"
+          ],
+          "ans": "A",
+          "hint": "有不同顏色的條紋",
+          "exp": "木星是八大行星中體積最大的"
+        },
+        {
+          "type": "MC",
+          "q": "具有最大、最亮光環的行星是？",
+          "options": [
+            "木星",
+            "土星",
+            "天王星"
+          ],
+          "ans": "B",
+          "hint": "像戴著大帽子",
+          "exp": "土星具有最大、最亮的環"
+        },
+        {
+          "type": "MC",
+          "q": "八大行星中最熱的行星是？",
+          "options": [
+            "水星",
+            "火星",
+            "金星"
+          ],
+          "ans": "C",
+          "hint": "表面溫度可達約480℃",
+          "exp": "金星是八大行星中最熱的行星"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "四季星空台",
+      "icon": "⭐",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "星星亮度用「等星」表示，下列哪個最亮？",
+          "options": [
+            "1等星",
+            "3等星",
+            "6等星"
+          ],
+          "ans": "A",
+          "hint": "數字越小越亮",
+          "exp": "1等星最亮，數字越大星星越暗"
+        },
+        {
+          "type": "MC",
+          "q": "春、夏季節可以利用哪個星座尋找北極星？",
+          "options": [
+            "仙后座",
+            "北斗七星",
+            "獵戶座"
+          ],
+          "ans": "B",
+          "hint": "形狀像大湯匙",
+          "exp": "春夏利用北斗七星延伸五倍距離找北極星"
+        },
+        {
+          "type": "MC",
+          "q": "秋、冬季節可以利用哪個星座尋找北極星？",
+          "options": [
+            "北斗七星",
+            "天琴座",
+            "仙后座"
+          ],
+          "ans": "C",
+          "hint": "形狀像英文字母W",
+          "exp": "秋冬利用仙后座尋找北極星"
+        },
+        {
+          "type": "MC",
+          "q": "夏季大三角不包含下列哪顆星？",
+          "options": [
+            "北極星",
+            "織女星",
+            "牛郎星"
+          ],
+          "ans": "A",
+          "hint": "織女和牛郎的故事",
+          "exp": "夏季大三角是織女星、牛郎星和天津四"
+        }
+      ]
+    }
+  ]
+},
+{
+  "id": "fire_island",
+  "grade": "五上自然",
+  "name": "火焰防鏽島",
+  "unit": "燃燒與生鏽",
+  "icon": "🔥",
+  "color": "#ea580c",
+  "terrain": "volcano",
+  "weather": "sunset",
+  "landmarks": [
+    {
+      "id": 1,
+      "name": "空氣與燃燒",
+      "icon": "🕯️",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "空氣中哪一種氣體可以幫助燃燒？",
+          "options": [
+            "氧氣",
+            "二氧化碳",
+            "氮氣"
+          ],
+          "ans": "A",
+          "hint": "我們呼吸也需要它",
+          "exp": "氧氣可以助燃，燃燒需要氧氣"
+        },
+        {
+          "type": "MC",
+          "q": "用玻璃杯蓋住燃燒的蠟燭，蠟燭會？",
+          "options": [
+            "燒得更旺",
+            "慢慢熄滅",
+            "變成藍色火焰"
+          ],
+          "ans": "B",
+          "hint": "想想杯子裡的空氣會用完",
+          "exp": "杯中氧氣用完後，蠟燭就會熄滅"
+        },
+        {
+          "type": "MC",
+          "q": "哪一種氣體可以讓燃燒的蠟燭熄滅？",
+          "options": [
+            "氧氣",
+            "空氣",
+            "二氧化碳"
+          ],
+          "ans": "C",
+          "hint": "燃燒後產生的氣體之一",
+          "exp": "二氧化碳不助燃，可以滅火"
+        },
+        {
+          "type": "FILL",
+          "q": "把燃燒產生的氣體通入澄清石灰水，石灰水會變「○○」，表示有二氧化碳",
+          "ansList": [
+            "混濁"
+          ],
+          "hint": "白白霧霧的",
+          "exp": "二氧化碳會使澄清石灰水變混濁"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "燃燒三條件",
+      "icon": "🔥",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "燃燒的三個條件是什麼？",
+          "options": [
+            "燃料、氧氣、達到燃點的溫度",
+            "水、空氣、陽光",
+            "燃料、水、冰塊"
+          ],
+          "ans": "A",
+          "hint": "燃燒三角形",
+          "exp": "燃燒需要燃料、氧氣和足夠的溫度"
+        },
+        {
+          "type": "MC",
+          "q": "下列哪一個不是燃燒的條件？",
+          "options": [
+            "燃料",
+            "水",
+            "氧氣"
+          ],
+          "ans": "B",
+          "hint": "想想燃燒三角形",
+          "exp": "水不是燃燒條件，反而常用來滅火"
+        },
+        {
+          "type": "GROUP",
+          "q": "把下列物品分類",
+          "groups": {
+            "可燃物": [
+              "木材",
+              "紙張",
+              "酒精"
+            ],
+            "不可燃物": [
+              "石頭",
+              "鐵釘",
+              "玻璃"
+            ]
+          },
+          "hint": "想想哪些東西點得著",
+          "exp": "木材、紙張、酒精是可燃物；石頭、鐵釘、玻璃不可燃"
+        },
+        {
+          "type": "FILL",
+          "q": "物質開始燃燒所需要的最低溫度，叫做「○○」",
+          "ansList": [
+            "燃點"
+          ],
+          "hint": "燃燒的起點溫度",
+          "exp": "達到燃點，物質才會開始燃燒"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "滅火大作戰",
+      "icon": "🧯",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "用水滅火主要是利用什麼原理？",
+          "options": [
+            "增加氧氣",
+            "增加燃料",
+            "降低溫度到燃點以下"
+          ],
+          "ans": "C",
+          "hint": "水會讓火變冷",
+          "exp": "水可以降溫，使溫度低於燃點而滅火"
+        },
+        {
+          "type": "MC",
+          "q": "用鍋蓋蓋住起火的油鍋，是利用什麼原理滅火？",
+          "options": [
+            "隔絕氧氣",
+            "增加燃料",
+            "提高溫度"
+          ],
+          "ans": "A",
+          "hint": "沒有空氣火就燒不起來",
+          "exp": "蓋上鍋蓋隔絕氧氣，火就會熄滅"
+        },
+        {
+          "type": "MC",
+          "q": "電器起火時，下列哪種做法最正確？",
+          "options": [
+            "馬上用水潑",
+            "先切斷電源，再用滅火器",
+            "用扇子搧風"
+          ],
+          "ans": "B",
+          "hint": "水會導電很危險",
+          "exp": "電器火災要先斷電，不可用水滅火"
+        },
+        {
+          "type": "ORDER",
+          "q": "發現小火災時，正確的處理順序是？",
+          "items": [
+            "大聲呼叫大人",
+            "使用滅火器滅火",
+            "火勢太大立刻逃生並打119"
+          ],
+          "hint": "先求救、再滅火、逃生優先",
+          "exp": "先呼叫大人，小火可用滅火器，火勢太大要逃生並打119"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "生鏽實驗室",
+      "icon": "🔩",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "鐵生鏽需要哪兩個條件同時存在？",
+          "options": [
+            "陽光和風",
+            "冰和鹽",
+            "水和氧氣"
+          ],
+          "ans": "C",
+          "hint": "想想潮濕的地方鐵容易生鏽",
+          "exp": "鐵同時接觸水和氧氣時會生鏽"
+        },
+        {
+          "type": "MC",
+          "q": "鐵鏽的顏色通常是？",
+          "options": [
+            "紅褐色",
+            "銀白色",
+            "藍色"
+          ],
+          "ans": "A",
+          "hint": "想想生鏽的腳踏車",
+          "exp": "鐵鏽是紅褐色的"
+        },
+        {
+          "type": "MC",
+          "q": "把鐵釘分別放在乾燥空氣、清水、鹽水中，哪一杯的鐵釘生鏽最快？",
+          "options": [
+            "乾燥空氣",
+            "鹽水",
+            "清水"
+          ],
+          "ans": "B",
+          "hint": "海邊的鐵器容易生鏽",
+          "exp": "鹽水會加速鐵生鏽"
+        },
+        {
+          "type": "FILL",
+          "q": "鐵生鏽後，表面變得粗糙，顏色變成「○○」色",
+          "ansList": [
+            "紅褐"
+          ],
+          "hint": "像紅土的顏色",
+          "exp": "鐵鏽是紅褐色的"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "防鏽守護站",
+      "icon": "🛡️",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "下列哪一種方法可以防止鐵生鏽？",
+          "options": [
+            "放在潮濕的地方",
+            "泡在鹽水中",
+            "塗上油漆"
+          ],
+          "ans": "C",
+          "hint": "隔絕水和氧氣",
+          "exp": "塗油漆可以隔絕水和氧氣，防止生鏽"
+        },
+        {
+          "type": "GROUP",
+          "q": "把下列做法分類",
+          "groups": {
+            "防鏽方法": [
+              "塗油",
+              "鍍鋅",
+              "保持乾燥"
+            ],
+            "會加速生鏽": [
+              "泡鹽水",
+              "放在潮濕處"
+            ]
+          },
+          "hint": "想想哪些做法隔絕了水和氧氣",
+          "exp": "塗油,鍍鋅、保持乾燥可防鏽；泡鹽水和潮濕會加速生鏽"
+        },
+        {
+          "type": "MC",
+          "q": "不鏽鋼比較不容易生鏽，主要是因為？",
+          "options": [
+            "加入其他金屬形成保護層",
+            "它是塑膠做的",
+            "它不會碰到空氣"
+          ],
+          "ans": "A",
+          "hint": "廚房水槽常用不鏽鋼",
+          "exp": "不鏽鋼加入鉻等金屬，表面形成保護膜不易生鏽"
+        },
+        {
+          "type": "MC",
+          "q": "燃燒和生鏽有什麼相同的地方？",
+          "options": [
+            "都會產生火焰",
+            "都需要氧氣參與",
+            "都需要點火"
+          ],
+          "ans": "B",
+          "hint": "想想兩個現象的條件",
+          "exp": "燃燒和生鏽都需要氧氣，都是物質和氧氣作用的變化"
+        }
+      ]
+    }
+  ]
+},
+{
+  "id": "earth_island",
+  "grade": "六上自然",
+  "name": "大地變動島",
+  "unit": "變動的大地",
+  "icon": "⛰️",
+  "color": "#059669",
+  "terrain": "plateau",
+  "weather": "sunny",
+  "landmarks": [
+    {
+      "id": 1,
+      "name": "流水作用谷",
+      "icon": "🏞️",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "流水對地表有哪三種主要作用？",
+          "options": [
+            "侵蝕、搬運、堆積",
+            "燃燒、融化、凝固",
+            "蒸發、凝結、降水"
+          ],
+          "ans": "A",
+          "hint": "想想河水把砂石帶走又放下",
+          "exp": "流水具有侵蝕、搬運和堆積作用，會改變地表形貌"
+        },
+        {
+          "type": "MC",
+          "q": "河川上游的地形特徵通常是？",
+          "options": [
+            "地勢平緩、河面寬廣",
+            "地勢陡峭、水流急、侵蝕強",
+            "泥沙大量堆積成三角洲"
+          ],
+          "ans": "B",
+          "hint": "山區的溪流又急又窄",
+          "exp": "上游地勢陡、水流急，以侵蝕作用為主"
+        },
+        {
+          "type": "MC",
+          "q": "河川下游主要以哪一種流水作用為主？",
+          "options": [
+            "侵蝕",
+            "搬運",
+            "堆積"
+          ],
+          "ans": "C",
+          "hint": "河口常有泥沙淤積",
+          "exp": "下游地勢平緩、水流緩慢，以堆積為主"
+        },
+        {
+          "type": "ORDER",
+          "q": "把河川從上游到下游的景觀依序排列",
+          "items": [
+            "陡峭峽谷",
+            "彎曲河道與鵝卵石",
+            "河口三角洲"
+          ],
+          "hint": "從山上流到海邊",
+          "exp": "上游峽谷、中游曲流、下游三角洲"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "曲流彎道",
+      "icon": "🌊",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "河川曲流的凹岸，因為水流急，主要發生？",
+          "options": [
+            "堆積作用",
+            "侵蝕作用",
+            "沉澱作用"
+          ],
+          "ans": "B",
+          "hint": "凹岸的水流比較急",
+          "exp": "凹岸水流急、侵蝕強，河岸不斷後退"
+        },
+        {
+          "type": "MC",
+          "q": "河川曲流的凸岸，因為水流緩，主要發生？",
+          "options": [
+            "堆積作用",
+            "侵蝕作用",
+            "蒸發作用"
+          ],
+          "ans": "A",
+          "hint": "凸岸會堆積砂石",
+          "exp": "凸岸水流緩、堆積砂石形成凸出的河岸"
+        },
+        {
+          "type": "FILL",
+          "q": "曲流被截斷後，舊河道淤塞形成半月形的湖，叫做「○○」湖",
+          "ansList": [
+            "牛軛"
+          ],
+          "hint": "形狀像牛脖子上的軛",
+          "exp": "曲流截斷後形成牛軛湖"
+        },
+        {
+          "type": "MC",
+          "q": "下列哪一個是海水侵蝕形成的海岸地形？",
+          "options": [
+            "三角洲",
+            "海蝕崖",
+            "沙洲"
+          ],
+          "ans": "B",
+          "hint": "海浪長期沖刷岩壁",
+          "exp": "海蝕崖、海蝕平台、海蝕溝、海蝕拱門都是海水侵蝕地形"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "海岸地形崖",
+      "icon": "🌅",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "海蝕拱門是怎麼形成的？",
+          "options": [
+            "河流堆積泥沙",
+            "海岸岩層長期受海浪侵蝕",
+            "火山噴發"
+          ],
+          "ans": "B",
+          "hint": "澎湖鯨魚洞就是例子",
+          "exp": "海蝕拱門是海岸岩層長期受到海浪侵蝕而形成"
+        },
+        {
+          "type": "GROUP",
+          "q": "把下列地形分類",
+          "groups": {
+            "河流作用": [
+              "曲流、三角洲"
+            ],
+            "海水侵蝕": [
+              "海蝕崖、海蝕溝"
+            ]
+          },
+          "hint": "想想是河水還是海水造成的",
+          "exp": "曲流和三角洲是河流作用；海蝕崖和海蝕溝是海水侵蝕"
+        },
+        {
+          "type": "MC",
+          "q": "岩石是由什麼組成的？",
+          "options": [
+            "一種或一種以上的礦物",
+            "塑膠和玻璃",
+            "只有泥土"
+          ],
+          "ans": "A",
+          "hint": "礦物是岩石的成分",
+          "exp": "岩石由一種或一種以上的礦物組成"
+        },
+        {
+          "type": "MC",
+          "q": "依成因不同，岩石可分為哪三大類？",
+          "options": [
+            "火成岩、沉積岩、變質岩",
+            "大岩石、中岩石、小岩石",
+            "硬岩石、軟岩石、脆岩石"
+          ],
+          "ans": "A",
+          "hint": "想想形成的原因",
+          "exp": "岩石依成因分為火成岩、沉積岩、變質岩"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "岩石三大類",
+      "icon": "🪨",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "花蓮太魯閣峽谷的大理岩，屬於哪一類岩石？",
+          "options": [
+            "火成岩",
+            "沉積岩",
+            "變質岩"
+          ],
+          "ans": "C",
+          "hint": "受到高溫高壓改變",
+          "exp": "大理岩是變質岩，太魯閣峽谷是地殼抬升加流水侵蝕形成"
+        },
+        {
+          "type": "MC",
+          "q": "玄武岩和安山岩屬於哪一類岩石？",
+          "options": [
+            "火成岩",
+            "沉積岩",
+            "變質岩"
+          ],
+          "ans": "A",
+          "hint": "岩漿冷卻凝固形成",
+          "exp": "火成岩是岩漿冷卻凝固形成的岩石"
+        },
+        {
+          "type": "MC",
+          "q": "砂岩、頁岩、石灰岩屬於哪一類岩石？",
+          "options": [
+            "火成岩",
+            "沉積岩",
+            "變質岩"
+          ],
+          "ans": "B",
+          "hint": "碎屑堆積壓密形成",
+          "exp": "沉積岩是岩石碎屑經搬運、沉積、壓密形成的"
+        },
+        {
+          "type": "GROUP",
+          "q": "把下列岩石分類",
+          "groups": {
+            "火成岩": [
+              "玄武岩、花崗岩"
+            ],
+            "沉積岩": [
+              "砂岩、石灰岩"
+            ],
+            "變質岩": [
+              "大理岩、板岩"
+            ]
+          },
+          "hint": "想想每種岩石的成因",
+          "exp": "玄武岩和花崗岩是火成岩；砂岩和石灰岩是沉積岩；大理岩和板岩是變質岩"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "礦物用途館",
+      "icon": "⛏️",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "石灰岩主要由哪種礦物組成？是製作水泥的原料",
+          "options": [
+            "方解石",
+            "石英",
+            "硫磺"
+          ],
+          "ans": "A",
+          "hint": "水泥的主要材料",
+          "exp": "石灰岩主要由方解石組成，是製作水泥的原料"
+        },
+        {
+          "type": "MC",
+          "q": "花崗岩硬度高，常用來做什麼？",
+          "options": [
+            "火藥原料",
+            "建築材料如牆面、地板",
+            "食物調味"
+          ],
+          "ans": "B",
+          "hint": "想想大樓外牆的石材",
+          "exp": "花崗岩硬度約7級，可做建築材料"
+        },
+        {
+          "type": "MC",
+          "q": "硫磺容易燃燒，常用來製作？",
+          "options": [
+            "水泥",
+            "玻璃",
+            "火藥"
+          ],
+          "ans": "C",
+          "hint": "煙火裡也有它",
+          "exp": "硫磺容易燃燒，是製作火藥的原料"
+        },
+        {
+          "type": "FILL",
+          "q": "野柳女王頭岩石上的蜂巢狀小洞，是「○○」風化造成的",
+          "ansList": [
+            "蜂巢"
+          ],
+          "hint": "像蜂窩一樣的小洞",
+          "exp": "鹽結晶等因素造成蜂巢風化，形成蜂巢狀坑洞"
+        }
+      ]
+    }
+  ]
+},
+{
+  "id": "magnet_island",
+  "grade": "六上自然",
+  "name": "電磁魔法島",
+  "unit": "奇妙的電磁世界",
+  "icon": "🧲",
+  "color": "#db2777",
+  "terrain": "atoll",
+  "weather": "sunny",
+  "landmarks": [
+    {
+      "id": 1,
+      "name": "指北針地磁站",
+      "icon": "🧭",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "指北針的指針為什麼總是指向南北？",
+          "options": [
+            "受到地磁影響",
+            "受到風吹",
+            "受到陽光照射"
+          ],
+          "ans": "A",
+          "hint": "地球本身就像大磁鐵",
+          "exp": "指北針受地磁作用，指針指向南北方向"
+        },
+        {
+          "type": "MC",
+          "q": "地球的磁場稱為什麼？",
+          "options": [
+            "重力",
+            "地磁",
+            "電力"
+          ],
+          "ans": "B",
+          "hint": "地球像一塊大磁鐵",
+          "exp": "地球具有磁場，稱為地磁"
+        },
+        {
+          "type": "MC",
+          "q": "磁鐵的兩個磁極靠近時，下列哪個正確？",
+          "options": [
+            "同極相吸、異極相斥",
+            "同極相斥、異極相吸",
+            "全部相吸"
+          ],
+          "ans": "B",
+          "hint": "想想兩塊磁鐵互推的感覺",
+          "exp": "磁鐵同極相斥、異極相吸"
+        },
+        {
+          "type": "FILL",
+          "q": "指北針指針指向北方的一端，稱為「○」極",
+          "ansList": [
+            "N"
+          ],
+          "hint": "英文字母開頭",
+          "exp": "指北針的N極指向北方"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "通電線圈坊",
+      "icon": "🌀",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "通電的漆包線圈靠近指北針，指針會？",
+          "options": [
+            "完全不動",
+            "產生偏轉",
+            "變成紅色"
+          ],
+          "ans": "B",
+          "hint": "通電線圈會產生磁性",
+          "exp": "通電的線圈產生磁性，使指北針偏轉"
+        },
+        {
+          "type": "MC",
+          "q": "通電的漆包線圈能吸引迴紋針，表示它產生了？",
+          "options": [
+            "熱",
+            "磁性",
+            "光"
+          ],
+          "ans": "B",
+          "hint": "像磁鐵一樣吸鐵",
+          "exp": "通電線圈產生磁性，可以吸引鐵製品"
+        },
+        {
+          "type": "MC",
+          "q": "把電池正負極對調，通電線圈的磁極會？",
+          "options": [
+            "不變",
+            "互換",
+            "消失"
+          ],
+          "ans": "B",
+          "hint": "電流方向改變",
+          "exp": "電流方向改變，電磁鐵的磁極也會互換"
+        },
+        {
+          "type": "MC",
+          "q": "切斷電源後，電磁鐵的磁性會？",
+          "options": [
+            "變得更強",
+            "消失或大幅減弱",
+            "永遠不變"
+          ],
+          "ans": "B",
+          "hint": "電磁鐵需要通電",
+          "exp": "電磁鐵通電才有磁性，斷電後磁性消失"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "磁力增強所",
+      "icon": "🧲",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "下列哪個方法可以增強電磁鐵的磁力？",
+          "options": [
+            "減少線圈圈數",
+            "增加線圈圈數",
+            "把電池拿掉"
+          ],
+          "ans": "B",
+          "hint": "線圈繞越多圈越強",
+          "exp": "線圈圈數越多，電磁鐵磁力越強"
+        },
+        {
+          "type": "MC",
+          "q": "下列哪個方法可以增強電磁鐵的磁力？",
+          "options": [
+            "增加電池數量（串聯）",
+            "使用沒電的電池",
+            "把線剪斷"
+          ],
+          "ans": "A",
+          "hint": "電流越大磁力越強",
+          "exp": "電流越大，電磁鐵磁力越強"
+        },
+        {
+          "type": "MC",
+          "q": "在線圈中放入下列哪種材料，電磁鐵磁力最強？",
+          "options": [
+            "木棒",
+            "鐵釘（鐵芯）",
+            "塑膠棒"
+          ],
+          "ans": "B",
+          "hint": "鐵芯能集中磁力",
+          "exp": "放入鐵芯可以大大增強電磁鐵磁力"
+        },
+        {
+          "type": "GROUP",
+          "q": "把下列做法分類",
+          "groups": {
+            "增強磁力": [
+              "增加圈數、增加電池、放入鐵芯"
+            ],
+            "減弱磁力": [
+              "減少圈數、減少電池"
+            ]
+          },
+          "hint": "想想電流和圈數的影響",
+          "exp": "增加圈數、電池和鐵芯可增強磁力"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "電磁應用廠",
+      "icon": "🏭",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "下列哪個用品利用電磁鐵的原理？",
+          "options": [
+            "電磁起重機（吊運廢鐵）",
+            "木頭尺",
+            "玻璃杯"
+          ],
+          "ans": "A",
+          "hint": "通電吸鐵、斷電放下",
+          "exp": "電磁起重機利用電磁鐵吊運鐵製品"
+        },
+        {
+          "type": "MC",
+          "q": "電鈴和電動機的運作，和什麼有關？",
+          "options": [
+            "電磁作用",
+            "浮力",
+            "蒸發"
+          ],
+          "ans": "A",
+          "hint": "電流通過線圈產生磁力",
+          "exp": "電鈴、電動機都利用電磁作用運作"
+        },
+        {
+          "type": "MC",
+          "q": "馬達（電動機）能轉動，是因為？",
+          "options": [
+            "通電線圈在磁場中受力轉動",
+            "風吹動",
+            "水流推動"
+          ],
+          "ans": "A",
+          "hint": "電磁鐵和磁鐵交互作用",
+          "exp": "通電線圈產生磁力，與磁鐵交互作用而轉動"
+        },
+        {
+          "type": "ORDER",
+          "q": "製作簡易電磁鐵的正確順序是？",
+          "items": [
+            "把漆包線繞在鐵釘上",
+            "線圈兩端接上電池",
+            "用電磁鐵吸引迴紋針測試"
+          ],
+          "hint": "先繞線、再通電、後測試",
+          "exp": "繞線圈、接電池通電、再測試磁力"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "電磁波塔",
+      "icon": "📡",
+      "questions": [
+        {
+          "type": "MC",
+          "q": "手機是利用什麼來傳遞訊息？",
+          "options": [
+            "聲波",
+            "電磁波",
+            "水波"
+          ],
+          "ans": "B",
+          "hint": "看不見的波傳送訊號",
+          "exp": "手機利用電磁波傳遞訊息"
+        },
+        {
+          "type": "MC",
+          "q": "下列哪一個是電磁波的應用？",
+          "options": [
+            "微波爐加熱食物",
+            "溜滑梯",
+            "盪鞦韆"
+          ],
+          "ans": "A",
+          "hint": "微波也是一種電磁波",
+          "exp": "微波爐利用電磁波加熱食物，X光也是電磁波"
+        },
+        {
+          "type": "MC",
+          "q": "關於電磁波，下列敘述哪個正確？",
+          "options": [
+            "電磁波是一種透過波來傳遞的能量",
+            "電磁波只能在水中傳播",
+            "電磁波就是聲音"
+          ],
+          "ans": "A",
+          "hint": "光也是一種電磁波",
+          "exp": "電磁波是透過波傳遞的能量"
+        },
+        {
+          "type": "FILL",
+          "q": "行動通訊「○○○」可以傳送、接收電磁波，讓手機有訊號",
+          "ansList": [
+            "基地臺"
+          ],
+          "hint": "高高的鐵塔天線",
+          "exp": "基地臺負責傳送和接收電磁波訊號"
+        }
+      ]
+    }
+  ]
+}
 ];
 
     // ==========================================
     // 2. 全域狀態與本地儲存
     // ==========================================
-    let islandsData = JSON.parse(localStorage.getItem("sci3d_islands_v3")) || JSON.parse(JSON.stringify(DEFAULT_ISLANDS));
+    let islandsData = JSON.parse(localStorage.getItem("sci3d_islands_v47b")) || JSON.parse(JSON.stringify(DEFAULT_ISLANDS));
     let currentIslandIdx = 2; // 預設聚焦在四上聲光奇幻島（並可一眼看見周圍所有島嶼與飛船看板）
     if (currentIslandIdx >= islandsData.length) currentIslandIdx = 0;
 
@@ -2159,6 +3307,7 @@
       coinsUpdatedAt: 0
     };
     let selectedLoginIslandIdx = 0;
+    let loginIslandManual = false; // v47：學生手動選過島就尊重選擇，否則依班級年級自動選島鏈第一座
     let selectedLoginCareer = "自然觀察家";
     let selectedLoginIcon = "🔭";
 
@@ -2278,7 +3427,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("sci3d_islands_v3", JSON.stringify(islandsData));
+      localStorage.setItem("sci3d_islands_v47b", JSON.stringify(islandsData));
       localStorage.setItem("sci3d_player_v4", JSON.stringify(playerState));
       // v7：同時寫入每位學生獨立進度表（switchPlayerTo 會用它恢復）
       try { if (typeof savePlayerToMap === "function") savePlayerToMap(); } catch (e) {}
@@ -2348,7 +3497,7 @@
 
         db.ref("sci3d/islands").on("value", (snap) => {
           const val = snap.val();
-          if (val && Array.isArray(val) && val.length > 0) {
+          if (val && Array.isArray(val) && val.length >= DEFAULT_ISLANDS.length) {
             islandsData = val;
             if (currentIslandIdx >= islandsData.length) currentIslandIdx = 0;
             saveLocalState();
@@ -2843,7 +3992,7 @@
           const pts = [...activePointers.values()];
           const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           if (pinchDist > 0 && dist > 0) {
-            camDesiredDistance = Math.max(15, Math.min(190, camDesiredDistance * pinchDist / dist));
+            camDesiredDistance = Math.max(15, Math.min(300, camDesiredDistance * pinchDist / dist));
           }
           pinchDist = dist;
           return;
@@ -2868,7 +4017,7 @@
       window.addEventListener("pointercancel", endPointer);
       dom.addEventListener("wheel", (e) => {
         // v19：乘法縮放，近看細膩、遠看快速拉到全島嶼總覽
-        camDesiredDistance = Math.max(15, Math.min(190, camDesiredDistance * (1 + e.deltaY * 0.0011)));
+        camDesiredDistance = Math.max(15, Math.min(300, camDesiredDistance * (1 + e.deltaY * 0.0011)));
       }, { passive: true });
 
       window.addEventListener("resize", () => {
@@ -2887,15 +4036,22 @@
     }
 
     function getIslandPosition(isl, idx) {
+      // v47：同年級兩座島組成島鏈（相鄰），四條島鏈分置四方，8 座島不重疊
       const preset = [
-        { x: 2, z: -58 },    // 空氣島（後方中央偏右）
-        { x: 66, z: -30 },   // 廚房島（右後方）
-        { x: 0, z: 6 },      // 聲光島（前景中央）
-        { x: -66, z: -28 },  // 電路島（左後方）
-        { x: 0, z: 66 },
-        { x: 66, z: 42 }
+        { x: -118, z: -78 },  // 三上鏈：奇妙的空氣島
+        { x: -72, z: -98 },   // 三上鏈：廚房裡的秘密島
+        { x: 72, z: -98 },    // 四上鏈：聲光奇幻島
+        { x: 118, z: -78 },   // 四上鏈：電路能量島
+        { x: -118, z: 62 },   // 五上鏈：神祕天空島
+        { x: -72, z: 86 },    // 五上鏈：火焰防鏽島
+        { x: 72, z: 86 },     // 六上鏈：大地變動島
+        { x: 118, z: 62 }     // 六上鏈：電磁魔法島
       ];
-      return preset[idx % preset.length];
+      if (idx < preset.length) return preset[idx];
+      // 之後再新增島嶼：沿外圈依序排開，不與既有島重疊
+      const extra = idx - preset.length;
+      const ang = (extra / 8) * Math.PI * 2;
+      return { x: Math.cos(ang) * 185, z: Math.sin(ang) * 155 };
     }
 
     window.treeTopPerches = [];
@@ -4453,12 +5609,12 @@
     function viewWorldOverview() {
       camAzimuth = 0;
       camElevation = 0.66;
-      camDesiredTarget.set(0, 2, -18);
-      camDesiredDistance = 185;
+      camDesiredTarget.set(0, 2, -5);
+      camDesiredDistance = 265;
       showToast("🌍 全島嶼總覽：滾輪可以放大，點飛船或上方航行切換回到島嶼！");
     }
     function zoomCamera(factor) {
-      camDesiredDistance = Math.max(15, Math.min(190, camDesiredDistance * factor));
+      camDesiredDistance = Math.max(15, Math.min(300, camDesiredDistance * factor));
     }
     function resetCameraView() {
       camAzimuth = 0;
@@ -5131,7 +6287,25 @@
 
     function selectLoginIsland(idx) {
       selectedLoginIslandIdx = idx;
+      loginIslandManual = true;
       renderLoginIslands();
+    }
+
+    // v47：依班級年級找該年級島鏈的第一座島（301→三上、401→四上、501→五上、601→六上）
+    function gradeChainFirstIslandIdx(cls) {
+      const gradeWord = { "301": "三上", "401": "四上", "501": "五上", "601": "六上" }[cls];
+      if (!gradeWord) return -1;
+      return islandsData.findIndex((isl) => isl.grade && isl.grade.includes(gradeWord));
+    }
+
+    function autoSelectGradeIsland() {
+      if (loginIslandManual) return;
+      const cls = document.getElementById("login-class").value.trim();
+      const idx = gradeChainFirstIslandIdx(cls);
+      if (idx >= 0) {
+        selectedLoginIslandIdx = idx;
+        renderLoginIslands();
+      }
     }
 
     function selectLoginCareer(el) {
@@ -5154,6 +6328,10 @@
       const proceedLogin = () => {
       switchPlayerTo(cls, seat, nick, selectedLoginCareer, selectedLoginIcon);
 
+      if (!loginIslandManual) {
+        const gIdx = gradeChainFirstIslandIdx(cls);
+        if (gIdx >= 0) selectedLoginIslandIdx = gIdx;
+      }
       currentIslandIdx = selectedLoginIslandIdx < islandsData.length ? selectedLoginIslandIdx : 0;
       document.getElementById("login-overlay").classList.add("hidden");
 
@@ -5188,7 +6366,9 @@
       document.getElementById("login-seat").value = playerState.seatNum || "";
       document.getElementById("login-name").value = playerState.nickname || "";
       selectedLoginIslandIdx = currentIslandIdx;
+      loginIslandManual = false;
       renderLoginIslands();
+      autoSelectGradeIsland();
       document.getElementById("login-overlay").classList.remove("hidden");
     }
 
