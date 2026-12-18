@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v58 航道修正版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v59 航道修正版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -438,7 +438,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v58</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v59</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
@@ -6453,6 +6453,14 @@
       restoreFromCloud();
       updateWeatherAmbience(currentWeather);
       showToast(`⛵ 歡迎 ${playerState.name}（${playerState.career}）登陸【${islandsData[currentIslandIdx].name}】！`);
+      // v59：登入後自動彈出島民任務，2 秒後自動語音播放（保留播放按鈕可重聽）
+      setTimeout(() => {
+        openNpcQuest();
+        setTimeout(() => {
+          const npcModal = document.getElementById("npc-modal");
+          if (npcModal && npcModal.classList.contains("open")) speakNpcDialog();
+        }, 2000);
+      }, 600);
       };
       if (db && isCloudConnected) {
         const key = (cls + "_" + seat).replace(/[^A-Za-z0-9_]/g, "_");
@@ -6923,7 +6931,7 @@
     }
 
 
-    // v58：NPC 自然台灣口語語音（優先挑自然語音、逐句朗讀、口語化台詞）
+    // v59：NPC 自然台灣口語語音（優先挑自然語音、逐句朗讀、口語化台詞）
     const NPC_SPOKEN_LINES = [
       "欸，你來啦！歡迎來到奇妙的空氣島。最近啊，風車轉得怪怪的，我懷疑是空氣在搞鬼耶。你可以幫我調查一下空氣的秘密嗎？先去氣泡尋蹤港做個實驗，再收集郵票，證明你真的懂空氣喔！",
       "哎呀，我的調味料全部混在一起了啦！砂糖、沙子、麵粉都分不清楚，湯根本沒辦法煮。拜託你去溶解魔法泉做實驗，幫我找出哪一些會溶解在水裡，救救我的廚房好不好？",
