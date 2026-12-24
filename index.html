@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v72 遊戲島背景靜音版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v73 全螢幕按鈕版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -438,9 +438,10 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v72</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v73</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
+        <button class="btn-top fullscreen-btn" style="padding:5px 11px; font-size:12px;" onclick="toggleFullscreen()">⛶ 全螢幕</button>
         <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
       </div>
 
@@ -578,6 +579,7 @@
     <button class="btn-top" onclick="openPassportModal()">📖 探險郵票冊</button>
     <button class="btn-top" onclick="openNpcQuest()">💬 島民任務</button>
     <button class="btn-top" onclick="openGameIslandMenu()">🎮 遊戲島</button>
+    <button class="btn-top fullscreen-btn" onclick="toggleFullscreen()">⛶ 全螢幕</button>
     <button class="btn-top" onclick="viewWorldOverview()">🌍 全島嶼總覽</button>
     <button class="btn-top" onclick="resetCameraView()">🎥 重置視角</button>
     <button class="btn-top admin-btn" onclick="openAdminModal()">🔐 管理後台</button>
@@ -8403,5 +8405,64 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 })();
 
+</script>
+
+<script>
+// ===== v73 全螢幕按鈕（登入畫面＋右上功能列共用，手機收合選單內亦有）=====
+(function(){
+  function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported(){
+    var el = document.documentElement;
+    return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+           !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  }
+  function syncFullscreenButtons(){
+    var on = !!fsElement();
+    document.querySelectorAll('.fullscreen-btn').forEach(function(b){
+      b.textContent = on ? '⛶ 退出全螢幕' : '⛶ 全螢幕';
+    });
+    // 全螢幕切換後讓 Three.js 畫布與遊戲島畫布（CSS 尺寸）正確重算
+    setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 60);
+    setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 350);
+  }
+  window.toggleFullscreen = function(){
+    if (fsElement()){
+      var exit = document.webkitFullscreenElement ? (document.webkitExitFullscreen || document.exitFullscreen)
+                                                  : (document.exitFullscreen || document.webkitExitFullscreen);
+      if (exit) { var p = exit.call(document); if (p && p.catch) p.catch(function(){}); }
+      return;
+    }
+    if (!fsSupported()){
+      var embedded = false;
+      try { embedded = (window.self !== window.top); } catch(e){ embedded = true; }
+      if (typeof showToast === 'function'){
+        showToast(embedded
+          ? '⛶ 嵌入頁面未開放全螢幕，請改直接開啟遊戲網址再按全螢幕。'
+          : '⛶ 此瀏覽器不支援全螢幕（如 iPhone Safari），請用瀏覽器選單「加入主畫面」後開啟。');
+      }
+      return;
+    }
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    try {
+      var r = req.call(el);
+      if (r && r.catch) r.catch(function(){
+        if (typeof showToast === 'function') showToast('⛶ 全螢幕被瀏覽器或嵌入頁面擋下，請改直接開啟遊戲網址再試。');
+      });
+    } catch(e){
+      if (typeof showToast === 'function') showToast('⛶ 全螢幕被瀏覽器或嵌入頁面擋下，請改直接開啟遊戲網址再試。');
+    }
+  };
+  document.addEventListener('fullscreenchange', syncFullscreenButtons);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenButtons);
+  // 不支援的瀏覽器先標註，按下仍會跳說明（不隱藏，避免老師找不到按鈕）
+  document.addEventListener('DOMContentLoaded', function(){
+    if (!fsSupported()){
+      document.querySelectorAll('.fullscreen-btn').forEach(function(b){
+        b.title = '此瀏覽器或嵌入方式可能不支援全螢幕，點按看說明';
+      });
+    }
+  });
+})();
 </script>
 </body></html>
