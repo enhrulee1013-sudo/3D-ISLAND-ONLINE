@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v74 首屏修正＋錯題精熟版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v75 後台開啟修正版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -439,7 +439,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v74</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v75</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top fullscreen-btn" style="padding:5px 11px; font-size:12px;" onclick="toggleFullscreen()">⛶ 全螢幕</button>
@@ -761,7 +761,7 @@
   </div>
 
   <!-- Admin Modal -->
-  <div class="modal-backdrop" id="admin-modal">
+  <div class="modal-backdrop" id="admin-modal" style="z-index:80;">
     <div class="modal-card wide">
       <div class="modal-header">
         <div class="modal-title">🔐 教師管理後台（地形・氣候・批次匯入・雲端同步）</div>
