@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v73 全螢幕按鈕版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v74 首屏修正＋錯題精熟版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -68,7 +68,8 @@
     .new-pill { background: #10b981; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 900; }
     .island-opt-sub { font-size: 11px; color: #64748b; font-weight: 700; }
 
-    .identity-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; }
+    .identity-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1.4fr; gap: 10px; }
+    .birth-input { font-size: 20px !important; letter-spacing: 3px; text-align: center; }
     .id-field { display: flex; flex-direction: column; gap: 4px; }
     .id-field label { font-size: 12px; font-weight: 800; color: #475569; }
     .id-field input, .id-field select {
@@ -438,7 +439,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v73</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v74</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top fullscreen-btn" style="padding:5px 11px; font-size:12px;" onclick="toggleFullscreen()">⛶ 全螢幕</button>
@@ -450,7 +451,7 @@
 
       <!-- 步驟一：選擇首航登陸島嶼 -->
       <div class="step-section step-blue">
-        <div class="step-heading" id="login-step1-title">⛵ 步驟一：選擇首航登陸島嶼（目前共有 4 座島嶼）</div>
+        <div class="step-heading" id="login-step1-title">⛵ 步驟一：選擇首航登陸島嶼（目前共有 8 座島嶼，登入後依年級自動登陸）</div>
         <div class="island-select-grid" id="login-island-grid">
           <div class="island-opt-card selected" onclick="selectLoginIsland(0)">
             <div class="island-opt-icon">🌬️</div>
@@ -515,11 +516,15 @@
             <select id="login-seat"><option value="">請選擇座號</option><option value="1">1號</option><option value="2">2號</option><option value="3">3號</option><option value="4">4號</option><option value="5">5號</option><option value="6">6號</option><option value="7">7號</option><option value="8">8號</option><option value="9">9號</option><option value="10">10號</option><option value="11">11號</option><option value="12">12號</option><option value="13">13號</option><option value="14">14號</option><option value="15">15號</option><option value="16">16號</option><option value="17">17號</option><option value="18">18號</option><option value="19">19號</option><option value="20">20號</option></select>
           </div>
           <div class="id-field">
+            <label>🎂 四碼生日（月日）</label>
+            <input type="text" id="login-birth" class="birth-input" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="例如：0305" onkeydown="if(event.key==='Enter') startAdventureFromLogin()">
+          </div>
+          <div class="id-field">
             <label>探險家代號（暱稱）</label>
             <input type="text" id="login-name" placeholder="例如：小海豚（不要寫全名）" onkeydown="if(event.key==='Enter') startAdventureFromLogin()">
           </div>
         </div>
-        <div style="font-size:11px;color:#64748b;font-weight:700;margin-top:8px;">🔒 只用班級＋座號辨識學生，代號請用暱稱，不要寫全名。雲端不會上傳姓名。</div>
+        <div style="font-size:11px;color:#64748b;font-weight:700;margin-top:8px;">🔒 用班級＋座號＋四碼生日驗證身分，代號請用暱稱，不要寫全名。生日只存加密雜湊，雲端不存生日明碼與姓名。第一次登入輸入的生日會成為你的驗證生日，請輸入正確的。</div>
       </div>
 
       <!-- 步驟三：選擇探險職業 -->
@@ -722,7 +727,7 @@
         <div class="modal-title">👤 切換探險家身分與職業</div>
         <button class="btn-close" onclick="closeModal('profile-modal')">✕</button>
       </div>
-      <div class="identity-grid" style="margin-bottom:12px;">
+      <div class="identity-grid" style="margin-bottom:12px; grid-template-columns:1fr 1fr;">
         <div class="id-field">
           <label>班級</label>
           <input type="text" id="edit-class" placeholder="701">
@@ -730,6 +735,10 @@
         <div class="id-field">
           <label>座號</label>
           <input type="text" id="edit-seat" placeholder="1">
+        </div>
+        <div class="id-field">
+          <label>🎂 四碼生日（月日，換角色也要驗證）</label>
+          <input type="text" id="edit-birth" class="birth-input" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="例如：0305">
         </div>
         <div class="id-field">
           <label>探險家代號（暱稱）</label>
@@ -793,6 +802,34 @@
             <button class="btn-primary" onclick="summonBoss(7)">⚡ 召喚電磁魔法島海怪</button>
             <button class="btn-primary btn-warning" onclick="resetAllBosses()">↩️ 全部重置 Lv.1</button>
           </div>
+        </div>
+        <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:14px;padding:12px;margin-bottom:12px;">
+          <strong style="font-size:14px;color:#1e40af;">🎂 重設生日驗證</strong>
+          <div style="font-size:12px;color:#1e40af;font-weight:700;margin:4px 0 8px;">學生忘記或第一次打錯生日時，選他的班級座號按重設；下次登入時輸入的生日會重新成為驗證生日。進度不會被刪除。</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="admin-reset-class" class="form-control" style="width:auto;"><option value="">班級</option><option value="301">301班</option><option value="401">401班</option><option value="501">501班</option><option value="601">601班</option></select>
+            <select id="admin-reset-seat" class="form-control" style="width:auto;"><option value="">座號</option><option value="1">1號</option><option value="2">2號</option><option value="3">3號</option><option value="4">4號</option><option value="5">5號</option><option value="6">6號</option><option value="7">7號</option><option value="8">8號</option><option value="9">9號</option><option value="10">10號</option><option value="11">11號</option><option value="12">12號</option><option value="13">13號</option><option value="14">14號</option><option value="15">15號</option><option value="16">16號</option><option value="17">17號</option><option value="18">18號</option><option value="19">19號</option><option value="20">20號</option></select>
+            <button class="btn-primary btn-warning" onclick="adminResetBirth()">🎂 重設這位學生的生日驗證</button>
+          </div>
+        </div>
+        <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:14px;padding:12px;margin-bottom:12px;">
+          <strong style="font-size:14px;color:#166534;">📥 預先匯入學生生日驗證（建議開學先做）</strong>
+          <div style="font-size:12px;color:#166534;font-weight:700;margin:4px 0 8px;line-height:1.7;">
+            每行一位學生，格式：班級,座號,生日四碼（例如 301,1,0305）。可直接貼上，或選擇本機 CSV/TXT 檔讀入。<br>
+            🔒 生日明碼只在這台電腦的瀏覽器裡即時雜湊，雲端只存 birthHash，明碼不存檔、不寫入 HTML、不上傳。
+            匯入完成後欄位會自動清空；也請刪除你電腦裡的明碼清單檔，不要把清單貼到聊天或傳給別人。<br>
+            已匯入的學生第一次登入就會驗證生日；還沒匯入的學生維持第一次登入時設定。
+          </div>
+          <textarea id="admin-birth-import-text" class="form-control" rows="6" placeholder="301,1,0305&#10;301,2,1225&#10;401,1,0704" style="width:100%;font-family:monospace;"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;">
+            <input type="file" id="admin-birth-import-file" accept=".csv,.txt,text/csv,text/plain" onchange="loadBirthImportFile(this)">
+            <button class="btn-primary btn-secondary" onclick="previewBirthImport()">👀 預覽檢查</button>
+            <button class="btn-primary" id="admin-birth-import-btn" onclick="doBirthImport()" disabled style="opacity:.5;">📥 確認匯入</button>
+          </div>
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:800;color:#166534;margin-top:8px;">
+            <input type="checkbox" id="admin-birth-import-overwrite"> 若學生已有不同的生日驗證，允許覆蓋（先重設再寫入新雜湊）
+          </label>
+          <div id="admin-birth-import-result" style="font-size:13px;font-weight:800;color:#14532d;margin-top:8px;line-height:1.8;white-space:pre-wrap;"></div>
         </div>
         <div class="tab-bar">
           <button class="tab-btn" onclick="switchAdminTab('tab-manage', this)">🏝️ 現有島嶼與批次匯入</button>
@@ -3432,12 +3469,40 @@
           return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
         }
       } catch (e) {}
-      // 非 https 環境備援：簡易雜湊（不建議正式使用，Sites 是 https 所以正常會走上面）
-      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0; i < text.length; i++) { const ch = text.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+      // 非 https / file:// 備援：純 JS SHA-256，確保與 https 算出的雜湊完全一致（生日驗證跨環境不失效）
+      return sha256HexSync(text);
+    }
+
+    function sha256HexSync(ascii) {
+      const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bytes = Array.from(new TextEncoder().encode(ascii));
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while (bytes.length % 64 !== 56) bytes.push(0);
+      for (let i = 7; i >= 0; i--) bytes.push(Math.floor(bitLen / Math.pow(2, i * 8)) % 256);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let b = 0; b < bytes.length; b += 64) {
+        const w = new Array(64);
+        for (let i = 0; i < 16; i++) w[i] = (bytes[b+i*4] << 24) | (bytes[b+i*4+1] << 16) | (bytes[b+i*4+2] << 8) | bytes[b+i*4+3];
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15] >>> 3);
+          const s1 = rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2] >>> 10);
+          w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+        }
+        let [a,bb,c,d,e,f,g,h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+          const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+          const maj = (a & bb) ^ (a & c) ^ (bb & c);
+          const t2 = (S0 + maj) | 0;
+          h=g; g=f; f=e; e=(d+t1)|0; d=c; c=bb; bb=a; a=(t1+t2)|0;
+        }
+        H = H.map((v,i) => (v + [a,bb,c,d,e,f,g,h][i]) | 0);
+      }
+      return H.map((v) => (v >>> 0).toString(16).padStart(8, "0")).join("");
     }
     function getAdminHash() { try { return localStorage.getItem(ADMIN_HASH_KEY) || ADMIN_PASSWORD_HASH_DEFAULT; } catch (e) { return ADMIN_PASSWORD_HASH_DEFAULT; } }
     function getDisplayName(c, s, n) {
@@ -3450,6 +3515,51 @@
     function getCloudStudentKey() {
       const c = String(playerState.classNum || "").trim(); const s = String(playerState.seatNum || "").trim();
       return (c && s) ? `${c}_${s}`.replace(/[^A-Za-z0-9_]/g, "_") : "student";
+    }
+
+    // ---- v74：四碼生日驗證（月日 MMDD，只存 SHA-256 雜湊，不存明碼）----
+    const BIRTH_RESET_MARK = "RESET";
+    let birthVerifiedKey = "";   // 已通過雲端生日比對的班級_座號；未通過前不寫雲端
+    let birthPendingKey = "";    // 離線登入待連線後驗證的身分
+    let birthPendingHash = "";   // 待驗證的生日雜湊（只存雜湊，不存明碼）
+    function normalizeBirth(raw) {
+      const t = String(raw || "").trim().replace(/\s+/g, "");
+      let m = null, d = null, mm = t.match(/^(\d{1,2})[\/\-\.](\d{1,2})$/);
+      if (mm) { m = Number(mm[1]); d = Number(mm[2]); }
+      else if (/^\d{3}$/.test(t)) { m = Number(t[0]); d = Number(t.slice(1)); }
+      else if (/^\d{4}$/.test(t)) { m = Number(t.slice(0, 2)); d = Number(t.slice(2)); }
+      else return "";
+      const daysInMonth = [31,29,31,30,31,30,31,31,30,31,30,31];
+      if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= daysInMonth[m - 1])) return "";
+      return String(m).padStart(2, "0") + String(d).padStart(2, "0");
+    }
+    async function birthHashFor(cls, seat, mmdd) {
+      return sha256Hex("sci3d-birth-v74|" + cls + "_" + seat + "|" + mmdd);
+    }
+    // 回傳 {ok, hash, online, firstTime}；ok=false 代表生日與雲端/本機紀錄不一致
+    async function verifyBirth(cls, seat, mmdd) {
+      const key = cls + "_" + seat;
+      const hash = await birthHashFor(cls, seat, mmdd);
+      if (db && isCloudConnected) {
+        try {
+          const snap = await db.ref("sci3d/scores/" + key).once("value");
+          const cloud = snap.val();
+          const stored = cloud && cloud.birthHash;
+          if (stored && stored !== BIRTH_RESET_MARK && stored !== hash) return { ok: false, hash, online: true };
+          return { ok: true, hash, online: true, firstTime: !stored || stored === BIRTH_RESET_MARK };
+        } catch (e) { /* 讀取失敗視同離線，走本機比對 */ }
+      }
+      const local = loadStoredPlayers()[key];
+      const localHash = local && local.birthHash;
+      if (localHash && localHash !== BIRTH_RESET_MARK && localHash !== hash) return { ok: false, hash, online: false };
+      return { ok: true, hash, online: false, firstTime: !localHash || localHash === BIRTH_RESET_MARK };
+    }
+    function applyBirthResult(cls, seat, res) {
+      const key = cls + "_" + seat;
+      playerState.birthHash = res.hash;
+      if (res.online) { birthVerifiedKey = key; birthPendingKey = ""; birthPendingHash = ""; }
+      else { birthVerifiedKey = ""; birthPendingKey = key; birthPendingHash = res.hash; }
+      saveLocalState();
     }
     // 舊資料遷移：刪掉 rawName / 全名，改為班級+座號顯示
     (function migratePlayerStateV6() {
@@ -3704,9 +3814,10 @@
       const type = qObj ? (qObj.type || "MC").toUpperCase() : "MC";
       const btn = (id, label, enabled) => `<button class="btn-primary btn-secondary" ${enabled ? "" : "disabled style='opacity:.45;'"} onclick="useQuizItem('${id}')">${label}</button>`;
       let html = "";
-      html += btn("doubleStar", `⭐ 雙倍星星卡 ×${itemCount("doubleStar")}${quizEffects.doubleStar ? "（生效中）" : ""}`, itemCount("doubleStar") > 0 && !quizEffects.doubleStar && !activeQuiz.answered);
+      const isReviewQ = !!(qObj && qObj._isReview);
+      html += btn("doubleStar", `⭐ 雙倍星星卡 ×${itemCount("doubleStar")}${quizEffects.doubleStar ? "（生效中）" : ""}`, itemCount("doubleStar") > 0 && !quizEffects.doubleStar && !activeQuiz.answered && !isReviewQ);
       html += btn("removeWrong", `🔍 刪去卡 ×${itemCount("removeWrong")}`, itemCount("removeWrong") > 0 && type === "MC" && !quizEffects.removeWrongUsed && !activeQuiz.answered);
-      html += btn("doubleCoin", `🪙 雙倍島嶼幣卡 ×${itemCount("doubleCoin")}${quizEffects.doubleCoin ? "（生效中）" : ""}`, itemCount("doubleCoin") > 0 && !quizEffects.doubleCoin && !activeQuiz.answered);
+      html += btn("doubleCoin", `🪙 雙倍島嶼幣卡 ×${itemCount("doubleCoin")}${quizEffects.doubleCoin ? "（生效中）" : ""}`, itemCount("doubleCoin") > 0 && !quizEffects.doubleCoin && !activeQuiz.answered && !isReviewQ);
       bar.innerHTML = html;
     }
     function useQuizItem(id) {
@@ -3750,11 +3861,17 @@
         merged.items = cleanCountMap(cur.items);
         merged.coinsUpdatedAt = Number(cur.coinsUpdatedAt) || 0;
       }
+      // v74：birthHash 不可被一般存檔洗掉；雲端已有雜湊時以雲端為準，RESET/無雜湊時才接受 payload 的新雜湊
+      if (cur.birthHash && cur.birthHash !== BIRTH_RESET_MARK) merged.birthHash = cur.birthHash;
+      else if (payload.birthHash) merged.birthHash = payload.birthHash;
+      else delete merged.birthHash;
       merged.updatedAt = Date.now();
       return merged;
     }
     function pushScoreToCloud() {
       saveLocalState();
+      // v74：生日未通過雲端驗證前只存本機，不寫雲端，避免離線冒用覆寫他人紀錄
+      if (birthVerifiedKey !== getCloudStudentKey()) return;
       if (db && isCloudConnected) {
         const cls = String(playerState.classNum || "").trim();
         const seat = String(playerState.seatNum || "").trim();
@@ -3778,6 +3895,7 @@
           stampsCount: Object.keys(playerState.stamps || {}).length,
           updatedAt: Date.now()
         };
+        if (playerState.birthHash) payload.birthHash = playerState.birthHash;
         const p = db.ref("sci3d/scores/" + safeKey).transaction((cur) => mergeCloudRecord(cur, payload));
         if (p && p.catch) p.catch((e) => {
           console.warn("pushScore blocked:", e && e.code);
@@ -3795,6 +3913,19 @@
       db.ref("sci3d/scores/" + safeKey).once("value").then((snap) => {
         if (getCloudStudentKey() !== safeKey) return;
         const cloud = snap.val();
+        // v74：離線登入後連上雲端，先比對生日，通過才合併與寫回
+        if (birthVerifiedKey !== safeKey) {
+          const stored = cloud && cloud.birthHash;
+          if (stored && stored !== BIRTH_RESET_MARK && stored !== birthPendingHash) {
+            birthPendingKey = ""; birthPendingHash = "";
+            showToast("🚫 生日驗證不正確，雲端進度沒有載入也沒有被覆寫。請確認班級、座號和生日，或請老師在後台重設生日驗證。");
+            reopenLoginOverlay();
+            return;
+          }
+          birthVerifiedKey = safeKey;
+          if (birthPendingHash) playerState.birthHash = birthPendingHash;
+          birthPendingKey = ""; birthPendingHash = "";
+        }
         if (!cloud) { pushScoreToCloud(); return; }
         const beforeScore = Number(playerState.score) || 0;
         const beforeStamps = Object.keys(playerState.stamps || {}).length;
@@ -6429,7 +6560,7 @@
       const grid = document.getElementById("login-island-grid");
       const titleEl = document.getElementById("login-step1-title");
       if (!grid) return;
-      if (titleEl) titleEl.textContent = `⛵ 步驟一：選擇首航登陸島嶼（目前共有 ${islandsData.length} 座島嶼）`;
+      if (titleEl) titleEl.textContent = `⛵ 步驟一：選擇首航登陸島嶼（目前共有 ${islandsData.length} 座島嶼，登入後依年級自動登陸）`;
       grid.innerHTML = islandsData.map((isl, idx) => {
         const isSel = idx === selectedLoginIslandIdx;
         const isNew = isl.grade && isl.grade.includes("四上");
@@ -6479,18 +6610,32 @@
       selectedLoginIcon = el.getAttribute("data-icon");
     }
 
-    function startAdventureFromLogin() {
+    async function startAdventureFromLogin() {
       const cls = document.getElementById("login-class").value.trim();
       const seat = document.getElementById("login-seat").value.trim();
       const nick = document.getElementById("login-name").value.trim().slice(0, 10);
+      const birthMMDD = normalizeBirth(document.getElementById("login-birth").value);
       if (!["301", "401", "501", "601"].includes(cls) || !(Number(seat) >= 1 && Number(seat) <= 20)) {
         showToast("⚠️ 請選擇班級（301、401、501、601）和座號（1～20號）再出發喔！代號可以空白。");
         if (!cls) document.getElementById("login-class").focus(); else document.getElementById("login-seat").focus();
         return;
       }
+      if (!birthMMDD) {
+        showToast("⚠️ 請輸入四碼生日（月日），例如 3 月 5 日輸入 0305。");
+        document.getElementById("login-birth").focus();
+        return;
+      }
+      const birthRes = await verifyBirth(cls, seat, birthMMDD);
+      if (!birthRes.ok) {
+        showToast("🚫 生日驗證不正確，請確認班級、座號和四碼生日（月日）再試一次。忘記生日請請老師在後台重設。");
+        document.getElementById("login-birth").focus();
+        return;
+      }
       // v39：同班級座號已在別台裝置線上時擋下登入；同一台裝置重新登入不受影響
       const proceedLogin = () => {
       switchPlayerTo(cls, seat, nick, selectedLoginCareer, selectedLoginIcon);
+      applyBirthResult(cls, seat, birthRes);
+      if (birthRes.firstTime) showToast(birthRes.online ? "🎂 生日驗證已設定，之後登入請輸入同一組四碼生日。" : "🎂 已記錄生日驗證，連上雲端後會完成設定。");
 
       if (!loginIslandManual) {
         const gIdx = gradeChainFirstIslandIdx(cls);
@@ -6537,6 +6682,7 @@
       document.getElementById("login-class").value = playerState.classNum || "";
       document.getElementById("login-seat").value = playerState.seatNum || "";
       document.getElementById("login-name").value = playerState.nickname || "";
+      document.getElementById("login-birth").value = "";
       selectedLoginIslandIdx = currentIslandIdx;
       loginIslandManual = false;
       renderLoginIslands();
@@ -6646,6 +6792,92 @@
       selectedChip: null,
       answered: false
     };
+
+    // ===== v74 錯題精熟閉環 =====
+    // 概念單位＝島＋地標。答錯先看「為什麼」（既有詳解），隔 3 題答對後，
+    // 出同地標的另一題（不同題）確認修正；複習題不給星星/幣、不打海怪，防刷分。
+    // 佇列只存本機（依班級+座號分開），不寫雲端、不需改 Firebase 規則。
+    const MASTERY_GAP = 3;        // 隔幾題（答對題數）後出複習題
+    const MASTERY_MAX_ATTEMPTS = 3; // 每個概念最多複習次數，避免無限迴圈
+    function masteryKey() {
+      return "sci3d_mastery_v74_" + (playerState.classNum || "") + "_" + (playerState.seatNum || "");
+    }
+    function loadMastery() {
+      try {
+        const m = JSON.parse(localStorage.getItem(masteryKey()) || "null");
+        if (m && Array.isArray(m.queue)) { m.queue.forEach((e) => { e.scheduled = false; }); return m; }
+      } catch (e) {}
+      return { counter: 0, queue: [] };
+    }
+    function saveMastery(m) {
+      try { localStorage.setItem(masteryKey(), JSON.stringify(m)); } catch (e) {}
+    }
+    // 答錯時登記（同一題只登記一次；複習題答錯則重新排程）
+    function masteryRecordWrong(islandIdx, lmIdx, sourceQIndex, isReview) {
+      const m = loadMastery();
+      const conceptKey = islandIdx + "_" + lmIdx;
+      let entry = m.queue.find((e) => e.conceptKey === conceptKey);
+      if (!entry) {
+        entry = { conceptKey, islandIdx, lmIdx, sourceQIndex, attempts: 0, due: 0, scheduled: false };
+        m.queue.push(entry);
+      }
+      entry.sourceQIndex = sourceQIndex;
+      entry.due = m.counter + MASTERY_GAP;
+      entry.scheduled = false;
+      saveMastery(m);
+      return entry;
+    }
+    // 答對一題：推進計數；若是複習題則標記精熟並移出佇列
+    function masteryRecordCorrect(qObj) {
+      const m = loadMastery();
+      m.counter += 1;
+      let mastered = false, exhausted = false;
+      if (qObj && qObj._isReview && !qObj._reviewWrongThisTime) {
+        const idx = m.queue.findIndex((e) => e.conceptKey === qObj._conceptKey);
+        if (idx >= 0) { m.queue.splice(idx, 1); mastered = true; }
+      }
+      saveMastery(m);
+      return { mastered, exhausted };
+    }
+    // 複習題答錯：嘗試次數+1，達上限就移出佇列（避免卡住學生）
+    function masteryReviewWrong(qObj) {
+      const m = loadMastery();
+      const entry = m.queue.find((e) => e.conceptKey === qObj._conceptKey);
+      if (!entry) return { exhausted: false };
+      entry.attempts += 1;
+      entry.scheduled = false;
+      if (entry.attempts >= MASTERY_MAX_ATTEMPTS) {
+        m.queue = m.queue.filter((e) => e !== entry);
+        saveMastery(m);
+        return { exhausted: true };
+      }
+      entry.due = m.counter + MASTERY_GAP;
+      saveMastery(m);
+      return { exhausted: false };
+    }
+    // 把到期的複習題插入目前題組（下一題位置）；同地標換一題不同題目
+    function masteryInsertDueReviews() {
+      const m = loadMastery();
+      let inserted = 0;
+      m.queue.forEach((entry) => {
+        if (entry.scheduled || m.counter < entry.due) return;
+        const isl = islandsData[entry.islandIdx];
+        const lm = isl && isl.landmarks && isl.landmarks[entry.lmIdx];
+        if (!lm || !lm.questions || lm.questions.length < 2) return;
+        // 選同地標的另一題：從原題下一題開始輪，確保不是原題本身
+        let pick = (entry.sourceQIndex + 1 + entry.attempts) % lm.questions.length;
+        if (pick === entry.sourceQIndex) pick = (pick + 1) % lm.questions.length;
+        const reviewQ = Object.assign({}, lm.questions[pick], {
+          _isReview: true, _conceptKey: entry.conceptKey,
+          _islandIdx: entry.islandIdx, _lmIdx: entry.lmIdx, _srcIdx: pick
+        });
+        activeQuiz.questions.splice(activeQuiz.qIndex + 1 + inserted, 0, reviewQ);
+        entry.scheduled = true;
+        inserted += 1;
+      });
+      if (inserted) saveMastery(m);
+      return inserted;
+    }
 
 
     // ===== v50 互動實驗小遊戲（沉浸式學習原型）=====
@@ -7090,7 +7322,14 @@
         activeQuiz.lmIndex = lmIdx;
         activeQuiz.qIndex = 0;
         quizEffects.doubleCoin = false;
-        activeQuiz.questions = lm.questions;
+        // v74：複製題組再標記來源，複習題插入才不會污染原始題庫
+        activeQuiz.questions = lm.questions.map((q, i) => Object.assign({}, q, {
+          _isReview: false, _islandIdx: currentIslandIdx, _lmIdx: lmIdx, _srcIdx: i, _wrongRecorded: false
+        }));
+        // 之前地標留下的到期複習題，先排進這一組（qIndex=0 時插在第1題之後不合適，改插最前面）
+        activeQuiz.qIndex = -1;
+        masteryInsertDueReviews();
+        activeQuiz.qIndex = 0;
         document.getElementById("quiz-lm-title").textContent = `${lm.icon || "📍"} ${isl.name} — ${lm.name}`;
         document.getElementById("quiz-modal").classList.add("open");
         renderCurrentQuestion();
@@ -7116,8 +7355,9 @@
       activeQuiz.selectedMc = null;
       activeQuiz.selectedChip = null;
 
-      document.getElementById("quiz-progress-text").textContent =
-        `關卡進度：第 ${activeQuiz.qIndex + 1} / ${activeQuiz.questions.length} 題`;
+      document.getElementById("quiz-progress-text").textContent = qObj._isReview
+        ? `🔁 精熟複習題（不計分）：第 ${activeQuiz.qIndex + 1} / ${activeQuiz.questions.length} 題`
+        : `關卡進度：第 ${activeQuiz.qIndex + 1} / ${activeQuiz.questions.length} 題`;
       updateQuizBossHud();
       document.getElementById("quiz-question-text").textContent = qObj.q;
 
@@ -7282,6 +7522,21 @@
       const fb = document.getElementById("quiz-feedback");
       if (isCorrect) {
         activeQuiz.answered = true;
+        const masteryResult = masteryRecordCorrect(qObj);
+        if (qObj._isReview) {
+          // v74 複習題：只確認精熟，不給星星/島嶼幣、不打海怪，避免刷分
+          masteryInsertDueReviews();
+          fb.className = "feedback-box ok";
+          fb.style.display = "block";
+          fb.innerHTML = masteryResult.mastered
+            ? `🌟 <strong>精熟確認成功！這個概念你已經學會了！</strong>（複習題不計分）<br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`
+            : `✅ <strong>這題答對了！</strong>剛才有答錯，隔幾題會再換一題確認一次。（複習題不計分）<br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
+          document.getElementById("btn-submit-answer").style.display = "none";
+          const rNextBtn = document.getElementById("btn-next-question");
+          rNextBtn.style.display = "inline-flex";
+          rNextBtn.textContent = activeQuiz.qIndex < activeQuiz.questions.length - 1 ? "➡️ 下一題" : "🏅 領取地標紀念郵票！";
+          return;
+        }
         const luckyDouble = hasGear("crystal") && Math.random() < 0.15;
         const starGain = (quizEffects.doubleStar || luckyDouble) ? 40 : 20;
         quizEffects.doubleStar = false;
@@ -7297,14 +7552,33 @@
         fb.style.display = "block";
         fb.innerHTML = `🎉 <strong>答對了！獲得 +${starGain} 探險星星、+${coinGain} 島嶼幣！</strong>${luckyDouble ? " 🔮 幸運水晶發動，星星雙倍！" : ""}${damageBoss()}<br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
 
+        masteryInsertDueReviews();
         document.getElementById("btn-submit-answer").style.display = "none";
         const nextBtn = document.getElementById("btn-next-question");
         nextBtn.style.display = "inline-flex";
         nextBtn.textContent = activeQuiz.qIndex < activeQuiz.questions.length - 1 ? "➡️ 下一題" : "🏅 領取地標紀念郵票！";
       } else {
+        // v74：答錯先講「為什麼」（既有詳解），並把概念排入精熟佇列，隔 3 題換一題確認
+        let masteryNote = "";
+        if (qObj._isReview) {
+          qObj._reviewWrongThisTime = true;
+          const rw = masteryReviewWrong(qObj);
+          masteryNote = rw.exhausted
+            ? "<br/>📌 這個概念先記下來，之後上課再一起複習喔！"
+            : "<br/>🔁 沒關係，隔幾題會再換一題同概念的題目讓你確認一次。";
+        } else if (!qObj._wrongRecorded) {
+          qObj._wrongRecorded = true;
+          masteryRecordWrong(
+            qObj._islandIdx != null ? qObj._islandIdx : currentIslandIdx,
+            qObj._lmIdx != null ? qObj._lmIdx : activeQuiz.lmIndex,
+            qObj._srcIdx != null ? qObj._srcIdx : activeQuiz.qIndex,
+            false
+          );
+          masteryNote = "<br/>🔁 這個概念已經排入複習，隔 3 題會換一題同地標的題目確認你學會了。";
+        }
         fb.className = "feedback-box err";
         fb.style.display = "block";
-        fb.innerHTML = `❌ <strong>再試一次看看喔！</strong><br/>💡 <strong>提示：</strong>${qObj.hint || "檢查一下順序或分類是否完全正確！"}`;
+        fb.innerHTML = `❌ <strong>再試一次看看喔！</strong><br/>🧠 <strong>為什麼：</strong>${qObj.exp || qObj.hint || "檢查一下順序或分類是否完全正確！"}<br/>💡 <strong>提示：</strong>${qObj.hint || "仔細回想課本實驗的觀察重點喔！"}${masteryNote}`;
       }
     }
 
@@ -7371,7 +7645,7 @@
         box.innerHTML = "⏳ 正在從 Firebase 雲端讀取全班排行榜...";
         db.ref("sci3d/scores").orderByChild("score").limitToLast(15).once("value", (snap) => {
           const list = [];
-          snap.forEach((child) => { const v = child.val() || {}; delete v.name; delete v.rawName; if (!v.displayName && v.classNum) v.displayName = getDisplayName(v.classNum, v.seatNum, v.nickname || ""); list.push(v); });
+          snap.forEach((child) => { const v = child.val() || {}; delete v.name; delete v.rawName; delete v.birthHash; if (!v.displayName && v.classNum) v.displayName = getDisplayName(v.classNum, v.seatNum, v.nickname || ""); list.push(v); });
           list.reverse();
           renderLeaderboardList(list);
         });
@@ -7405,6 +7679,7 @@
       document.getElementById("edit-class").value = playerState.classNum || "";
       document.getElementById("edit-seat").value = playerState.seatNum || "";
       document.getElementById("edit-name").value = playerState.nickname || "";
+      document.getElementById("edit-birth").value = "";
       document.getElementById("profile-modal").classList.add("open");
     }
 
@@ -7417,16 +7692,29 @@
       showToast(`已選擇探險職業：${emoji} ${careerName}`);
     }
 
-    function savePlayerName() {
+    async function savePlayerName() {
       const cls = document.getElementById("edit-class").value.trim();
       const seat = document.getElementById("edit-seat").value.trim();
       const nick = document.getElementById("edit-name").value.trim().slice(0, 10);
-      if (!cls || !seat) {
-        showToast("⚠️ 請輸入班級和座號！");
+      if (!["301", "401", "501", "601"].includes(cls) || !(Number(seat) >= 1 && Number(seat) <= 20)) {
+        showToast("⚠️ 請輸入班級（301、401、501、601）和座號（1～20號）！");
+        return;
+      }
+      const birthMMDD = normalizeBirth(document.getElementById("edit-birth").value);
+      if (!birthMMDD) {
+        showToast("⚠️ 請輸入四碼生日（月日），例如 3 月 5 日輸入 0305。換角色也要驗證生日。");
+        document.getElementById("edit-birth").focus();
+        return;
+      }
+      const birthRes = await verifyBirth(cls, seat, birthMMDD);
+      if (!birthRes.ok) {
+        showToast("🚫 生日驗證不正確，沒有切換角色。請確認班級、座號和生日。");
+        document.getElementById("edit-birth").focus();
         return;
       }
       // v7：同上，換身分就切換到該生的獨立進度
       switchPlayerTo(cls, seat, nick, playerState.career, playerState.avatar);
+      applyBirthResult(cls, seat, birthRes);
       renderHUD();
       placePlayerDoll();
       publishPresence(true);
@@ -7470,6 +7758,141 @@
       renderAdminIslandsList();
     }
 
+
+
+    // ---- v74：教師預先匯入生日驗證（明碼只在本機瀏覽器雜湊，雲端只存 birthHash）----
+    let birthImportRows = [];
+    function parseBirthImport(text) {
+      const rows = [], errors = [], seen = {};
+      String(text || "").split(/\r?\n/).forEach((raw, i) => {
+        const line = raw.trim();
+        if (!line) return;
+        if (/班級|class/i.test(line) && /座號|seat/i.test(line)) return; // 標題列
+        const parts = line.split(/[,\t;，、\s]+/).filter(Boolean);
+        let cls = "", seat = "", birthRaw = "";
+        if (parts.length >= 3) { cls = parts[0].replace(/班$/, ""); seat = parts[1].replace(/號$/, ""); birthRaw = parts.slice(2).join("/"); }
+        else {
+          const m = line.match(/(301|401|501|601)\s*班?\s*[,\s]*(\d{1,2})\s*號?\s*[,\s]*(\d{1,2}[\/\-\.]\d{1,2}|\d{3,4})/);
+          if (m) { cls = m[1]; seat = m[2]; birthRaw = m[3]; }
+        }
+        const mmdd = normalizeBirth(birthRaw);
+        if (!["301","401","501","601"].includes(cls) || !(Number(seat) >= 1 && Number(seat) <= 20) || !mmdd) {
+          errors.push("第 " + (i + 1) + " 行格式錯誤：" + line);
+          return;
+        }
+        const key = cls + "_" + seat;
+        if (seen[key]) {
+          if (seen[key] !== mmdd) errors.push("第 " + (i + 1) + " 行與前面重複且生日不同：" + line);
+          return; // 相同重複只算一筆
+        }
+        seen[key] = mmdd;
+        rows.push({ cls, seat: String(Number(seat)), mmdd, key });
+      });
+      return { rows, errors };
+    }
+    function loadBirthImportFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("admin-birth-import-text").value = String(reader.result || "");
+        previewBirthImport();
+      };
+      reader.readAsText(file);
+    }
+    async function previewBirthImport() {
+      const resultEl = document.getElementById("admin-birth-import-result");
+      const btn = document.getElementById("admin-birth-import-btn");
+      const parsed = parseBirthImport(document.getElementById("admin-birth-import-text").value);
+      birthImportRows = parsed.rows;
+      let msg = "預覽：可匯入 " + parsed.rows.length + " 筆";
+      if (parsed.errors.length) msg += "，格式錯誤 " + parsed.errors.length + " 筆（不會匯入）：\n" + parsed.errors.slice(0, 10).join("\n") + (parsed.errors.length > 10 ? "\n…等共 " + parsed.errors.length + " 筆" : "");
+      if (parsed.rows.length && db && isCloudConnected) {
+        try {
+          const snap = await db.ref("sci3d/scores").once("value");
+          const all = snap.val() || {};
+          let noRecord = 0, hasHash = 0, resetMark = 0;
+          for (const r of parsed.rows) {
+            const rec = all[r.key];
+            if (!rec) noRecord++;
+            else if (rec.birthHash && rec.birthHash !== BIRTH_RESET_MARK) hasHash++;
+            else if (rec.birthHash === BIRTH_RESET_MARK) resetMark++;
+          }
+          msg += "\n雲端現況：尚無紀錄 " + noRecord + " 筆（匯入時會建立 0 分紀錄並寫入生日驗證）、已有生日驗證 " + hasHash + " 筆、已重設待設定 " + resetMark + " 筆。";
+          if (hasHash) msg += "\n⚠️ 已有生日驗證的學生：生日相同會跳過；不同且未勾選覆蓋會失敗，勾選覆蓋才會改成清單上的生日。";
+        } catch (e) { msg += "\n（雲端現況讀取失敗，匯入時會逐筆再確認）"; }
+      } else if (parsed.rows.length) {
+        msg += "\n⚠️ 目前離線，連上雲端後才能匯入。";
+      }
+      resultEl.textContent = msg;
+      const canImport = parsed.rows.length > 0;
+      btn.disabled = !canImport;
+      btn.style.opacity = canImport ? "1" : ".5";
+      return parsed;
+    }
+    async function doBirthImport() {
+      if (!adminSessionActive) { showToast("🔒 請先登入教師管理後台。"); return; }
+      if (!db || !isCloudConnected) { showToast("☁️ 目前離線，無法匯入，請連上網路再試。"); return; }
+      const parsed = parseBirthImport(document.getElementById("admin-birth-import-text").value);
+      const rows = parsed.rows;
+      if (!rows.length) { showToast("⚠️ 沒有可匯入的資料，請先預覽檢查。"); return; }
+      const overwrite = document.getElementById("admin-birth-import-overwrite").checked;
+      if (!confirm("確定匯入 " + rows.length + " 位學生的生日驗證嗎？" + (overwrite ? "\n已勾選覆蓋：已有不同生日驗證的學生會改成清單上的生日。" : "") + "\n匯入後輸入欄位會自動清空。")) return;
+      const resultEl = document.getElementById("admin-birth-import-result");
+      let ok = 0, skipped = 0, failed = 0; const failList = [];
+      for (const r of rows) {
+        try {
+          const hash = await birthHashFor(r.cls, r.seat, r.mmdd);
+          const ref = db.ref("sci3d/scores/" + r.key);
+          const rec = (await ref.once("value")).val();
+          if (!rec) {
+            await ref.set({ classNum: r.cls, seatNum: r.seat, displayName: getDisplayName(r.cls, r.seat, ""), score: 0, stampsCount: 0, updatedAt: Date.now(), birthHash: hash });
+            ok++;
+          } else if (rec.birthHash === hash) { skipped++; }
+          else if (!rec.birthHash || rec.birthHash === BIRTH_RESET_MARK) { await ref.update({ birthHash: hash }); ok++; }
+          else if (overwrite) {
+            await ref.update({ birthHash: BIRTH_RESET_MARK });
+            await ref.update({ birthHash: hash });
+            ok++;
+          } else { failed++; failList.push(r.cls + "班" + r.seat + "號（已有不同生日驗證，未勾選覆蓋）"); }
+        } catch (e) { failed++; failList.push(r.cls + "班" + r.seat + "號（" + (e && e.code || "寫入失敗") + "）"); }
+        resultEl.textContent = "匯入中… 成功 " + ok + "、跳過 " + skipped + "、失敗 " + failed + " / 共 " + rows.length + " 筆";
+      }
+      // 明碼不留：清空輸入與檔案選擇
+      document.getElementById("admin-birth-import-text").value = "";
+      document.getElementById("admin-birth-import-file").value = "";
+      birthImportRows = [];
+      const btn = document.getElementById("admin-birth-import-btn");
+      btn.disabled = true; btn.style.opacity = ".5";
+      resultEl.textContent = "✅ 匯入完成：成功 " + ok + " 筆、跳過（生日相同）" + skipped + " 筆、失敗 " + failed + " 筆。" +
+        (parsed.errors.length ? "\n格式錯誤未匯入 " + parsed.errors.length + " 筆。" : "") +
+        (failList.length ? "\n失敗名單：\n" + failList.join("\n") : "") +
+        "\n輸入欄位已清空。請刪除你電腦裡的生日明碼清單檔，不要貼到聊天或傳給別人。";
+      showToast("📥 生日驗證匯入完成：成功 " + ok + " 筆");
+    }
+    async function adminResetBirth() {
+      if (!adminSessionActive) { showToast("🔒 請先登入教師管理後台。"); return; }
+      const cls = document.getElementById("admin-reset-class").value.trim();
+      const seat = document.getElementById("admin-reset-seat").value.trim();
+      if (!cls || !seat) { showToast("⚠️ 請先選擇要重設的班級和座號。"); return; }
+      if (!db || !isCloudConnected) { showToast("☁️ 目前離線，無法重設雲端生日驗證，請連上網路再試。"); return; }
+      if (!confirm(`確定要重設 ${cls}班 ${seat}號 的生日驗證嗎？\n該生下次登入輸入的生日會重新成為驗證生日，進度不會被刪除。`)) return;
+      const key = cls + "_" + seat;
+      try {
+        const snap = await db.ref("sci3d/scores/" + key).once("value");
+        if (!snap.val()) { showToast(`ℹ️ ${cls}班 ${seat}號 還沒有雲端紀錄，不需要重設，下次登入會直接設定生日。`); return; }
+        await db.ref("sci3d/scores/" + key).update({ birthHash: BIRTH_RESET_MARK });
+        // 本機若有該生紀錄，同步清除舊雜湊，避免離線比對還用舊生日
+        try {
+          const map = loadStoredPlayers();
+          if (map[key]) { map[key].birthHash = BIRTH_RESET_MARK; localStorage.setItem(PLAYER_MAP_KEY, JSON.stringify(map)); }
+        } catch (e) {}
+        if (getCloudStudentKey() === key) { birthVerifiedKey = ""; birthPendingKey = ""; birthPendingHash = ""; playerState.birthHash = BIRTH_RESET_MARK; saveLocalState(); }
+        showToast(`✅ 已重設 ${cls}班 ${seat}號 的生日驗證，下次登入重新設定。`);
+      } catch (e) {
+        showToast("❌ 重設失敗：雲端規則可能尚未更新，請先發佈 v74 規則再試。");
+      }
+    }
     async function verifyAdmin() {
       const pwd = document.getElementById("admin-pwd-input").value.trim();
       if (!pwd) { showToast("⚠️ 請輸入管理密碼！"); return; }
@@ -7782,7 +8205,7 @@
       const apb = docClone.querySelector("#admin-panel-box");
       if (apb) apb.style.display = "none";
       docClone.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
-      ["#login-class", "#login-seat", "#login-name"].forEach((sel) => {
+      ["#login-class", "#login-seat", "#login-name", "#login-birth", "#edit-birth"].forEach((sel) => {
         const input = docClone.querySelector(sel);
         if (input) { input.removeAttribute("value"); input.value = ""; }
       });
@@ -7820,6 +8243,7 @@
       document.getElementById("login-class").value = "";
       document.getElementById("login-seat").value = "";
       document.getElementById("login-name").value = "";
+      document.getElementById("login-birth").value = "";
       selectedLoginCareer = playerState.career || "自然觀察家";
       selectedLoginIcon = playerState.avatar || "🔭";
       renderAllUI();
