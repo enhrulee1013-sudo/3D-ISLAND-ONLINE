@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>芳苑國小課程遊戲主題樂園</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, #a8ddf0 0%, #d8f0e8 45%, #fdf0cd 100%);
+    color: #4a3b22;
+    padding: 28px 20px 40px;
+  }
+  header { text-align: center; margin: 10px auto 8px; max-width: 1100px; }
+  h1 {
+    margin: 0; font-size: clamp(30px, 6vw, 54px); font-weight: 900; letter-spacing: .04em;
+    color: #5a3d16; text-shadow: 0 2px 0 rgba(255,255,255,.75);
+  }
+  .subtitle { margin: 10px 0 0; font-size: clamp(16px, 2.6vw, 22px); font-weight: 700; color: #6b5a36; }
+  main {
+    max-width: 1100px; margin: 26px auto 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px;
+  }
+  /* ===== 新增卡片方法 =====
+     複製下面一整段 <a class="card"> ... </a>，改三個地方：
+     1) href="新檔案名.html"（與 theme.html 同一層的相對連結）
+     2) <div class="icon"> 裡的圖示
+     3) <h2> 標題與 <p> 說明
+     卡片會自動排版，不用改 CSS。 */
+  .card {
+    display: block; text-decoration: none; color: inherit;
+    background: rgba(255, 252, 240, .94);
+    border: 4px solid #f0d488; border-radius: 28px;
+    padding: 30px 26px 26px; text-align: center;
+    box-shadow: 0 10px 24px rgba(90, 61, 22, .18);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    min-height: 280px;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-6px) scale(1.015);
+    border-color: #f6c453;
+    box-shadow: 0 18px 34px rgba(90, 61, 22, .26);
+    outline: none;
+  }
+  .card:active { transform: translateY(0) scale(.985); }
+  .icon { font-size: clamp(64px, 12vw, 96px); line-height: 1.1; }
+  .card h2 { margin: 12px 0 8px; font-size: clamp(24px, 4vw, 34px); font-weight: 900; color: #5a3d16; }
+  .card p { margin: 0; font-size: clamp(16px, 2.4vw, 20px); line-height: 1.6; font-weight: 600; color: #6b5a36; }
+  .go {
+    display: inline-block; margin-top: 18px; padding: 12px 34px;
+    background: #f6c453; color: #5a3d16; border-radius: 999px;
+    font-size: clamp(18px, 2.6vw, 22px); font-weight: 900;
+    box-shadow: 0 4px 0 #d9a94e;
+  }
+  footer { text-align: center; margin-top: 30px; font-size: 15px; font-weight: 600; color: #8a7648; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎡 芳苑國小課程遊戲主題樂園</h1>
+    <p class="subtitle">點一張卡片，開始今天的課程冒險！</p>
+  </header>
+
+  <main>
+    <a class="card" href="cow.html">
+      <div class="icon">🐮</div>
+      <h2>世界牛文化大冒險</h2>
+      <p>五站闖關檢核：芳苑海牛採蚵、環遊世界看牛、肯亞獅子燈、夏威夷牛仔、繪本尋牛，答對得分拿星星！</p>
+      <span class="go">開始闖關 ▶</span>
+    </a>
+
+    <a class="card" href="papercut.html">
+      <div class="icon">✂️</div>
+      <h2>學生學習單剪紙追逐</h2>
+      <p>上傳照片，拖曳框選喜歡的圖案，做成有白色紙邊的剪紙作品！</p>
+      <span class="go">開始剪紙 ▶</span>
+    </a>
+  </main>
+
+  <footer>芳苑國小 · 課程遊戲主題樂園</footer>
+</body>
+</html>

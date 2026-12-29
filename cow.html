@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>世界牛文化大冒險｜芳苑國小校本課程</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft JhengHei","PingFang TC",sans-serif;background:linear-gradient(180deg,#bfe8ff 0%,#e8f9e3 55%,#fff6d9 100%);min-height:100vh;color:#3a2e1f}
+  header{text-align:center;padding:22px 12px 6px}
+  header h1{font-size:clamp(26px,5vw,42px);color:#5b3a1a;text-shadow:2px 2px 0 #fff}
+  header p{margin-top:6px;color:#6b5636;font-size:clamp(14px,2.5vw,18px)}
+  #hud{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:14px auto 4px;max-width:820px;padding:0 12px}
+  .pill{color:#3a2e1f;background:#fff;border:3px solid #f2b544;border-radius:999px;padding:6px 18px;font-weight:bold;font-size:17px;box-shadow:0 3px 0 #e0a02e}
+  #path{display:flex;justify-content:center;align-items:flex-start;gap:0;max-width:900px;margin:18px auto 6px;padding:0 10px;flex-wrap:wrap}
+  .station{color:#3a2e1f;display:flex;flex-direction:column;align-items:center;width:118px;text-align:center;cursor:pointer;background:none;border:none;font-family:inherit}
+  .station .dot{width:74px;height:74px;border-radius:50%;background:#fff;border:4px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:36px;transition:transform .2s;position:relative}
+  .station.open .dot{border-color:#f2b544;box-shadow:0 4px 0 #e0a02e}
+  .station.open:hover .dot{transform:scale(1.1) rotate(-3deg)}
+  .station.done .dot{border-color:#58b368;background:#e6f7e9}
+  .station.locked{opacity:.45;cursor:not-allowed}
+  .station .name{margin-top:6px;font-weight:bold;font-size:15px;line-height:1.3}
+  .station .stars{font-size:14px;color:#f2a007;min-height:18px}
+  .link{align-self:center;font-size:22px;color:#b0894f;margin:0 -4px;padding-bottom:44px}
+  main{max-width:820px;margin:14px auto 40px;padding:0 12px}
+  .card{background:#fffdf6;border:4px solid #f2b544;border-radius:24px;padding:26px 24px;box-shadow:0 8px 24px rgba(120,80,20,.18)}
+  .card h2{font-size:clamp(20px,4vw,28px);color:#5b3a1a;margin-bottom:10px}
+  .card .intro{font-size:17px;line-height:1.7;color:#5a4a33}
+  .bigbtn{display:inline-block;margin-top:18px;background:#58b368;color:#fff;border:none;border-bottom:5px solid #3d8a4c;border-radius:999px;padding:14px 38px;font-size:20px;font-weight:bold;cursor:pointer;font-family:inherit}
+  .bigbtn:hover{filter:brightness(1.07)}
+  .bigbtn:active{transform:translateY(3px);border-bottom-width:2px}
+  .qmeta{color:#a07c3f;font-weight:bold;margin-bottom:8px}
+  .qtext{font-size:clamp(19px,3.6vw,24px);font-weight:bold;line-height:1.55;margin-bottom:18px}
+  .opts{display:grid;gap:12px}
+  .opt{color:#3a2e1f;text-align:left;background:#fff;border:3px solid #e5d3ae;border-radius:16px;padding:14px 18px;font-size:18px;cursor:pointer;font-family:inherit;transition:all .15s}
+  .opt:hover:not(:disabled){border-color:#f2b544;background:#fff8e6;transform:translateX(4px)}
+  .opt.correct{color:#1e5c2e;background:#e6f7e9;border-color:#58b368;font-weight:bold}
+  .opt.wrong{color:#8c2626;background:#fdecec;border-color:#e05a5a}
+  .opt:disabled{cursor:default;opacity:.92}
+  #feedback{margin-top:18px;border-radius:16px;padding:16px 18px;font-size:17px;line-height:1.65;display:none}
+  #feedback.good{background:#e6f7e9;border:3px solid #58b368}
+  #feedback.bad{background:#fff3e0;border:3px solid #f2a007}
+  .progress{height:14px;background:#f0e2c4;border-radius:999px;overflow:hidden;margin-bottom:16px}
+  .progress>div{height:100%;background:linear-gradient(90deg,#f2b544,#58b368);width:0%;transition:width .4s}
+  .center{text-align:center}
+  .trophy{font-size:76px}
+  .review{text-align:left;margin-top:16px}
+  .review li{margin:10px 0 10px 22px;line-height:1.6;font-size:16px}
+  footer{text-align:center;color:#8a744e;padding:0 12px 30px;font-size:14px;line-height:1.7}
+  @media(max-width:640px){.station{width:62px}.station .dot{width:52px;height:52px;font-size:26px}.station .name{font-size:12px}.link{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐄 世界牛文化大冒險 🌍</h1>
+  <p>跟著探險地圖走完五站，看看你有多認識世界各地的牛文化！</p>
+</header>
+
+<div id="hud">
+  <span class="pill">⭐ 分數：<span id="score">0</span> / 200</span>
+  <span class="pill">🏅 完成站數：<span id="doneCount">0</span> / 5</span>
+</div>
+
+<nav id="path"></nav>
+<main id="stage"></main>
+
+<footer>
+  芳苑國小校本課程「世界牛文化」檢核遊戲<br>
+  內容依據 Padlet「世界牛文化網站數位書籤」五站探險任務設計
+</footer>
+
+<script>
+const STATIONS = [
+{
+  icon:"🌊", short:"芳苑海牛", title:"第一站：臺灣彰化芳苑海牛採蚵文化",
+  intro:"我們的家鄉芳苑，有全世界獨一無二的「黃牛下海拉車運蚵」文化！海牛在潮間帶幫蚵農工作，已經超過一百年了。準備好回答了嗎？",
+  questions:[
+    {q:"芳苑的「海牛」其實是哪一種牛？",opts:["黃牛","乳牛","氂牛","鬥牛"],a:0,
+     why:"海牛是經過特殊訓練的黃牛，性格溫和，專門在潮間帶幫蚵農拉車運蚵。"},
+    {q:"海牛工作的地點在哪裡？",opts:["高山草原","潮間帶的蚵田","沙漠綠洲","森林裡"],a:1,
+     why:"芳苑有大片潮間帶，海牛深入泥質蚵田，幫忙養殖、採收和載運珍珠蚵。"},
+    {q:"為什麼蚵農用海牛拉車，而不是開車進蚵田？",opts:["因為牛跑得比車快","因為車子會陷進泥沼，海牛比較能適應潮汐和泥灘地形","因為車子太吵會嚇到蚵","因為牛喜歡游泳"],a:1,
+     why:"車輛在泥灘容易陷住、漲潮時無法行進；海牛能適應海邊潮汐與沙灘地形，還會提醒蚵農漲潮要返程。"},
+    {q:"現在海牛文化遇到的挑戰是什麼？",opts:["海牛數量太多","鐵牛車逐漸取代海牛，海牛數量減少，文化需要保存傳承","蚵變得太便宜","潮間帶消失了"],a:1,
+     why:"1980 年代後鐵牛車取代海牛，海牛數量銳減。現在「芳苑潮間帶牛車採蚵」已登錄為無形文化資產，還有海牛學校在傳承。"}
+  ]
+},
+{
+  icon:"🌎", short:"世界牛地圖", title:"第二站：環遊世界看牛的超能力",
+  intro:"牛在全世界都扮演超級英雄！日本、韓國、泰國、西班牙……每個地方的人對牛有完全不一樣的看法與習俗，一起來看看牛的世界地圖。",
+  questions:[
+    {q:"依照地理起源，世界上的牛大致可以分成哪三種？",opts:["歐洲牛、亞洲牛、非洲牛","大牛、中牛、小牛","黃牛、水牛、乳牛","公牛、母牛、小牛"],a:0,
+     why:"因為地理隔離演化的差異，牛大致分為歐洲牛、亞洲牛、非洲牛三大類。"},
+    {q:"在日本，家牛發展成世界有名的什麼牛？",opts:["安格斯牛","和牛","荷蘭牛","鬥牛"],a:1,
+     why:"歐洲牛傳到日本後，發展成有名的「和牛」。"},
+    {q:"在西藏高原上，哪種牛身披長毛、不怕寒冷，幫忙馱運重物？",opts:["水牛","氂牛","黃牛","乳牛"],a:1,
+     why:"氂牛的長毛可以抵禦高山嚴寒，是高原居民肉、乳的來源，也是馱運重物的好幫手。"},
+    {q:"義大利著名的 Mozzarella 起司，是用哪種牛的奶做的？",opts:["氂牛奶","水牛奶","黃牛奶","山羊奶"],a:1,
+     why:"水牛奶含脂量高，義大利 Mozzarella 乾酪就是用水牛奶製成的。"}
+  ]
+},
+{
+  icon:"🦁", short:"肯亞理查", title:"第三站：非洲大草原上保護牛的創意",
+  intro:"東非馬賽族的少年理查（Richard Turere），想出了一個超級點子，不用傷害任何動物，就保護了牛群！",
+  video:{url:"https://www.youtube.com/watch?v=RAoo--SeUIk",label:"🎬 先看影片：理查在 TED 分享獅子燈的故事（約7分鐘）"},
+  questions:[
+    {q:"理查幾歲開始負責照顧爸爸的牛？",opts:["5 歲","9 歲","15 歲","18 歲"],a:1,
+     why:"理查 9 歲就開始看顧牛群，他家靠近奈洛比國家公園，常常有野生動物出沒。"},
+    {q:"在馬賽族的文化裡，牛代表什麼？",opts:["只是食物","生命與財富，非常重要","寵物玩具","交通工具而已"],a:1,
+     why:"馬賽族相信牛是上天賜予的，牛代表人們的生命與財富，保護牛是男孩重要的責任。"},
+    {q:"獅子半夜來偷吃牛，理查發明了什麼來解決？",opts:["更大的圍牆","會閃爍的燈，模仿有人拿手電筒巡邏","訓練牛打架","放鞭炮"],a:1,
+     why:"理查發現獅子怕移動的燈光，於是發明「獅子燈」：LED 燈圍著牛舍輪流閃爍，讓獅子以為有人在巡邏。"},
+    {q:"理查的發明最了不起的地方是什麼？",opts:["讓牛跑得更快","不用傷害獅子，也能保護牛群，人和動物都平安","讓獅子變成寵物","讓牛不用吃草"],a:1,
+     why:"以前牛被吃掉，人們會報復殺獅子。獅子燈同時保護了牛和獅子，後來推廣到世界許多地方。"}
+  ]
+},
+{
+  icon:"🤠", short:"夏威夷牛仔", title:"第四站：熱帶島嶼上的草帽牛仔文化",
+  intro:"大家都以為夏威夷只有陽光和海灘，其實那裡有快兩百年歷史的「Paniolo 牛仔文化」！",
+  video:{url:"https://www.youtube.com/watch?v=YenCfemAVoY&t=338s",label:"🎬 先看影片：夏威夷 Paniolo 騎馬趕牛（5:38–16:40）"},
+  questions:[
+    {q:"「Paniolo」指的是什麼？",opts:["夏威夷的牛仔","夏威夷的舞蹈","一種牛的品種","夏威夷的海灘"],a:0,
+     why:"Paniolo 是夏威夷牛仔的稱呼，這個字是由西班牙文 español 演變來的。"},
+    {q:"夏威夷的牛仔文化大約有多久的歷史？",opts:["不到 10 年","約 50 年","快 200 年","上千年"],a:2,
+     why:"夏威夷牛仔文化從 1800 年代開始，已經快兩百年，比美國西部牛仔還早出現。"},
+    {q:"是誰把騎馬、套牛的技術教給夏威夷人的？",opts:["英國水手","墨西哥牛仔（vaqueros）","日本農夫","澳洲牧羊人"],a:1,
+     why:"國王邀請來自加州的墨西哥牛仔 vaqueros 來教夏威夷人騎馬、套牛、做馬鞍等技術。"},
+    {q:"夏威夷小朋友是怎麼學牛仔文化的？",opts:["看電視學","跟著爸爸媽媽在牧場裡學習騎馬、套牛，一代一代傳承","在學校考試","玩電動遊戲"],a:1,
+     why:"Paniolo 家庭的孩子從小跟著父母在牧場工作學習，把牛仔傳統一代一代傳下去，他們還戴著編織的草帽。"}
+  ]
+},
+{
+  icon:"📚", short:"繪本尋牛", title:"第五站：從故事繪本裡尋找牛的足跡",
+  intro:"最後一站來到兒童文化館的繪本世界！在童話、寓言和民間故事裡，牛通常代表什麼樣的個性呢？",
+  questions:[
+    {q:"在兒童文化館網站找牛的故事，要在關鍵字欄位搜尋什麼字？",opts:["馬","牛","羊","豬"],a:1,
+     why:"在關鍵字欄位搜尋「牛」，就能找到各種和牛有關的童話、寓言與繪本。"},
+    {q:"在故事繪本裡，牛通常代表什麼樣的個性？",opts:["懶惰又愛睡覺","勤勞、可靠的工作夥伴","愛搗蛋的小壞蛋","膽小怕事"],a:1,
+     why:"牛在故事裡常是勤勞、聰明、充滿趣味的工作夥伴，陪伴人類一起生活。"},
+    {q:"判斷題：「牛對人類只有食用價值，沒有其他用處。」這句話對嗎？",opts:["對，牛只能吃","不對，牛還能耕田、拉車、產奶，也是文化和故事的一部分"],a:1,
+     why:"從芳苑海牛、馬賽族的牛到夏威夷牧場，牛在世界各地都是人類重要的夥伴，不只是食物。"},
+    {q:"最後配對題：哪一個配對是正確的？",opts:["芳苑—海牛採蚵、肯亞—獅子燈、夏威夷—Paniolo 牛仔","芳苑—Paniolo 牛仔、肯亞—海牛採蚵、夏威夷—獅子燈","芳苑—獅子燈、肯亞—Paniolo 牛仔、夏威夷—海牛採蚵"],a:0,
+     why:"芳苑是海牛採蚵、肯亞理查發明獅子燈、夏威夷是 Paniolo 牛仔文化，你都記住了！"}
+  ]
+}
+];
+
+let state = { unlocked:0, done:[false,false,false,false,false], stars:[0,0,0,0,0], score:0, wrong:[] };
+let cur = null; // {station, qIndex, stationScore}
+
+const stage = document.getElementById('stage');
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function renderPath(){
+  const nav = document.getElementById('path');
+  nav.innerHTML = '';
+  STATIONS.forEach((s,i)=>{
+    if(i>0){ const l=document.createElement('span'); l.className='link'; l.textContent='➜'; nav.appendChild(l); }
+    const b=document.createElement('button');
+    const open = i<=state.unlocked;
+    b.className='station'+(state.done[i]?' done':open?' open':' locked');
+    b.innerHTML=`<span class="dot">${state.done[i]?'✅':open?s.icon:'🔒'}</span><span class="name">第${i+1}站<br>${s.short}</span><span class="stars">${'⭐'.repeat(state.stars[i])}</span>`;
+    b.onclick=()=>{ if(open) showIntro(i); };
+    nav.appendChild(b);
+  });
+  document.getElementById('score').textContent=state.score;
+  document.getElementById('doneCount').textContent=state.done.filter(Boolean).length;
+}
+
+function showHome(){
+  renderPath();
+  const allDone = state.done.every(Boolean);
+  stage.innerHTML=`<div class="card center">
+    <div style="font-size:64px">🐄🗺️🐂</div>
+    <h2>探險家，出發囉！</h2>
+    <p class="intro">地圖上有五站：芳苑海牛、世界牛地圖、肯亞理查、夏威夷牛仔、繪本尋牛。<br>
+    每站 4 題，答對一題得 10 分，全部完成最高 200 分！<br>
+    ${allDone?'你已經完成全部五站，可以點任一站再挑戰一次，或看最後結算。':'點上面亮起來的站點開始挑戰，完成一站才能解鎖下一站。'}</p>
+    <button class="bigbtn" onclick="showIntro(${Math.min(state.unlocked,4)})">${state.done.some(Boolean)?'繼續挑戰':'開始第一站'} ▶</button>
+    ${allDone?'<br><button class="bigbtn" style="background:#f2b544;border-bottom-color:#c98f1d" onclick="showFinal()">看結算成績 🏆</button>':''}
+  </div>`;
+}
+
+function showIntro(i){
+  renderPath();
+  const s=STATIONS[i];
+  stage.innerHTML=`<div class="card center">
+    <div style="font-size:64px">${s.icon}</div>
+    <h2>${s.title}</h2>
+    <p class="intro">${s.intro}</p>
+    ${s.video?`<p><a href="${s.video.url}" target="_blank" rel="noopener" style="display:inline-block;background:#c0392b;color:#fff;font-weight:900;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:17px">${s.video.label}</a></p>`:""}
+    <button class="bigbtn" onclick="startStation(${i})">開始答題（共 4 題）▶</button>
+    <br><button class="bigbtn" style="background:#b0894f;border-bottom-color:#8a6a38;font-size:16px;padding:10px 26px" onclick="showHome()">回地圖</button>
+  </div>`;
+}
+
+function startStation(i){
+  cur={station:i,qIndex:0,stationScore:0,firstTry:!state.done[i]};
+  showQuestion();
+}
+
+function showQuestion(){
+  const s=STATIONS[cur.station], q=s.questions[cur.qIndex];
+  const opts=shuffle(q.opts.map((t,idx)=>({t,correct:idx===q.a})));
+  stage.innerHTML=`<div class="card">
+    <div class="progress"><div style="width:${cur.qIndex/4*100}%"></div></div>
+    <div class="qmeta">${s.icon} ${s.title}｜第 ${cur.qIndex+1} / 4 題</div>
+    <div class="qtext">${q.q}</div>
+    <div class="opts">${opts.map(o=>`<button class="opt" data-correct="${o.correct}">${o.t}</button>`).join('')}</div>
+    <div id="feedback"></div>
+  </div>`;
+  stage.querySelectorAll('.opt').forEach(btn=>{
+    btn.onclick=()=>{
+      const correct = btn.dataset.correct==='true';
+      stage.querySelectorAll('.opt').forEach(b=>{
+        b.disabled=true;
+        if(b.dataset.correct==='true') b.classList.add('correct');
+      });
+      if(!correct) btn.classList.add('wrong');
+      if(correct){ cur.stationScore+=10; }
+      else if(cur.firstTry){ state.wrong.push({station:s.title,q:q.q,ans:q.opts[q.a],why:q.why}); }
+      const fb=document.getElementById('feedback');
+      fb.className=correct?'good':'bad'; fb.style.display='block';
+      fb.innerHTML=`<b>${correct?'🎉 答對了！+10 分':'💡 差一點點，正確答案已經用綠色標出來囉！'}</b><br>${q.why}
+        <br><button class="bigbtn" onclick="nextQuestion()">${cur.qIndex<3?'下一題 ▶':'看這一站成績 🏅'}</button>`;
+    };
+  });
+}
+
+function nextQuestion(){
+  cur.qIndex++;
+  if(cur.qIndex<4) showQuestion(); else finishStation();
+}
+
+function finishStation(){
+  const i=cur.station, s=STATIONS[i];
+  const stars = cur.stationScore>=40?3:cur.stationScore>=30?2:cur.stationScore>=10?1:0;
+  if(cur.firstTry){
+    state.score+=cur.stationScore;
+    state.done[i]=true;
+    state.stars[i]=stars;
+    if(i===state.unlocked && state.unlocked<4) state.unlocked++;
+    else if(i===4) state.unlocked=4;
+  }
+  renderPath();
+  const allDone=state.done.every(Boolean);
+  stage.innerHTML=`<div class="card center">
+    <div style="font-size:64px">${stars>=2?'🎉':stars===1?'👍':'💪'}</div>
+    <h2>${s.title} 完成！</h2>
+    <p class="intro">這一站得到 <b>${cur.stationScore} / 40 分</b>　${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}<br>
+    ${cur.firstTry?'':'（重玩練習不重複計分，第一次的成績才是正式成績喔）<br>'}
+    目前總分：<b>${state.score} / 200 分</b></p>
+    ${allDone
+      ?'<button class="bigbtn" onclick="showFinal()">五站全完成！看結算 🏆</button>'
+      :`<button class="bigbtn" onclick="showIntro(${i+1})">前往下一站 ▶</button>`}
+    <br><button class="bigbtn" style="background:#b0894f;border-bottom-color:#8a6a38;font-size:16px;padding:10px 26px" onclick="showHome()">回地圖</button>
+  </div>`;
+}
+
+function showFinal(){
+  renderPath();
+  const sc=state.score;
+  let title,msg;
+  if(sc>=180){title='🏆 牛文化小博士';msg='太厲害了！你對世界各地的牛文化認識非常深入，是真正的探險家！';}
+  else if(sc>=140){title='🥇 牛文化探險家';msg='很棒！大部分的牛文化知識你都掌握了，再複習一下錯題就更完美。';}
+  else if(sc>=100){title='🥈 牛文化小達人';msg='不錯喔！你已經有基本的認識，建議回 Padlet 再看看沒答對的站點。';}
+  else{title='🌱 牛文化新朋友';msg='沒關係，這是認識世界牛文化的開始！回 Padlet 五站再探險一次，然後回來挑戰。';}
+  const review = state.wrong.length
+    ? `<div class="review"><h2>📝 錯題複習（共 ${state.wrong.length} 題）</h2><ul>${
+        state.wrong.map(w=>`<li><b>${w.station}</b><br>${w.q}<br>正確答案：<b>${w.ans}</b><br>${w.why}</li>`).join('')
+      }</ul></div>`
+    : '<p class="intro">🌟 全部答對，沒有錯題，太強了！</p>';
+  stage.innerHTML=`<div class="card center">
+    <div class="trophy">🏆</div>
+    <h2>${title}</h2>
+    <p class="intro">總分 <b>${sc} / 200 分</b><br>${msg}</p>
+    <p class="intro">${STATIONS.map((s,i)=>`${s.icon} ${s.short} ${'⭐'.repeat(state.stars[i])}${'☆'.repeat(3-state.stars[i])}`).join('　')}</p>
+    ${review}
+    <button class="bigbtn" onclick="location.reload()">重新挑戰 🔄</button>
+  </div>`;
+}
+
+showHome();
+</script>
+</body>
+</html>
