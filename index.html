@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v91 平板旋轉滿版修復版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v93 右上按鈕簡化版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -460,7 +460,42 @@
       #bottom-right-dock { bottom: 8px; right: 8px; padding: 5px 7px; gap: 4px; max-width: 72vw; border-radius: 14px; }
       .lm-pill { padding: 4px 7px; font-size: 11px; border-radius: 9px; }
     }
+
+    /* v92 今日任務小卡：不擋畫面，可收合 */
+    #today-task-card{position:fixed;left:14px;bottom:58px;z-index:19;width:min(370px,calc(100vw - 28px));background:rgba(255,255,255,.96);border:2px solid #bae6fd;border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.16);padding:10px 12px;box-sizing:border-box;color:#0c4a6e}
+    #today-task-text{font-size:14px;font-weight:900;line-height:1.55}
+    #today-task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    #today-task-actions button{min-height:48px;border-radius:12px;border:2px solid #7dd3fc;background:#f0f9ff;color:#0c4a6e;font-size:14px;font-weight:900;padding:8px 12px;cursor:pointer}
+    #today-task-continue{background:#16a34a!important;border-color:#15803d!important;color:#fff!important;flex:1 1 170px}
+    #today-task-card.claimable{border-color:#f59e0b;background:#fffbeb}
+    @media(max-width:1200px){#today-task-card{left:8px;bottom:52px}}
+    @media(max-width:640px){#today-task-card{left:8px;bottom:96px;width:calc(100vw - 16px)}#today-task-text{font-size:13px}}
   </style>
+
+<style id="v93-topbar-style">
+/* v93：右上常駐 4 大入口，其餘收進更多面板；整合舊手機☰功能為同一套 */
+#hud-toggle{display:none !important}
+#top-right-panel{position:fixed;top:12px;right:12px;z-index:34;display:flex !important;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:min(640px,calc(var(--appw,100vw) - 24px));background:transparent;border:none;padding:0}
+#top-right-panel .btn-main{min-height:48px;min-width:48px;padding:10px 16px;font-size:15px;border-radius:16px;justify-content:center}
+#top-right-panel .btn-main.more-btn[aria-expanded="true"]{background:#0284c7;color:#fff;border-color:#0369a1}
+#more-panel{position:fixed;top:72px;right:12px;z-index:35;width:min(430px,calc(var(--appw,100vw) - 24px));max-height:calc(var(--apph,100dvh) - 92px);overflow-y:auto;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border:2px solid #bae6fd;border-radius:20px;box-shadow:0 18px 44px rgba(15,23,42,.28);padding:14px;box-sizing:border-box}
+#more-panel[hidden]{display:none !important}
+#more-panel .more-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#more-panel .more-title{font-size:18px;font-weight:900;color:#0f172a}
+#more-panel .more-close{width:48px;height:48px;min-width:48px;border-radius:14px;border:2px solid #e2e8f0;background:#f8fafc;font-size:20px;font-weight:900;cursor:pointer;color:#0f172a}
+#more-panel .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#more-panel .btn-more{min-height:56px;padding:10px 12px;font-size:15px;border-radius:15px;justify-content:flex-start;text-align:left;width:100%;box-sizing:border-box}
+@media(max-width:900px){
+  /* 窄畫面/平板直放：4 大入口直向靠右，不與左上資訊卡重疊 */
+  #top-right-panel{top:8px;right:8px;flex-direction:column;align-items:flex-end;max-width:150px}
+  #top-right-panel .btn-main{font-size:14px;padding:9px 12px;width:100%}
+  #more-panel{top:8px;right:166px;width:min(430px,calc(var(--appw,100vw) - 182px));max-height:calc(var(--apph,100dvh) - 16px)}
+}
+@media(max-width:640px){
+  #more-panel .more-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){#more-panel .more-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <div id="canvas-container"></div>
@@ -475,7 +510,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v91</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v93</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top fullscreen-btn" style="padding:5px 11px; font-size:12px;" onclick="toggleFullscreen()">⛶ 全螢幕</button>
@@ -519,22 +554,22 @@
 
       <!-- 步驟三：選擇探險職業 -->
       <div class="step-section step-amber">
-        <div class="step-heading">🎒 步驟三：選擇探險職業（影響 3D 角色造型與專屬技能！）</div>
+        <div class="step-heading">🎒 步驟三：選擇探險職業（造型不同；只有叢林尋寶家有寶箱加成）</div>
         <div class="career-grid" id="login-career-grid">
           <div class="career-card selected" data-career="自然觀察家" data-icon="🔭" onclick="selectLoginCareer(this)">
             <div class="career-icon">🔭</div>
             <div class="career-title">自然觀察家</div>
-            <div class="career-desc">藍色探險服<br>每題 2 次提示</div>
+            <div class="career-desc">綠色探險服<br>造型專屬（無額外技能）</div>
           </div>
           <div class="career-card" data-career="叢林尋寶家" data-icon="🧭" onclick="selectLoginCareer(this)">
             <div class="career-icon">🧭</div>
             <div class="career-title">叢林尋寶家</div>
-            <div class="career-desc">橘色探險服<br>寶箱雙倍星星</div>
+            <div class="career-desc">橘色探險服<br>寶箱星星 200（一般 100）</div>
           </div>
           <div class="career-card" data-career="小小發明家" data-icon="⚙️" onclick="selectLoginCareer(this)">
             <div class="career-icon">⚙️</div>
             <div class="career-title">小小發明家</div>
-            <div class="career-desc">金黃探險服<br>答錯護盾 1 次</div>
+            <div class="career-desc">藍色探險服<br>造型專屬（無額外技能）</div>
           </div>
         </div>
       </div>
@@ -565,26 +600,41 @@
     <div class="sail-bar" id="sail-bar"><span class="sail-label">⛵ 航行切換：</span><select class="sail-select" onchange="switchIsland(Number(this.value))"><option value="0">🌬️ [三上自然] 奇妙的空氣島</option><option value="1">🧪 [三上自然] 廚房裡的秘密島</option><option value="2">☀️ [四上自然] 聲光奇幻島</option><option value="3">🧲 [四上自然] 電路能量島</option></select></div>
   </div>
 
-  <!-- Top Right: Action Buttons + Weather Toggle -->
-  <button id="hud-toggle" onclick="toggleHudPanel()">☰ 功能</button>
-  <div id="top-right-panel">
-    <button class="btn-top weather-btn" id="btn-weather-toggle" onclick="cycleWeatherManual()">❄️ 飄雪極光</button>
-    <button class="btn-top" onclick="openShopModal()">🛒 島嶼商店</button>
-    <button class="btn-top" onclick="openLeaderboardModal()">🏆 即時排行榜</button>
-    <button class="btn-top" onclick="openPassportModal()">📖 探險郵票冊</button>
-    <button class="btn-top" onclick="openNpcQuest()">💬 島民任務</button>
-    <button class="btn-top" onclick="openGameIslandMenu()">🎮 遊戲島</button>
-    <button class="btn-top" onclick="openCheckMenu()">🎯 檢核挑戰</button>
-    <button class="btn-top fullscreen-btn" onclick="toggleFullscreen()">⛶ 全螢幕</button>
-    <button class="btn-top" onclick="viewWorldOverview()">🌍 全島嶼總覽</button>
-    <button class="btn-top" onclick="resetCameraView()">🎥 重置視角</button>
-    <button class="btn-top admin-btn" onclick="openAdminModal()">🔐 管理後台</button>
-    <button class="btn-top" onclick="openProfileModal()">👤 換角色</button>
+  <!-- Top Right v93：常駐 4 大入口，其餘收進更多面板 -->
+  <div id="top-right-panel" aria-label="主要功能">
+    <button class="btn-top btn-main" onclick="closeMorePanel();openCheckMenu()">🎯 檢核挑戰</button>
+    <button class="btn-top btn-main" onclick="closeMorePanel();openGameIslandMenu()">🎮 遊戲島</button>
+    <button class="btn-top btn-main" onclick="closeMorePanel();openNpcQuest()">💬 島民任務</button>
+    <button class="btn-top btn-main more-btn" id="btn-more" aria-expanded="false" aria-controls="more-panel" onclick="toggleMorePanel(event)">☰ 更多</button>
+  </div>
+  <div id="more-panel" hidden role="menu" aria-label="更多功能">
+    <div class="more-head"><span class="more-title">☰ 更多功能</span><button class="more-close" aria-label="關閉更多功能" onclick="closeMorePanel()">✕</button></div>
+    <div class="more-grid">
+      <button class="btn-top btn-more weather-btn" id="btn-weather-toggle" onclick="closeMorePanel();cycleWeatherManual()">❄️ 飄雪極光</button>
+      <button class="btn-top btn-more" onclick="closeMorePanel();openShopModal()">🛒 島嶼商店</button>
+      <button class="btn-top btn-more" onclick="closeMorePanel();openLeaderboardModal()">🏆 即時排行榜</button>
+      <button class="btn-top btn-more" onclick="closeMorePanel();openPassportModal()">📖 探險郵票冊</button>
+      <button class="btn-top btn-more fullscreen-btn" onclick="closeMorePanel();toggleFullscreen()">⛶ 全螢幕</button>
+      <button class="btn-top btn-more" onclick="closeMorePanel();viewWorldOverview()">🌍 全島嶼總覽</button>
+      <button class="btn-top btn-more" onclick="closeMorePanel();resetCameraView()">🎥 重置視角</button>
+      <button class="btn-top btn-more" onclick="closeMorePanel();openProfileModal()">👤 換角色</button>
+      <button class="btn-top btn-more admin-btn" onclick="closeMorePanel();openAdminModal()">🔐 管理後台</button>
+    </div>
   </div>
 
   <!-- Bottom Left Hint -->
   <div id="bottom-left-hint">
     🧭 操作提示：拖曳旋轉海景、滾輪縮放，點擊 3D 地標建築、寶箱、或空中飛船看板即可航行探索！
+  </div>
+
+  <!-- v92 今日任務小卡（平常不彈窗，點了才開島民任務） -->
+  <div id="today-task-card" style="display:none;">
+    <div id="today-task-text">💬 今日任務</div>
+    <div id="today-task-actions">
+      <button id="today-task-npc" onclick="openNpcQuest()">💬 島民任務</button>
+      <button id="today-task-continue" onclick="continueLastLandmark()">▶ 繼續上次地標</button>
+      <button id="today-task-toggle" aria-label="收合或展開今日任務卡" onclick="toggleTodayTaskCard()">收合</button>
+    </div>
   </div>
 
   <!-- Bottom Right Landmark Dock -->
@@ -739,10 +789,11 @@
       <div class="form-group">
         <label>選擇探險職業</label>
         <div style="display:flex; gap:8px; flex-wrap:wrap;" id="avatar-picker">
-          <button type="button" class="btn-top" onclick="selectEditCareer('自然觀察家', '🔭')">🔭 自然觀察家</button>
-          <button type="button" class="btn-top" onclick="selectEditCareer('叢林尋寶家', '🧭')">🧭 叢林尋寶家</button>
-          <button type="button" class="btn-top" onclick="selectEditCareer('小小發明家', '⚙️')">⚙️ 小小發明家</button>
+          <button type="button" class="btn-top" onclick="selectEditCareer('自然觀察家', '🔭')">🔭 自然觀察家（綠色・造型專屬）</button>
+          <button type="button" class="btn-top" onclick="selectEditCareer('叢林尋寶家', '🧭')">🧭 叢林尋寶家（橘色・寶箱星星 200）</button>
+          <button type="button" class="btn-top" onclick="selectEditCareer('小小發明家', '⚙️')">⚙️ 小小發明家（藍色・造型專屬）</button>
         </div>
+        <div style="font-size:12px;color:#64748b;font-weight:800;line-height:1.6;margin-top:8px;">三種職業造型顏色不同；只有叢林尋寶家開單元寶箱得 200 星星（其他職業 100 星星，船長帽另外 +50）。自然觀察家與小小發明家沒有額外提示或護盾技能。</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
         <button class="btn-primary" style="flex:1;" onclick="savePlayerName()">💾 儲存並更新左上角資料</button>
@@ -10063,10 +10114,29 @@
       }
     }
 
-    function toggleHudPanel() {
-      const panel = document.getElementById("top-right-panel");
-      if (panel) panel.classList.toggle("open");
+    // v93：更多面板開關（整合舊手機☰功能，同一套）
+    function closeMorePanel() {
+      const p = document.getElementById("more-panel");
+      const b = document.getElementById("btn-more");
+      if (p) p.hidden = true;
+      if (b) b.setAttribute("aria-expanded", "false");
     }
+    function toggleMorePanel(ev) {
+      if (ev) ev.stopPropagation();
+      const p = document.getElementById("more-panel");
+      const b = document.getElementById("btn-more");
+      if (!p) return;
+      const willOpen = p.hidden;
+      p.hidden = !willOpen;
+      if (b) b.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    }
+    function toggleHudPanel() { toggleMorePanel(); }
+    document.addEventListener("click", function (e) {
+      const p = document.getElementById("more-panel");
+      if (!p || p.hidden) return;
+      if (!p.contains(e.target) && !(e.target.closest && e.target.closest("#btn-more"))) closeMorePanel();
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMorePanel(); });
     function cycleWeatherManual() {
       try { ambienceCtx(); } catch (e) {}
       const idx = WEATHER_KEYS.indexOf(currentWeather);
@@ -10498,14 +10568,9 @@
       restoreFromCloud();
       updateWeatherAmbience(currentWeather);
       showToast(`⛵ 歡迎 ${playerState.name}（${playerState.career}）登陸【${islandsData[currentIslandIdx].name}】！${isIslandGradeLocked(currentIslandIdx) ? `（🔒 這座島的地標挑戰尚未解鎖，先集滿自己年級 ${ownGradeStampProgress().total} 枚郵票喔，目前 ${ownGradeStampProgress().have}/${ownGradeStampProgress().total}）` : ""}`);
-      // v64：登入後自動彈出島民任務，2 秒後自動語音播放（保留播放按鈕可重聽）
-      setTimeout(() => {
-        openNpcQuest();
-        setTimeout(() => {
-          const npcModal = document.getElementById("npc-modal");
-          if (npcModal && npcModal.classList.contains("open")) speakNpcDialog();
-        }, 2000);
-      }, 600);
+      // v92：登入不打斷。首次到該島或任務狀態改變才自動開島民任務＋語音；
+      // 平常只顯示左下今日任務小卡，點了才開。
+      maybeAutoOpenNpcQuest();
       };
       if (db && isCloudConnected) {
         const key = (cls + "_" + seat).replace(/[^A-Za-z0-9_]/g, "_");
@@ -10553,6 +10618,7 @@
       document.getElementById("island-stamp-display").textContent = `${curStamps}/${curIsl ? curIsl.landmarks.length : 5}`;
       document.getElementById("total-stamp-display").textContent = `${totalCollected}/${totalLms}`;
       renderLoginIslands();
+      try { updateTodayTaskCard(); } catch (e) {}
     }
 
     function renderSailBar() {
@@ -10616,6 +10682,7 @@
       const lockHint = isIslandGradeLocked(idx)
         ? `（🔒 地標挑戰尚未解鎖：還差 ${ownGradeStampProgress().total - ownGradeStampProgress().have} 枚自己年級郵票，可以先逛逛看風景）` : "";
       showToast(`⛵ 已航行抵達【${islandsData[idx].grade}｜${islandsData[idx].name}】！${lockHint}`);
+      try { maybeAutoOpenNpcQuest(); } catch (e) {}
     }
 
     function renderLandmarkDock() {
@@ -10657,7 +10724,7 @@
         renderHUD();
         rebuildAll3DIslands();
         pushScoreToCloud();
-        showToast(`🎊 恭喜開啟「${isl.name}」榮譽寶箱！${playerState.career === "叢林尋寶家" ? "【叢林尋寶家雙倍技能發動】" : ""}獲得 +${bonus} 星星獎勵與 +50 島嶼幣！`);
+        showToast(`🎊 恭喜開啟「${isl.name}」榮譽寶箱！${playerState.career === "叢林尋寶家" ? "【叢林尋寶家寶箱加成：200 星星】" : ""}獲得 +${bonus} 星星獎勵與 +50 島嶼幣！`);
       } else {
         showToast(`🏆 你已經領取過「${isl.name}」的寶箱獎勵囉！可至郵票冊查看證書！`);
       }
@@ -11107,6 +11174,112 @@
       try { if (typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {}
       try { updateWeatherAmbience(currentWeather); } catch (e) {}
     }
+
+    // ===== v92 小而有感：登入不打斷、今日任務卡、繼續上次地標 =====
+    // 全部只存本機 localStorage（依班級+座號分開），不新增雲端欄位、不改規則。
+    let todayTaskCollapsed = false;
+    let suppressNpcAutoOnce = false;
+    function v92StudentKey() { return (playerState.classNum || "") + "_" + (playerState.seatNum || ""); }
+    function v92PrefKey(name) { return "sci3d_v92_" + name + "_" + v92StudentKey(); }
+    function v92ReadPref(name, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(v92PrefKey(name)) || "null"); return v == null ? fallback : v; }
+      catch (e) { return fallback; }
+    }
+    function v92WritePref(name, value) {
+      try { localStorage.setItem(v92PrefKey(name), JSON.stringify(value)); } catch (e) {}
+    }
+    function npcTaskState(idx) {
+      const stamps = islandStampCount(idx);
+      const claimed = npcRewardClaimed(idx);
+      const canClaim = !claimed && stamps >= 3;
+      return { stamps, claimed, canClaim, state: claimed ? "claimed" : (canClaim ? "claimable" : "progress") };
+    }
+    function markNpcSeen(idx) {
+      const seen = v92ReadPref("npc_seen", {}) || {};
+      seen[idx] = { state: npcTaskState(idx).state, at: Date.now() };
+      v92WritePref("npc_seen", seen);
+    }
+    function rememberLastLandmark(islandIdx, lmIdx) {
+      if (!playerState.classNum || !playerState.seatNum) return;
+      v92WritePref("last_landmark", { islandIdx, lmIdx, at: Date.now() });
+      try { updateTodayTaskCard(); } catch (e) {}
+    }
+    function lastLandmarkInfo() {
+      const v = v92ReadPref("last_landmark", null);
+      if (!v || !Number.isInteger(v.islandIdx) || !Number.isInteger(v.lmIdx)) return null;
+      const isl = islandsData[v.islandIdx];
+      if (!isl || !isl.landmarks || !isl.landmarks[v.lmIdx]) return null;
+      return { islandIdx: v.islandIdx, lmIdx: v.lmIdx, isl, lm: isl.landmarks[v.lmIdx] };
+    }
+    function updateTodayTaskCard() {
+      const card = document.getElementById("today-task-card");
+      if (!card) return;
+      const overlay = document.getElementById("login-overlay");
+      const loggedIn = overlay && overlay.classList.contains("hidden") && playerState.classNum && playerState.seatNum;
+      if (!loggedIn) { card.style.display = "none"; return; }
+      const idx = currentIslandIdx;
+      const npc = NPC_DEFS[idx % NPC_DEFS.length];
+      const st = npcTaskState(idx);
+      const info = lastLandmarkInfo();
+      card.style.display = "block";
+      card.classList.toggle("claimable", st.canClaim);
+      const status = st.claimed ? "任務已完成 ✅" : (st.canClaim ? "可以領 +30 島嶼幣 🎁" : `本島郵票 ${Math.min(st.stamps, 3)}/3`);
+      document.getElementById("today-task-text").textContent =
+        todayTaskCollapsed ? "📌 今日任務（點展開）" : `${npc.face} ${npc.name}：${status}`;
+      document.getElementById("today-task-npc").style.display = todayTaskCollapsed ? "none" : "";
+      document.getElementById("today-task-npc").textContent = st.canClaim ? "🎁 領島民獎勵" : "💬 島民任務";
+      const cont = document.getElementById("today-task-continue");
+      cont.style.display = todayTaskCollapsed ? "none" : "";
+      cont.textContent = info ? `▶ 繼續：${info.isl.name}・${info.lm.name}` : "▶ 開始本島地標";
+      document.getElementById("today-task-toggle").textContent = todayTaskCollapsed ? "展開" : "收合";
+    }
+    function toggleTodayTaskCard() {
+      todayTaskCollapsed = !todayTaskCollapsed;
+      updateTodayTaskCard();
+    }
+    function continueLastLandmark() {
+      const info = lastLandmarkInfo();
+      if (info) {
+        if (info.islandIdx !== currentIslandIdx) {
+          suppressNpcAutoOnce = true; // 一鍵繼續不要被島民彈窗擋住
+          switchIsland(info.islandIdx);
+          setTimeout(() => openLandmarkQuiz(info.lmIdx), 380);
+        } else {
+          openLandmarkQuiz(info.lmIdx);
+        }
+        return;
+      }
+      const isl = islandsData[currentIslandIdx];
+      let lmIdx = (isl.landmarks || []).findIndex((lm) => !(playerState.stamps && playerState.stamps[`${isl.id}_${lm.id}`]));
+      if (lmIdx < 0) lmIdx = 0;
+      showToast("📌 還沒有上次地標紀錄，先從本島地標開始，之後這裡會記住喔！");
+      openLandmarkQuiz(lmIdx);
+    }
+    function maybeAutoOpenNpcQuest() {
+      try { updateTodayTaskCard(); } catch (e) {}
+      if (suppressNpcAutoOnce) { suppressNpcAutoOnce = false; return; }
+      if (!playerState.classNum || !playerState.seatNum) return;
+      const idx = currentIslandIdx;
+      setTimeout(() => {
+        if (idx !== currentIslandIdx) return; // 已航行離開，不打斷
+        const overlay = document.getElementById("login-overlay");
+        if (!overlay || !overlay.classList.contains("hidden")) return;
+        if (document.querySelector(".modal-backdrop.open")) return; // 已在答題/其他視窗，不打斷、也不標記看過
+        const seen = v92ReadPref("npc_seen", {}) || {};
+        const prev = seen[idx];
+        const nowState = npcTaskState(idx).state;
+        const firstTime = !prev;
+        const stateChanged = !!prev && prev.state !== nowState;
+        try { updateTodayTaskCard(); } catch (e) {}
+        if (!firstTime && !stateChanged) return; // 平常只留小任務卡
+        markNpcSeen(idx);
+        openNpcQuest();
+        setTimeout(() => {
+          const npcModal = document.getElementById("npc-modal");
+          if (npcModal && npcModal.classList.contains("open")) speakNpcDialog();
+        }, 2000);
+      }, 600);
+    }
     function openNpcQuest() {
       const idx = currentIslandIdx;
       const npc = NPC_DEFS[idx % NPC_DEFS.length];
@@ -11125,6 +11298,7 @@
       document.getElementById("npc-claim-btn").style.display = (!claimed && stamps >= 3) ? "" : "none";
       pauseBackgroundAudio();
       document.getElementById("npc-modal").classList.add("open");
+      try { markNpcSeen(idx); updateTodayTaskCard(); } catch (e) {}
     }
     function claimNpcReward() {
       const idx = currentIslandIdx;
@@ -11210,6 +11384,8 @@
         showToast("此地標目前尚無題目，請教師從後台批次匯入題庫！");
         return;
       }
+      // v92：記住上次地標（本機依班級座號），登入後任務卡可一鍵繼續
+      try { rememberLastLandmark(currentIslandIdx, lmIdx); } catch (e) {}
       // v14/v15：選取關卡卡片發亮，玩偶移動到該關卡站點，抵達後才開題目
       window.selectedLandmark = { islandIdx: currentIslandIdx, lmIdx };
       updateLandmarkCards();
@@ -11602,7 +11778,8 @@
       document.getElementById("avatar-icon").textContent = emoji;
       const careerTag = document.getElementById("player-career-display");
       if (careerTag) careerTag.textContent = careerName;
-      showToast(`已選擇探險職業：${emoji} ${careerName}`);
+      const careerNote = careerName === "叢林尋寶家" ? "橘色探險服，寶箱星星 200（一般 100）" : (careerName === "自然觀察家" ? "綠色探險服，造型專屬（無額外技能）" : "藍色探險服，造型專屬（無額外技能）");
+      showToast(`已選擇探險職業：${emoji} ${careerName}（${careerNote}）`);
     }
 
     async function savePlayerName() {
@@ -11635,6 +11812,7 @@
       restoreFromCloud();
       closeModal("profile-modal");
       showToast(`✅ 已更新左上角資訊：${playerState.name}（${playerState.career}）`);
+      try { maybeAutoOpenNpcQuest(); } catch (e) {} // v92：換角色也套用不打斷規則
     }
 
     // ---- v7 修復：後台關閉即登出 ----
@@ -12200,7 +12378,9 @@
         <div class="modal-title">🎮 遊戲島（每玩一次 🪙20 幣，最高回饋 +10 幣）</div>
         <button class="btn-close" onclick="closeModal('game-island-modal')">✕</button>
       </div>
-      <div style="font-size:16px;font-weight:900;color:#b45309;margin-bottom:12px;">🪙 我的島嶼幣：<span id="gi-coins">0</span>（答題賺幣、遊戲花幣，玩得好還能賺回一點！）</div>
+      <div style="font-size:16px;font-weight:900;color:#b45309;margin-bottom:8px;">🪙 我的島嶼幣：<span id="gi-coins">0</span>（答題賺幣、遊戲花幣，玩得好還能賺回一點！）</div>
+      <div id="gi-last-note" style="font-size:15px;font-weight:800;color:#0369a1;line-height:1.6;margin-bottom:8px;"></div>
+      <div id="gi-coin-short" style="display:none;background:#fffbeb;border:2px dashed #f59e0b;border-radius:12px;padding:10px 12px;font-weight:900;color:#92400e;margin-bottom:12px;"></div>
       <div id="gi-cards" style="display:grid;gap:12px;"></div>
     </div>
   </div>
@@ -12217,7 +12397,7 @@
     <div style="background:#fff;border-radius:20px;padding:24px;max-width:560px;width:100%;text-align:left;box-sizing:border-box;max-height:90vh;overflow:auto;">
       <div id="gi-help-title" style="font-size:26px;font-weight:900;color:#0c4a6e;text-align:center;"></div>
       <div id="gi-help-body" style="font-size:18px;line-height:1.9;color:#334155;margin:12px 0;"></div>
-      <div style="text-align:center;"><button id="gi-help-btn" class="btn-primary" style="font-size:19px;padding:14px 34px;min-height:56px;">▶ 知道了，開始玩！</button></div>
+      <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button id="gi-help-btn" class="btn-primary" style="font-size:19px;padding:14px 34px;min-height:56px;">▶ 知道了，開始玩！</button><button id="gi-help-alt" class="btn-primary" style="display:none;font-size:17px;padding:12px 24px;min-height:56px;background:#64748b;">↩ 回選單（不扣幣）</button></div>
     </div>
   </div>
   <div id="gi-result-wrap" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,74,110,.82);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
@@ -12259,26 +12439,65 @@ function giResumeBg(){try{resumeBackgroundAudio('game');}catch(e){}}
 const SHAPES=['watermelon','apple','orange','pineapple','star','bulb','note','lemon','peach','grape'];
 const $=id=>document.getElementById(id);
 function myGrade(){const c=parseInt(playerState.classNum,10)||0;return Math.floor(c/100);}
+
+// v92：記住上次遊戲與說明看過狀態（本機依班級座號，不寫雲端）
+function giPrefKey(){return 'sci3d_v92_game_'+(playerState.classNum||'')+'_'+(playerState.seatNum||'');}
+function giReadPref(){try{return JSON.parse(localStorage.getItem(giPrefKey())||'{}')||{};}catch(e){return{};}}
+function giWritePref(patch){try{localStorage.setItem(giPrefKey(),JSON.stringify(Object.assign(giReadPref(),patch)));}catch(e){}}
+function giOwnGameId(){const x=GAMES.find(g=>g.grade===myGrade());return x?x.id:GAMES[0].id;}
+function giLastGameId(){const p=giReadPref();return GAMES.some(g=>g.id===p.lastGame)?p.lastGame:giOwnGameId();}
+function giHelpSeen(id){return !!((giReadPref().helpSeen||{})[id]);}
+function giMarkPlayed(id){const h=giReadPref().helpSeen||{};h[id]=true;giWritePref({lastGame:id,helpSeen:h});}
+window.giGoEarnCoins=function(){
+  $('gi-help-wrap').style.display='none';
+  try{closeModal('game-island-modal');}catch(e){}
+  giResumeBg();
+  showToast('🪙 去右下角選一個地標答題賺島嶼幣，集滿 20 幣再回來玩！');
+  try{updateTodayTaskCard();}catch(e){}
+};
+function giShowCoinShortage(def){
+  const coins=Number(playerState.coins)||0, diff=Math.max(0,COST-coins);
+  $('gi-help-title').textContent='🪙 島嶼幣還差 '+diff+' 幣';
+  $('gi-help-body').innerHTML='玩「'+def.name+'」需要 <b>'+COST+' 幣</b>，你現在有 <b>'+coins+' 幣</b>，還差 <b>'+diff+' 幣</b>。<br>先去地標答題賺幣，集滿再回來；現在<b>不會扣幣</b>。';
+  const btn=$('gi-help-btn'); btn.textContent='⛵ 去地標賺幣'; btn.onclick=function(){window.giGoEarnCoins();};
+  const alt=$('gi-help-alt'); alt.style.display=''; alt.textContent='↩ 回選單（不扣幣）';
+  alt.onclick=function(){$('gi-help-wrap').style.display='none';openGameIslandMenu();};
+  $('gi-help-wrap').style.display='flex';
+}
 window.openGameIslandMenu=function(){
   giPauseBg(); // v72：進遊戲島選單即靜音背景
-  const g=myGrade();
-  $('gi-coins').textContent=Number(playerState.coins)||0;
+  const g=myGrade(), lastId=giLastGameId(), ownId=giOwnGameId();
+  const lastDef=GAMES.find(x=>x.id===lastId), ownDef=GAMES.find(x=>x.id===ownId);
+  const coins=Number(playerState.coins)||0;
+  $('gi-coins').textContent=coins;
+  $('gi-last-note').textContent='🕘 已幫你記住：上次玩「'+lastDef.name+'」；你的年級推薦「'+ownDef.name+'」。按開始會先確認/看說明，確認才扣 '+COST+' 幣。';
+  const short=$('gi-coin-short');
+  if(coins<COST){
+    short.style.display='block';
+    short.innerHTML='🪙 島嶼幣還差 '+(COST-coins)+' 幣（目前 '+coins+'/'+COST+'）。<button class="btn-primary" style="font-size:16px;padding:10px 20px;min-height:52px;margin-left:10px;" onclick="giGoEarnCoins()">⛵ 去地標賺幣</button>';
+  }else short.style.display='none';
   $('gi-cards').innerHTML=GAMES.map(x=>`
-   <div style="background:${x.grade===g?'#fffbeb':'#f0f9ff'};border:3px solid ${x.grade===g?'#f59e0b':'#bae6fd'};border-radius:16px;padding:14px;text-align:left;">
-    <div style="font-size:20px;font-weight:900;color:#0c4a6e;">${x.icon} ${x.name} <span style="font-size:13px;color:#b45309;">${x.grade}年級・${x.type}${x.grade===g?'・⭐你的年級推薦':''}</span></div>
+   <div style="background:${x.id===lastId?'#fffbeb':'#f0f9ff'};border:3px solid ${x.id===lastId?'#f59e0b':'#bae6fd'};border-radius:16px;padding:14px;text-align:left;">
+    <div style="font-size:20px;font-weight:900;color:#0c4a6e;">${x.icon} ${x.name} <span style="font-size:13px;color:#b45309;">${x.grade}年級・${x.type}${x.grade===g?'・⭐你的年級推薦':''}${x.id===lastId?'・🕘上次選擇':''}</span></div>
     <div style="font-size:15px;color:#334155;margin:6px 0;line-height:1.6;">${x.desc}</div>
-    <button class="btn-primary" style="font-size:18px;padding:12px 26px;min-height:52px;" onclick="openGameHelp('${x.id}')">▶ 開始玩（🪙${COST}幣・${x.time}秒）</button>
+    <button class="btn-primary" style="font-size:18px;padding:12px 26px;min-height:52px;" onclick="openGameHelp('${x.id}')">${x.id===lastId?'▶ 上次玩這個':'▶ 開始玩'}（🪙${COST}幣・${x.time}秒）</button>
    </div>`).join('');
   $('game-island-modal').classList.add('open');
 };
 let helpPaused=false;
 window.openGameHelp=function(id){
   const def=GAMES.find(x=>x.id===id); if(!def)return;
-  if((Number(playerState.coins)||0)<COST){showToast('🪙 島嶼幣不夠喔（需要20幣），先去答題賺幣吧！');return;}
-  $('gi-help-title').textContent=def.icon+' '+def.name+' 說明';
-  $('gi-help-body').innerHTML=def.help;
-  $('gi-help-btn').textContent='▶ 知道了，開始玩（🪙'+COST+'幣）';
+  giWritePref({lastGame:id}); // 記住選擇（還沒扣幣）
+  if((Number(playerState.coins)||0)<COST){giShowCoinShortage(def);return;}
+  const seen=giHelpSeen(id);
+  $('gi-help-title').textContent=def.icon+' '+def.name+(seen?' 確認開始':' 說明');
+  $('gi-help-body').innerHTML=seen
+    ? def.desc+'<br><b>'+def.learn+'</b><br>按下開始才扣 '+COST+' 幣；不玩按回選單，不扣幣。<details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:900;color:#0369a1;">展開完整玩法說明</summary><div style="margin-top:8px;">'+def.help+'</div></details>'
+    : def.help;
+  $('gi-help-btn').textContent=seen?('▶ 確認開始（扣🪙'+COST+'幣）'):('▶ 知道了，開始玩（🪙'+COST+'幣）');
   $('gi-help-btn').onclick=function(){$('gi-help-wrap').style.display='none';startGameIsland(id);};
+  const alt=$('gi-help-alt'); alt.style.display=''; alt.textContent='↩ 回選單（不扣幣）';
+  alt.onclick=function(){$('gi-help-wrap').style.display='none';openGameIslandMenu();};
   $('gi-help-wrap').style.display='flex';
 };
 window.showGameHelp=function(){
@@ -12288,11 +12507,13 @@ window.showGameHelp=function(){
   $('gi-help-body').innerHTML=cur.def.help;
   $('gi-help-btn').textContent='▶ 繼續玩';
   $('gi-help-btn').onclick=function(){$('gi-help-wrap').style.display='none';helpPaused=false;lastTs=performance.now();};
+  $('gi-help-alt').style.display='none';
   $('gi-help-wrap').style.display='flex';
 };
 window.startGameIsland=function(id){
   const def=GAMES.find(x=>x.id===id); if(!def)return;
-  if((Number(playerState.coins)||0)<COST){showToast('🪙 島嶼幣不夠喔（需要20幣），先去答題賺幣吧！');return;}
+  if((Number(playerState.coins)||0)<COST){giShowCoinShortage(def);return;}
+  giMarkPlayed(id); // 真正開始玩才標記說明看過，之後說明收合
   addCoins(-COST); renderHUD(); pushScoreToCloud();
   closeModal('game-island-modal');
   giPauseBg(); // v72：closeModal 會解除選單靜音，開始玩立刻再靜音背景
@@ -12934,7 +13155,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       <div class="modal-title">🎯 檢核挑戰（每玩一次 🪙20 幣，最高回饋 +10 幣）</div>
       <button class="btn-close" onclick="closeCheckMenu()">✕</button>
     </div>
-    <div style="font-size:16px;font-weight:900;color:#b45309;">🪙 我的島嶼幣：<span id="ck-coins">0</span>　先選島，再選模式；說明看完才扣幣。</div>
+    <div style="font-size:16px;font-weight:900;color:#b45309;">🪙 我的島嶼幣：<span id="ck-coins">0</span>　先選島，再選模式；確認/說明看完才扣幣。</div>
+    <div id="ck-last-note" style="font-size:15px;font-weight:800;color:#0369a1;line-height:1.6;margin-top:6px;"></div>
+    <div id="ck-coin-short" style="display:none;background:#fffbeb;border:2px dashed #f59e0b;border-radius:12px;padding:10px 12px;font-weight:900;color:#92400e;margin-top:10px;"></div>
     <div class="ck-islands" id="ck-islands"></div>
     <div id="ck-lock-note" style="font-size:15px;font-weight:800;color:#0369a1;line-height:1.6;"></div>
     <div id="ck-modes"></div>
@@ -12992,35 +13215,81 @@ function shakeEl(el){ if(!el)return; el.classList.remove('ck-shake'); void el.of
 /* ---------- 共用 ---------- */
 function islandLocked(i){ try{return isIslandGradeLocked(i);}catch(e){return false;} }
 function lockNote(){ try{ const p=ownGradeStampProgress(); if(p.total&&p.have<p.total) return `🔒 集滿自己年級兩島 ${p.total} 枚郵票才解鎖其他年級（目前 ${p.have}/${p.total}，還差 ${p.total-p.have} 枚）。先玩自己年級的島吧！`; return '🌟 其他年級已解鎖，八座島都可以挑戰！'; }catch(e){return '';} }
+
+/* v92：記住上次島與模式、說明看過狀態（本機依班級座號，不寫雲端） */
+function ckPrefKey(){return 'sci3d_v92_check_'+(playerState.classNum||'')+'_'+(playerState.seatNum||'');}
+function ckReadPref(){try{return JSON.parse(localStorage.getItem(ckPrefKey())||'{}')||{};}catch(e){return{};}}
+function ckWritePref(patch){try{localStorage.setItem(ckPrefKey(),JSON.stringify(Object.assign(ckReadPref(),patch)));}catch(e){}}
+function ckOwnIslandIdx(){const own=(()=>{try{return ownGradeIslandIdxs();}catch(e){return[];}})();return own.length?own[0]:(islandsData[currentIslandIdx]?currentIslandIdx:0);}
+function ckApplyRememberedIsland(){
+  const p=ckReadPref();
+  if(Number.isInteger(p.lastIsland)&&islandsData[p.lastIsland]&&!islandLocked(p.lastIsland)) selIsland=p.lastIsland;
+  else selIsland=ckOwnIslandIdx();
+  return p;
+}
+function ckHelpSeen(mode){return !!((ckReadPref().helpSeen||{})[mode]);}
+window.ckGoEarnCoins=function(){
+  cleanup(); ck=null;
+  $('ck-play').style.display='none';
+  $('ck-modal').classList.remove('open');
+  try{resumeBackgroundAudio('check');}catch(e){}
+  showToast('🪙 去右下角選一個地標答題賺島嶼幣，集滿 20 幣再回來挑戰！');
+  try{updateTodayTaskCard();}catch(e){}
+};
+function ckShowCoinShortage(mode){
+  const m=MODES.find(x=>x.id===mode), isl=islandsData[selIsland];
+  const coins=Number(playerState.coins)||0, diff=Math.max(0,COST-coins);
+  $('ck-modal').classList.remove('open');
+  ck={mode,island:selIsland,over:false,started:false,correct:0,wrong:0,review:[],rewarded:false};
+  $('ck-title').textContent=m.icon+' '+m.name+'｜'+isl.name;
+  $('ck-hud').textContent='🪙 '+coins;
+  $('ck-mute-btn').textContent=ckMuted?'🔇 音效關':'🔊 音效開';
+  $('ck-body').innerHTML=`<div class="ck-panel" style="max-width:640px;margin:24px auto;text-align:center;">
+    <div style="font-size:28px;font-weight:900;color:#92400e;">🪙 島嶼幣還差 ${diff} 幣</div>
+    <div style="font-size:18px;line-height:1.9;color:#334155;margin:14px 0;">玩「${m.name}」需要 <b>${COST} 幣</b>，你現在有 <b>${coins} 幣</b>，還差 <b>${diff} 幣</b>。<br>先去地標答題賺幣，集滿再回來；現在<b>不會扣幣</b>。</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary ck-bigbtn" style="background:#16a34a;" onclick="ckGoEarnCoins()">⛵ 去地標賺幣</button>
+      <button class="btn-primary ck-bigbtn" style="background:#64748b;" onclick="ckBackMenu()">↩ 回選單（不扣幣）</button>
+    </div></div>`;
+  $('ck-play').style.display='flex';
+}
 window.openCheckMenu=function(){
  try{pauseBackgroundAudio('check');}catch(e){}
- $('ck-coins').textContent=Number(playerState.coins)||0;
- const own=(()=>{try{return ownGradeIslandIdxs();}catch(e){return[];}})();
- if(islandLocked(selIsland)) selIsland=own.length?own[0]:0;
+ const pref=ckApplyRememberedIsland();
+ const coins=Number(playerState.coins)||0;
+ $('ck-coins').textContent=coins;
+ const lastMode=MODES.find(m=>m.id===pref.lastMode);
+ $('ck-last-note').textContent='🕘 已幫你記住：'+(islandsData[selIsland]?islandsData[selIsland].name:'自己年級島')+(lastMode?'・上次玩「'+lastMode.name+'」':'・先從自己年級島開始')+'。按模式會先確認/看說明，確認才扣 '+COST+' 幣。';
+ const short=$('ck-coin-short');
+ if(coins<COST){
+   short.style.display='block';
+   short.innerHTML='🪙 島嶼幣還差 '+(COST-coins)+' 幣（目前 '+coins+'/'+COST+'）。<button class="btn-primary" style="font-size:16px;padding:10px 20px;min-height:52px;margin-left:10px;" onclick="ckGoEarnCoins()">⛵ 去地標賺幣</button>';
+ }else short.style.display='none';
  $('ck-islands').innerHTML=islandsData.map((isl,i)=>{
    const lk=islandLocked(i);
    return `<button class="ck-isl ${i===selIsland?'sel':''} ${lk?'locked':''}" onclick="ckSelectIsland(${i})">${lk?'🔒':(isl.icon||'🏝️')} ${esc(isl.name)}<br><small>${esc(isl.grade||'')}</small></button>`;
  }).join('');
  $('ck-lock-note').textContent=lockNote();
- $('ck-modes').innerHTML=MODES.map(m=>`<div class="ck-mode"><h3>${m.icon} ${m.name}</h3><p>${m.desc}</p><button class="btn-primary ck-bigbtn" onclick="ckShowHelp('${m.id}')">▶ 看說明開始（🪙${COST}幣）</button></div>`).join('');
+ $('ck-modes').innerHTML=MODES.map(m=>`<div class="ck-mode" style="${m.id===pref.lastMode?'border-color:#f59e0b;background:linear-gradient(135deg,#fffbeb,#fef3c7);':''}"><h3>${m.icon} ${m.name}${m.id===pref.lastMode?' <small style="color:#b45309;">🕘上次選擇</small>':''}</h3><p>${m.desc}</p><button class="btn-primary ck-bigbtn" onclick="ckShowHelp('${m.id}')">${m.id===pref.lastMode?'▶ 上次玩這個':'▶ 看說明開始'}（🪙${COST}幣）</button></div>`).join('');
  $('ck-modal').classList.add('open');
 };
-window.ckSelectIsland=function(i){ if(islandLocked(i)){ try{gradeLockToast();}catch(e){showToast('🔒 先集滿自己年級郵票喔！');} return; } selIsland=i; openCheckMenu(); };
+window.ckSelectIsland=function(i){ if(islandLocked(i)){ try{gradeLockToast();}catch(e){showToast('🔒 先集滿自己年級郵票喔！');} return; } selIsland=i; ckWritePref({lastIsland:i}); openCheckMenu(); };
 window.closeCheckMenu=function(){ $('ck-modal').classList.remove('open'); try{resumeBackgroundAudio('check');}catch(e){} };
 window.ckShowHelp=function(mode){
  if(islandLocked(selIsland)){ try{gradeLockToast();}catch(e){} return; }
- if((Number(playerState.coins)||0)<COST){ showToast('🪙 島嶼幣不夠喔（需要20幣），先去地標答題賺幣吧！'); return; }
- const m=MODES.find(x=>x.id===mode), isl=islandsData[selIsland];
+ ckWritePref({lastIsland:selIsland,lastMode:mode}); // 記住選擇（還沒扣幣）
+ if((Number(playerState.coins)||0)<COST){ ckShowCoinShortage(mode); return; }
+ const m=MODES.find(x=>x.id===mode), isl=islandsData[selIsland], seen=ckHelpSeen(mode);
  $('ck-modal').classList.remove('open');
  ck={mode,island:selIsland,over:false,started:false,correct:0,wrong:0,review:[],rewarded:false};
  $('ck-title').textContent=m.icon+' '+m.name+'｜'+isl.name;
  $('ck-hud').textContent='🪙 '+(Number(playerState.coins)||0);
  $('ck-mute-btn').textContent=ckMuted?'🔇 音效關':'🔊 音效開';
  $('ck-body').innerHTML=`<div class="ck-panel" style="max-width:640px;margin:24px auto;text-align:left;">
-   <div style="font-size:26px;font-weight:900;color:#0c4a6e;text-align:center;">${m.icon} ${m.name} 說明</div>
-   <div style="font-size:18px;line-height:1.9;color:#334155;margin:14px 0;">${m.help}</div>
+   <div style="font-size:26px;font-weight:900;color:#0c4a6e;text-align:center;">${m.icon} ${m.name} ${seen?'確認開始':'說明'}</div>
+   <div style="font-size:18px;line-height:1.9;color:#334155;margin:14px 0;">${seen?esc(m.desc)+'<br>按下開始才扣 '+COST+' 幣；不玩按回選單，不扣幣。<details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:900;color:#0369a1;">展開完整玩法說明</summary><div style="margin-top:8px;">'+m.help+'</div></details>':m.help}</div>
    <div style="text-align:center;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-     <button class="btn-primary ck-bigbtn" onclick="ckStart()">▶ 知道了，開始玩（🪙${COST}幣）</button>
+     <button class="btn-primary ck-bigbtn" onclick="ckStart()">${seen?'▶ 確認開始（扣🪙'+COST+'幣）':'▶ 知道了，開始玩（🪙'+COST+'幣）'}</button>
      <button class="btn-primary ck-bigbtn" style="background:#64748b;" onclick="ckBackMenu()">↩ 回選單（不扣幣）</button>
    </div></div>`;
  $('ck-play').style.display='flex';
@@ -13030,7 +13299,9 @@ function cleanup(){ stopBgm(); try{sortStoryStopSpeak();}catch(e){} if(ck){ if(c
 window.ckQuit=function(){ const wasStarted=ck&&ck.started&&!ck.rewarded; cleanup(); $('ck-play').style.display='none'; try{resumeBackgroundAudio('check');}catch(e){} if(wasStarted)showToast('🎯 已離開檢核挑戰（入場幣不退回、無回饋）'); ck=null; };
 window.ckStart=function(){
  if(!ck||ck.started)return;
- if((Number(playerState.coins)||0)<COST){ showToast('🪙 島嶼幣不夠喔！'); return; }
+ if((Number(playerState.coins)||0)<COST){ ckShowCoinShortage(ck.mode); return; }
+ const helpSeen=ckReadPref().helpSeen||{}; helpSeen[ck.mode]=true;
+ ckWritePref({lastIsland:ck.island,lastMode:ck.mode,helpSeen}); // 真正開始才標記說明看過
  addCoins(-COST); renderHUD(); try{pushScoreToCloud();}catch(e){}
  ck.started=true; startBgm(ck.mode);
  if(ck.mode==='pair')startPair(); else if(ck.mode==='sort')startSort(); else startTd();
