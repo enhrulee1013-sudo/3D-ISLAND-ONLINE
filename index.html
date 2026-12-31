@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v93 右上按鈕簡化版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v94 提示階梯與錯題佇列版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -510,7 +510,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v93</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v94</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top fullscreen-btn" style="padding:5px 11px; font-size:12px;" onclick="toggleFullscreen()">⛶ 全螢幕</button>
@@ -633,6 +633,7 @@
     <div id="today-task-actions">
       <button id="today-task-npc" onclick="openNpcQuest()">💬 島民任務</button>
       <button id="today-task-continue" onclick="continueLastLandmark()">▶ 繼續上次地標</button>
+      <button id="today-task-review" onclick="startWarmupReview()" style="display:none;">🔁 待複習暖身</button>
       <button id="today-task-toggle" aria-label="收合或展開今日任務卡" onclick="toggleTodayTaskCard()">收合</button>
     </div>
   </div>
@@ -10764,7 +10765,8 @@
       try { localStorage.setItem(masteryKey(), JSON.stringify(m)); } catch (e) {}
     }
     // 答錯時登記（同一題只登記一次；複習題答錯則重新排程）
-    function masteryRecordWrong(islandIdx, lmIdx, sourceQIndex, isReview) {
+    const MASTERY_QUEUE_MAX = 15; // v94 統一佇列上限，避免待複習無限累積
+    function masteryRecordWrong(islandIdx, lmIdx, sourceQIndex, isReview, meta) {
       const m = loadMastery();
       const conceptKey = islandIdx + "_" + lmIdx;
       let entry = m.queue.find((e) => e.conceptKey === conceptKey);
@@ -10775,8 +10777,17 @@
       entry.sourceQIndex = sourceQIndex;
       entry.due = m.counter + MASTERY_GAP;
       entry.scheduled = false;
+      if (meta) { // v94：記錄來源模式與概念標籤（去重仍以島+地標為單位）
+        if (meta.label) entry.label = meta.label;
+        if (meta.source) entry.source = meta.source;
+      }
+      while (m.queue.length > MASTERY_QUEUE_MAX) m.queue.shift(); // 超過上限移出最舊
       saveMastery(m);
+      try { updateTodayTaskCard(); } catch (e) {}
       return entry;
+    }
+    function masteryPendingCount() {
+      try { return loadMastery().queue.length; } catch (e) { return 0; }
     }
     // 答對一題：推進計數；若是複習題則標記精熟並移出佇列
     function masteryRecordCorrect(qObj) {
@@ -10808,6 +10819,7 @@
     }
     // 把到期的複習題插入目前題組（下一題位置）；同地標換一題不同題目
     function masteryInsertDueReviews() {
+      if (activeQuiz.warmup) return 0; // v94 暖身複習本身就是佇列題，不再插入
       const m = loadMastery();
       let inserted = 0;
       m.queue.forEach((entry) => {
@@ -11228,6 +11240,12 @@
         todayTaskCollapsed ? "📌 今日任務（點展開）" : `${npc.face} ${npc.name}：${status}`;
       document.getElementById("today-task-npc").style.display = todayTaskCollapsed ? "none" : "";
       document.getElementById("today-task-npc").textContent = st.canClaim ? "🎁 領島民獎勵" : "💬 島民任務";
+      const revBtn = document.getElementById("today-task-review");
+      if (revBtn) {
+        const pending = (typeof masteryPendingCount === "function") ? masteryPendingCount() : 0;
+        revBtn.style.display = (!todayTaskCollapsed && pending > 0) ? "" : "none";
+        revBtn.textContent = `🔁 待複習 ${pending} 個概念・暖身複習`;
+      }
       const cont = document.getElementById("today-task-continue");
       cont.style.display = todayTaskCollapsed ? "none" : "";
       cont.textContent = info ? `▶ 繼續：${info.isl.name}・${info.lm.name}` : "▶ 開始本島地標";
@@ -11254,6 +11272,38 @@
       if (lmIdx < 0) lmIdx = 0;
       showToast("📌 還沒有上次地標紀錄，先從本島地標開始，之後這裡會記住喔！");
       openLandmarkQuiz(lmIdx);
+    }
+    // ===== v94 暖身複習：任務卡一鍵從統一佇列抽 2~3 題變形題（不計分、不自動彈窗）=====
+    function startWarmupReview() {
+      const m = loadMastery();
+      const entries = m.queue.filter((e) => !isIslandGradeLocked(e.islandIdx)).slice(0, 3);
+      if (!entries.length) {
+        showToast(m.queue.length
+          ? "🔒 待複習概念在其他年級島，集滿自己年級郵票解鎖後再複習喔！"
+          : "🌟 目前沒有待複習概念，太棒了！");
+        return;
+      }
+      const questions = [];
+      entries.forEach((entry) => {
+        const isl = islandsData[entry.islandIdx];
+        const lm = isl && isl.landmarks && isl.landmarks[entry.lmIdx];
+        if (!lm || !lm.questions || !lm.questions.length) return;
+        const cand = lm.questions.map((q, i) => i).filter((i) => i !== entry.sourceQIndex);
+        const pick = cand.length ? cand[Math.floor(Math.random() * cand.length)] : 0;
+        questions.push(shuffleMcOptionsV76(Object.assign({}, lm.questions[pick], {
+          _isReview: true, _warmup: true, _conceptKey: entry.conceptKey,
+          _islandIdx: entry.islandIdx, _lmIdx: entry.lmIdx, _srcIdx: pick, _wrongRecorded: false
+        })));
+      });
+      if (!questions.length) { showToast("📌 待複習概念暫時對應不到題目，先去地標答題吧！"); return; }
+      activeQuiz.warmup = true;
+      activeQuiz.lmIndex = entries[0].lmIdx;
+      activeQuiz.qIndex = 0;
+      activeQuiz.questions = questions;
+      quizEffects.doubleCoin = false;
+      document.getElementById("quiz-lm-title").textContent = "🔁 暖身複習（不計分，答對就移出待複習）";
+      document.getElementById("quiz-modal").classList.add("open");
+      renderCurrentQuestion();
     }
     function maybeAutoOpenNpcQuest() {
       try { updateTodayTaskCard(); } catch (e) {}
@@ -11395,6 +11445,7 @@
         && !(window.playerDoll && window.playerDoll.moveTo);
       moveDollToStation(currentIslandIdx, lmIdx, false);
       const openQuiz = () => maybeOpenExperiment(currentIslandIdx, lmIdx, () => {
+        activeQuiz.warmup = false;
         activeQuiz.lmIndex = lmIdx;
         activeQuiz.qIndex = 0;
         quizEffects.doubleCoin = false;
@@ -11439,7 +11490,10 @@
       activeQuiz.selectedMc = null;
       activeQuiz.selectedChip = null;
 
-      document.getElementById("quiz-progress-text").textContent = qObj._isReview
+      if (qObj._wrongCount == null) qObj._wrongCount = 0; // v94 提示階梯計數
+      document.getElementById("quiz-progress-text").textContent = qObj._warmup
+        ? `🔁 暖身複習（不計分）：第 ${activeQuiz.qIndex + 1} / ${activeQuiz.questions.length} 題`
+        : qObj._isReview
         ? `🔁 精熟複習題（不計分）：第 ${activeQuiz.qIndex + 1} / ${activeQuiz.questions.length} 題`
         : `關卡進度：第 ${activeQuiz.qIndex + 1} / ${activeQuiz.questions.length} 題`;
       updateQuizBossHud();
@@ -11603,6 +11657,21 @@
         isCorrect = activeQuiz.selectedMc === (qObj.ans || "A").toUpperCase();
       }
 
+      // v94 強提示用診斷（縮小範圍但不給答案）
+      let diag = "";
+      if (type === "ORDER") {
+        const okPos = activeQuiz.orderState.filter((t, i) => t === qObj.items[i]).length;
+        diag = `目前有 ${okPos} 個步驟位置正確，想想第一步應該先做什麼、最後一步是什麼。`;
+      } else if (type === "GROUP") {
+        let tot = 0, okc = 0;
+        Object.keys(qObj.groups || {}).forEach((g) => (qObj.groups[g] || []).forEach((it) => { tot++; if (activeQuiz.groupAssign[it] === g) okc++; }));
+        diag = `目前 ${tot} 項裡有 ${okc} 項放對箱子，逐項想想它屬於哪一類的特徵。`;
+      } else if (type === "FILL") {
+        const a0 = (qObj.ansList || [])[0] || "";
+        diag = a0 ? (a0.length > 2 ? `答案是 ${a0.length} 個字，開頭是「${a0[0]}」，再想想課本用的詞。` : `答案是 ${a0.length} 個字，再想想課本用的詞。`) : "再想想課本實驗的觀察重點。";
+      } else {
+        diag = "你選的這個選項不對，已經幫你劃掉；把剩下的選項逐一代回題目想想看。";
+      }
       const fb = document.getElementById("quiz-feedback");
       if (isCorrect) {
         activeQuiz.answered = true;
@@ -11618,13 +11687,18 @@
           document.getElementById("btn-submit-answer").style.display = "none";
           const rNextBtn = document.getElementById("btn-next-question");
           rNextBtn.style.display = "inline-flex";
-          rNextBtn.textContent = activeQuiz.qIndex < activeQuiz.questions.length - 1 ? "➡️ 下一題" : "🏅 領取地標紀念郵票！";
+          rNextBtn.textContent = activeQuiz.qIndex < activeQuiz.questions.length - 1 ? "➡️ 下一題" : (activeQuiz.warmup ? "✅ 完成暖身複習" : "🏅 領取地標紀念郵票！");
           return;
         }
         const luckyDouble = hasGear("crystal") && Math.random() < 0.15;
-        const starGain = (quizEffects.doubleStar || luckyDouble) ? 40 : 20;
+        // v94 獎勵分級：首次答對全額、提示後答對遞減（不為負）
+        const wrongs = qObj._wrongCount || 0;
+        const starBase = wrongs === 0 ? 20 : (wrongs === 1 ? 10 : 5);
+        const starGain = starBase * ((quizEffects.doubleStar || luckyDouble) ? 2 : 1);
         quizEffects.doubleStar = false;
-        const coinGain = (3 + (hasGear("backpack") ? 1 : 0)) * (quizEffects.doubleCoin ? 2 : 1);
+        const coinFull = (3 + (hasGear("backpack") ? 1 : 0)) * (quizEffects.doubleCoin ? 2 : 1);
+        const coinGain = wrongs === 0 ? coinFull : (wrongs === 1 ? Math.max(1, Math.ceil(coinFull / 2)) : 1);
+        const tierNote = wrongs === 0 ? "（首次答對，全額獎勵）" : (wrongs === 1 ? "（看過提示答對，獎勵減半）" : "（強提示後答對，完成獎勵）");
         playerState.score += starGain;
         addCoins(coinGain);
         if (window.playerDoll) window.playerDoll.hopStart = performance.now();
@@ -11634,7 +11708,7 @@
 
         fb.className = "feedback-box ok";
         fb.style.display = "block";
-        fb.innerHTML = `🎉 <strong>答對了！獲得 +${starGain} 探險星星、+${coinGain} 島嶼幣！</strong>${luckyDouble ? " 🔮 幸運水晶發動，星星雙倍！" : ""}${damageBoss()}<br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
+        fb.innerHTML = `🎉 <strong>答對了！獲得 +${starGain} 探險星星、+${coinGain} 島嶼幣！</strong>${tierNote}${luckyDouble ? " 🔮 幸運水晶發動，星星雙倍！" : ""}${damageBoss()}<br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
 
         masteryInsertDueReviews();
         document.getElementById("btn-submit-answer").style.display = "none";
@@ -11642,31 +11716,75 @@
         nextBtn.style.display = "inline-flex";
         nextBtn.textContent = activeQuiz.qIndex < activeQuiz.questions.length - 1 ? "➡️ 下一題" : "🏅 領取地標紀念郵票！";
       } else {
-        // v74：答錯先講「為什麼」（既有詳解），並把概念排入精熟佇列，隔 3 題換一題確認
+        // v94 提示階梯：第一次概念提示、第二次強提示、第三次才給完整解析並標待複習
+        qObj._wrongCount = (qObj._wrongCount || 0) + 1;
+        const level = Math.min(3, qObj._wrongCount);
         let masteryNote = "";
         if (qObj._isReview) {
-          qObj._reviewWrongThisTime = true;
-          const rw = masteryReviewWrong(qObj);
-          masteryNote = rw.exhausted
-            ? "<br/>📌 這個概念先記下來，之後上課再一起複習喔！"
-            : "<br/>🔁 沒關係，隔幾題會再換一題同概念的題目讓你確認一次。";
+          if (!qObj._reviewWrongThisTime) {
+            qObj._reviewWrongThisTime = true;
+            const rw = masteryReviewWrong(qObj);
+            masteryNote = rw.exhausted
+              ? "<br/>📌 這個概念先記下來，之後上課再一起複習喔！"
+              : "<br/>🔁 沒關係，之後會再換一題同概念的題目讓你確認一次。";
+          }
         } else if (!qObj._wrongRecorded) {
           qObj._wrongRecorded = true;
           masteryRecordWrong(
             qObj._islandIdx != null ? qObj._islandIdx : currentIslandIdx,
             qObj._lmIdx != null ? qObj._lmIdx : activeQuiz.lmIndex,
             qObj._srcIdx != null ? qObj._srcIdx : activeQuiz.qIndex,
-            false
+            false,
+            { source: "landmark", label: "📍 " + (qObj.q || "").slice(0, 40) }
           );
-          masteryNote = "<br/>🔁 這個概念已經排入複習，隔 3 題會換一題同地標的題目確認你學會了。";
+          masteryNote = "<br/>🔁 這個概念已經排入待複習，隔 3 題會換一題同地標的題目確認你學會了。";
         }
         fb.className = "feedback-box err";
         fb.style.display = "block";
-        fb.innerHTML = `❌ <strong>再試一次看看喔！</strong><br/>🧠 <strong>為什麼：</strong>${qObj.exp || qObj.hint || "檢查一下順序或分類是否完全正確！"}<br/>💡 <strong>提示：</strong>${qObj.hint || "仔細回想課本實驗的觀察重點喔！"}${masteryNote}`;
+        if (level === 1) {
+          fb.innerHTML = `❌ <strong>還差一點，再想想看！（提示 1/3）</strong><br/>💡 <strong>概念提示：</strong>${qObj.hint || "仔細回想課本實驗的觀察重點喔！"}${masteryNote}`;
+        } else if (level === 2) {
+          if (type === "MC" && activeQuiz.selectedMc) {
+            document.querySelectorAll(".mc-option").forEach((b) => {
+              if (b.textContent.trim().startsWith(activeQuiz.selectedMc)) {
+                b.disabled = true; b.style.opacity = "0.45"; b.style.textDecoration = "line-through";
+              }
+            });
+          }
+          fb.innerHTML = `❌ <strong>再試一次，你快想到了！（提示 2/3）</strong><br/>🔎 <strong>強提示：</strong>${diag}<br/>💡 ${qObj.hint || ""}${masteryNote}`;
+        } else {
+          // 第三次：完整解析＋標待複習，看懂後完成（保留郵票、星星幣減少）
+          activeQuiz.answered = true;
+          let rewardNote = "";
+          if (!qObj._isReview) {
+            const starGain = 5, coinGain = 1;
+            playerState.score += starGain;
+            addCoins(coinGain);
+            quizEffects.doubleStar = false;
+            renderHUD(); renderQuizItems(); pushScoreToCloud();
+            rewardNote = `<br/>🏅 看懂解析完成：+${starGain} 探險星星、+${coinGain} 島嶼幣（郵票照樣可以拿到，待複習清單會再確認一次）`;
+          } else {
+            rewardNote = "<br/>📌 這個概念先留在待複習，之後再換一題確認喔！（複習題不計分）";
+          }
+          masteryInsertDueReviews();
+          fb.innerHTML = `📘 <strong>我們一起看解析（提示 3/3）：</strong>${qObj.exp || qObj.hint || ""}${rewardNote}${masteryNote}`;
+          document.getElementById("btn-submit-answer").style.display = "none";
+          const nBtn = document.getElementById("btn-next-question");
+          nBtn.style.display = "inline-flex";
+          nBtn.textContent = activeQuiz.qIndex < activeQuiz.questions.length - 1 ? "➡️ 看懂了，下一題" : (activeQuiz.warmup ? "✅ 完成暖身複習" : "🏅 領取地標紀念郵票！");
+        }
       }
     }
 
     function nextQuestion() {
+      if (activeQuiz.warmup && activeQuiz.qIndex >= activeQuiz.questions.length - 1) {
+        activeQuiz.warmup = false;
+        closeModal("quiz-modal");
+        try { updateTodayTaskCard(); } catch (e) {}
+        const left = masteryPendingCount();
+        showToast(left > 0 ? `🔁 暖身複習完成！還有 ${left} 個概念待複習，之後再來挑戰。` : "🌟 暖身複習完成，待複習概念全部清除了！");
+        return;
+      }
       if (activeQuiz.qIndex < activeQuiz.questions.length - 1) {
         activeQuiz.qIndex++;
         renderCurrentQuestion();
@@ -13309,15 +13427,19 @@ window.ckStart=function(){
 function hud(extra){ $('ck-hud').textContent=(extra||'')+'　🪙 '+(Number(playerState.coins)||0); }
 function recordWrongConcept(islandIdx,lmIdx,qIdx,label){
  if(label&&!ck.review.includes(label))ck.review.push(label);
- try{ if(typeof masteryRecordWrong==='function') masteryRecordWrong(islandIdx,lmIdx,qIdx,false); }catch(e){}
+ try{ if(typeof masteryRecordWrong==='function') masteryRecordWrong(islandIdx,lmIdx,qIdx,false,{source:ck?ck.mode:'check',label:label||''}); }catch(e){}
 }
+/* v94 分類實驗台每關對應地標（暖身複習抽同地標變形題，不排錯題） */
+const SORT_LANDMARK=[[1,2,0],[1,2,1],[0,3,1],[1,2,4],[3,0,4],[2,4,1],[3,0,4],[0,2,4]];
+/* v94 塔防迷思對應地標（每島 6 組，依概念內容對應） */
+const MYTH_LANDMARK=[[0,2,3,0,1,2],[1,1,4,2,1,1],[0,1,2,3,2,0],[0,0,1,4,0,2],[0,0,4,0,4,1],[1,0,0,3,4,2],[0,0,3,3,0,2],[2,2,2,0,0,2]];
 function saveStats(){ try{ const k='sci3d_check_v78_'+(playerState.classNum||'')+'_'+(playerState.seatNum||''); const s=JSON.parse(localStorage.getItem(k)||'{}'); const key=ck.mode+'_'+ck.island; s[key]=s[key]||{plays:0,correct:0,wrong:0}; s[key].plays++; s[key].correct+=ck.correct; s[key].wrong+=ck.wrong; localStorage.setItem(k,JSON.stringify(s)); }catch(e){} }
 function finish(title,detail,reward){
  if(ck.rewarded)return; ck.rewarded=true; ck.over=true; stopBgm();
  reward=Math.max(0,Math.min(MAXREWARD,reward));
  if(reward>0){ addCoins(reward); renderHUD(); try{pushScoreToCloud();}catch(e){} sfx.coin(); }
  saveStats(); sfx.horn(); fireworks();
- const queuedNote=ck.mode==='sort'?'<small>分類實驗台放錯兩次以上的概念已列在上面，結算後可以再玩一次，把它們分對喔！</small>':'<small>上面答錯的概念已排入錯題精熟佇列，之後在地標答題時會出現變形題確認喔！</small>';
+ const queuedNote='<small>上面答錯的概念已排入待複習佇列，回到地圖的今日任務卡可以按「待複習暖身」換一題確認喔！</small>';
  const reviewHtml=ck.review.length?`<div style="background:#fffbeb;border:2px dashed #f59e0b;border-radius:12px;padding:12px;margin:12px 0;text-align:left;font-weight:800;color:#92400e;line-height:1.7;">🧠 需要再複習的概念：<br>${ck.review.map(esc).join('<br>')}<br>${queuedNote}</div>`
    :(ck.wrong>0?`<div style="background:#fffbeb;border:2px dashed #f59e0b;border-radius:12px;padding:12px;margin:12px 0;font-weight:800;color:#92400e;line-height:1.7;">💪 這次有答錯 ${ck.wrong} 次，已經完成挑戰了！再玩一次，試著把錯誤變少喔！</div>`
    :'<div style="background:#f0fdf4;border:2px dashed #22c55e;border-radius:12px;padding:12px;margin:12px 0;font-weight:800;color:#166534;">🌟 全部概念都掌握得很好！</div>');
@@ -13659,6 +13781,8 @@ function ckTrySort(card,binIdx,ev){
    const entry='🧪 '+name+'：'+why+(ck.wrongByItem[name]>=2?'（放錯兩次以上，要特別複習喔）':'');
    ck.review=ck.review.filter(e=>!e.startsWith('🧪 '+name+'：'));
    ck.review.push(entry);
+   /* v94：分類放錯進統一待複習佇列（對應本關地標） */
+   try{ const lmIdx=SORT_LANDMARK[ck.island][ck.round]; masteryRecordWrong(ck.island,lmIdx,0,false,{source:'sort',label:entry}); }catch(e){}
  }
  ck.selCard=null; document.querySelectorAll('.ck-item').forEach(c=>c.classList.remove('sel'));
  document.querySelectorAll('.ck-bin').forEach(b=>b.classList.remove('armed'));
@@ -13812,10 +13936,10 @@ window.ckStartWave=function(){
 function spawnMonster(){
  const type=MTYPES[Math.floor(Math.random()*3)];
  if(!ck.mythDeck.length)ck.mythDeck=shuffle(MISCONCEPTIONS[ck.island].slice());
- const myth=ck.mythDeck.pop();
+ const myth=ck.mythDeck.pop(); const mythIdx=MISCONCEPTIONS[ck.island].indexOf(myth);
  const hp=26+ck.wave*16+Math.random()*10;
  const p0=tdPosAt(0);
- ck.monsters.push({x:p0.x,y:p0.y,ang:0,dist:0,hp,maxHp:hp,size:{flame:30,lava:38,ghost:29,jelly:31,bolt:28,blob:31}[TD_SHAPES[type.id][ck.spawnN%2]]||30,speed:(26+ck.wave*4+Math.random()*8)*1.7,type:type.id,icon:type.icon,text:myth[0],correct:myth[1],slow:0,shape:TD_SHAPES[type.id][(ck.spawnN++)%2],phase:Math.random()*6.28,flash:0,hitstop:0,born:performance.now()});
+ ck.monsters.push({mythIdx,x:p0.x,y:p0.y,ang:0,dist:0,hp,maxHp:hp,size:{flame:30,lava:38,ghost:29,jelly:31,bolt:28,blob:31}[TD_SHAPES[type.id][ck.spawnN%2]]||30,speed:(26+ck.wave*4+Math.random()*8)*1.7,type:type.id,icon:type.icon,text:myth[0],correct:myth[1],slow:0,shape:TD_SHAPES[type.id][(ck.spawnN++)%2],phase:Math.random()*6.28,flash:0,hitstop:0,born:performance.now()});
 }
 window.ckTdQuestion=function(){
  if(!ck||ck.over||ck.qOpen)return;
@@ -13872,7 +13996,10 @@ function tdUpdate(dt){
  // 抵達燈塔
  const leaked=ck.monsters.filter(m=>m.dist>=TD_TOTAL-4);
  leaked.forEach(m=>{ ck.hp--; ck.leaks++; sfx.leak(); shakeEl($('ck-td-canvas')); floater('🏮 燈塔 -1',innerWidth*.75,220);
-   $('ck-td-hint').textContent='👹 怪物突破了！記住正確概念：「'+m.correct+'」。'; });
+   $('ck-td-hint').textContent='👹 怪物突破了！記住正確概念：「'+m.correct+'」。';
+   /* v94：突破的迷思概念進待複習佇列（對應地標） */
+   try{ const lmIdx=(MYTH_LANDMARK[ck.island]||[])[m.mythIdx]; if(lmIdx!=null) masteryRecordWrong(ck.island,lmIdx,0,false,{source:'td-myth',label:'🏰 '+m.correct}); }catch(e){}
+   if(!ck.review.includes('🏰 '+m.correct))ck.review.push('🏰 '+m.correct); });
  ck.monsters=ck.monsters.filter(m=>m.dist<TD_TOTAL-4);
  // 塔射擊
  Object.keys(ck.towers).forEach(k=>{
