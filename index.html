@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v90 排序題大箭頭版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v91 平板旋轉滿版修復版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -475,7 +475,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v90</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v91</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top fullscreen-btn" style="padding:5px 11px; font-size:12px;" onclick="toggleFullscreen()">⛶ 全螢幕</button>
@@ -14493,4 +14493,72 @@ function tdDraw(){
 })();
 </script>
 
+
+<style>
+/* v91：平板旋轉滿版修復。旋轉後 iOS/Android 瀏覽器 fixed inset 與 100vh/dvh 有時停在舊方向尺寸，
+   overlay 只占上半、下方露出 body 青色底。改由 JS 以 visualViewport 實測尺寸寫入 CSS 變數，
+   所有全屏容器統一用變數，旋轉/resize 後延遲校正＋看門狗保證滿版。 */
+:root{--appw:100vw;--apph:100dvh;--appt:0px;--appl:0px}
+html,body{width:var(--appw);height:var(--apph)}
+#canvas-container,#login-overlay,.modal-backdrop,#gi-play,#gi-help-wrap,#gi-result-wrap,#ck-play,#ck-fx{
+  top:var(--appt)!important;left:var(--appl)!important;right:auto!important;bottom:auto!important;
+  width:var(--appw)!important;height:var(--apph)!important;max-width:var(--appw);max-height:var(--apph)}
+.modal-card{max-height:calc(var(--apph) - 28px)!important;max-width:min(680px,calc(var(--appw) - 28px))!important}
+.modal-card.wide{max-width:min(920px,calc(var(--appw) - 28px))!important}
+.login-card{max-height:calc(var(--apph) - 28px)!important;max-width:min(720px,calc(var(--appw) - 28px))}
+#gi-help-wrap>div,#gi-result-wrap>div{max-height:calc(var(--apph) - 32px)!important;overflow:auto}
+#gi-canvas{width:min(calc(var(--appw) - 20px),calc((var(--apph) - 130px)*1.6))!important;max-height:calc(var(--apph) - 130px)}
+#ck-head,#ck-body{width:min(1500px,calc(var(--appw) - 16px))}
+#ck-td-canvas{max-width:calc((var(--apph) - 175px)*1.5625)}
+.ck-side{max-height:calc(var(--apph) - 165px)}
+@media(max-height:560px){#ck-td-canvas{max-width:calc((var(--apph) - 140px)*1.5625)}.ck-side{max-height:calc(var(--apph) - 135px)}}
+@media(max-aspect-ratio:1/1){#ck-td-canvas{max-width:calc(var(--appw) - 24px)}.ck-side{max-height:none}}
+#top-left-panel{max-width:calc(var(--appw) - 24px)}
+#top-right-panel{max-width:calc(var(--appw) * .54)}
+#bottom-right-dock{max-width:calc(var(--appw) * .64)}
+@media(max-width:700px){#top-right-panel{max-width:calc(var(--appw) - 24px)}#bottom-right-dock{max-width:calc(var(--appw) - 28px)}}
+</style>
+<script>
+/* v91 viewport 同步：實測 visualViewport 寫入 CSS 變數，所有全屏畫面跟著旋轉重算 */
+(function(){
+  var lastW=0,lastH=0,timers=[];
+  function syncViewport(force){
+    var vv=window.visualViewport;
+    var w=Math.round((vv&&vv.width)||window.innerWidth||document.documentElement.clientWidth||0);
+    var h=Math.round((vv&&vv.height)||window.innerHeight||document.documentElement.clientHeight||0);
+    if(!w||!h)return;
+    if(!force&&w===lastW&&h===lastH)return;
+    lastW=w;lastH=h;
+    var r=document.documentElement.style;
+    r.setProperty('--appw',w+'px');r.setProperty('--apph',h+'px');
+    r.setProperty('--appt',Math.round((vv&&vv.offsetTop)||0)+'px');
+    r.setProperty('--appl',Math.round((vv&&vv.offsetLeft)||0)+'px');
+    /* 強制 reflow，讓 fixed overlay 立刻以新尺寸重排，不停留在舊方向 */
+    void document.body.offsetHeight;
+    try{if(typeof fitRendererToWindow==='function')fitRendererToWindow(true);}catch(e){}
+  }
+  function scheduleSync(){
+    syncViewport(true);
+    timers.forEach(clearTimeout);timers=[];
+    [60,180,350,700,1200].forEach(function(ms){timers.push(setTimeout(function(){syncViewport(true);},ms));});
+  }
+  window.__syncViewportV91=scheduleSync;
+  window.addEventListener('resize',scheduleSync);
+  window.addEventListener('orientationchange',scheduleSync);
+  window.addEventListener('fullscreenchange',scheduleSync);
+  window.addEventListener('pageshow',scheduleSync);
+  window.addEventListener('focus',scheduleSync);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)scheduleSync();});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',scheduleSync);
+    window.visualViewport.addEventListener('scroll',function(){syncViewport(true);});
+  }
+  if(window.screen&&screen.orientation&&screen.orientation.addEventListener){
+    try{screen.orientation.addEventListener('change',scheduleSync);}catch(e){}
+  }
+  /* 看門狗：旋轉後瀏覽器沒發事件或尺寸遲到，最慢 0.5 秒自動修正 */
+  setInterval(function(){syncViewport(false);},500);
+  syncViewport(true);
+})();
+</script>
 </body></html>
