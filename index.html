@@ -2,7 +2,7 @@
 <html lang="zh-TW"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v86 塔防守島場景修復版</title>
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版・v90 排序題大箭頭版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -261,15 +261,32 @@
     .mc-option:hover { border-color: #0284c7; background: #e0f2fe; }
 
     .order-item {
-      background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px;
-      padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 15px; font-weight: 800; color: #0f172a;
+      background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      font-size: 15px; font-weight: 800; color: #0f172a; line-height: 1.5; min-height: 76px;
     }
+    .order-item > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .order-controls { display: flex; gap: 8px; flex: 0 0 auto; }
     .order-controls button {
-      background: #e2e8f0; border: none; color: #0f172a; padding: 6px 10px; border-radius: 8px;
-      cursor: pointer; font-weight: 900; margin-left: 4px;
+      width: 56px; height: 56px; min-width: 56px; min-height: 56px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, #38bdf8, #0284c7); border: 3px solid #075985; color: #ffffff;
+      border-radius: 14px; cursor: pointer; font-size: 30px; font-weight: 900; line-height: 1;
+      box-shadow: 0 4px 0 #075985, 0 6px 12px rgba(2, 132, 199, 0.35);
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
     }
-    .order-controls button:hover { background: #0284c7; color: #fff; }
+    .order-controls button:hover:not(:disabled) { background: linear-gradient(180deg, #0ea5e9, #0369a1); }
+    .order-controls button:active:not(:disabled) { transform: translateY(3px) scale(0.94); box-shadow: 0 1px 0 #075985, 0 3px 7px rgba(2, 132, 199, 0.35); }
+    .order-controls button:focus-visible { outline: 4px solid #f59e0b; outline-offset: 2px; }
+    .order-controls button:disabled {
+      background: #e2e8f0; border-color: #94a3b8; color: #94a3b8; cursor: not-allowed;
+      box-shadow: none; opacity: 0.55;
+    }
+    @media (max-width: 520px) {
+      .order-item { padding: 9px 10px; gap: 8px; font-size: 14px; }
+      .order-controls { gap: 6px; }
+    }
 
     .group-pool { display: flex; flex-wrap: wrap; gap: 8px; background: #f1f5f9; padding: 12px; border-radius: 14px; margin-bottom: 14px; min-height: 52px; border: 2px dashed #94a3b8; }
     .group-chip {
@@ -458,7 +475,7 @@
     <div class="login-card">
       <div class="login-top-bar">
         <div class="login-badges">
-          <span class="badge-gold">🏆 3D 科學冒險島群 v86</span>
+          <span class="badge-gold">🏆 3D 科學冒險島群 v90</span>
           <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
         </div>
         <button class="btn-top fullscreen-btn" style="padding:5px 11px; font-size:12px;" onclick="toggleFullscreen()">⛶ 全螢幕</button>
@@ -11306,8 +11323,8 @@
         row.innerHTML = `
           <span><strong style="color:#0284c7;">步驟 ${idx + 1}：</strong>${txt}</span>
           <div class="order-controls">
-            <button onclick="moveOrderItem(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>⬆️</button>
-            <button onclick="moveOrderItem(${idx}, 1)" ${idx === activeQuiz.orderState.length - 1 ? "disabled" : ""}>⬇️</button>
+            <button type="button" aria-label="把步驟 ${idx + 1} 往上移" title="往上移" onclick="moveOrderItem(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>▲</button>
+            <button type="button" aria-label="把步驟 ${idx + 1} 往下移" title="往下移" onclick="moveOrderItem(${idx}, 1)" ${idx === activeQuiz.orderState.length - 1 ? "disabled" : ""}>▼</button>
           </div>
         `;
         area.appendChild(row);
@@ -12813,6 +12830,16 @@ document.addEventListener('DOMContentLoaded',()=>{
 #ck-hud{color:#fef08a;font-size:19px;font-weight:900}
 #ck-body{width:min(1500px,99vw);margin-top:8px;position:relative;flex:1 1 auto;min-height:0}
 .ck-panel{background:#ffffffee;border-radius:20px;padding:20px;box-shadow:0 18px 50px #0007}
+.ck-story{max-width:660px;margin:18px auto;background:linear-gradient(180deg,#fffbeb,#fef3c7);border:4px solid #f59e0b;border-radius:22px;padding:20px 22px;box-shadow:0 18px 44px #0009;text-align:center}
+.ck-story .face{font-size:74px;line-height:1.1;filter:drop-shadow(0 8px 8px #0005)}
+.ck-story .who{font-size:20px;font-weight:900;color:#92400e;margin:4px 0}
+.ck-story .mission{font-size:27px;font-weight:900;color:#0c4a6e;margin:6px 0}
+.ck-story .text{font-size:19px;line-height:1.85;color:#334155;font-weight:700;text-align:left;background:#fffdf5;border:2px dashed #fbbf24;border-radius:14px;padding:12px 16px;margin:12px 0}
+.ck-count{height:20px;background:#0f172a;border:2px solid #38bdf8;border-radius:999px;overflow:hidden;margin:8px 0 2px;position:relative}
+.ck-count>div{height:100%;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:999px;transition:width .45s linear}
+.ck-count.warn>div{background:linear-gradient(90deg,#f59e0b,#facc15)}
+.ck-count.over>div{background:linear-gradient(90deg,#64748b,#94a3b8)}
+.ck-count-num{font-size:17px;font-weight:900;color:#e0f2fe;text-align:center}
 .ck-hintbar{min-height:54px;background:#0c4a6eee;color:#e0f2fe;border:2px solid #38bdf8;border-radius:14px;padding:10px 16px;font-size:18px;font-weight:800;line-height:1.55;margin:10px 0}
 .ck-bigbtn{font-size:19px;padding:14px 30px;min-height:58px;border-radius:16px}
 .ck-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -12834,6 +12861,32 @@ document.addEventListener('DOMContentLoaded',()=>{
 .ck-target.filled{border-style:solid;border-color:#16a34a;background:#dcfce7;color:#14532d;box-shadow:0 0 18px #4ade80;cursor:default}
 .ck-target.armed{animation:ckpulse .8s infinite alternate}
 @keyframes ckpulse{from{box-shadow:0 0 0 0 #facc15}to{box-shadow:0 0 0 10px #facc1500}}
+
+.ck-scene svg *{transform-box:fill-box}
+.lb-spin{transform-origin:center;animation:lbSpin 7s linear infinite}
+.lb-spinfast{transform-origin:center;animation:lbSpin 2.2s linear infinite}
+@keyframes lbSpin{to{transform:rotate(360deg)}}
+.lb-bob{animation:lbBob 3.2s ease-in-out infinite}
+@keyframes lbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lb-drift{animation:lbDrift 9s ease-in-out infinite alternate}
+@keyframes lbDrift{from{transform:translateX(-16px)}to{transform:translateX(22px)}}
+.lb-sway{transform-origin:bottom center;animation:lbSway 2.6s ease-in-out infinite alternate}
+@keyframes lbSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.lb-pulse{transform-origin:center;animation:lbPulse 1.6s ease-in-out infinite}
+@keyframes lbPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+.lb-rise{animation:lbRise 2.8s ease-in infinite}
+@keyframes lbRise{0%{transform:translateY(10px);opacity:0}35%{opacity:.9}100%{transform:translateY(-42px);opacity:0}}
+.lb-flow{stroke-dasharray:10 12;animation:lbFlow 1.1s linear infinite}
+@keyframes lbFlow{to{stroke-dashoffset:-44}}
+.lb-flicker{transform-origin:bottom center;animation:lbFlick .55s ease-in-out infinite alternate}
+@keyframes lbFlick{from{transform:scaleY(.92) rotate(-2deg)}to{transform:scaleY(1.1) rotate(2.5deg)}}
+.lb-twinkle{animation:lbTw 1.8s ease-in-out infinite}
+@keyframes lbTw{0%,100%{opacity:.35}50%{opacity:1}}
+.lb-jitter{animation:lbJit .5s ease-in-out infinite alternate}
+@keyframes lbJit{from{transform:translate(-2px,1px) rotate(-3deg)}to{transform:translate(2px,-2px) rotate(3deg)}}
+.lb-wave{transform-origin:center;animation:lbWave 2s ease-out infinite}
+@keyframes lbWave{0%{transform:scale(.55);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.lb-shadow{fill:#000;opacity:.16}
 .ck-tray{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .ck-chip{min-height:56px;padding:12px 18px;border-radius:999px;border:3px solid #b45309;background:linear-gradient(#fde68a,#fbbf24);color:#451a03;font-size:18px;font-weight:900;cursor:grab;touch-action:none;user-select:none;box-shadow:0 6px 14px #0005}
 .ck-chip.sel{outline:4px solid #38bdf8;transform:scale(1.06)}
@@ -12844,6 +12897,28 @@ document.addEventListener('DOMContentLoaded',()=>{
 .ck-floater{position:absolute;font-size:34px;font-weight:900;color:#facc15;text-shadow:0 2px 0 #b45309,0 4px 14px #0009;pointer-events:none;animation:ckfloat 1.1s ease-out forwards;white-space:nowrap}
 @keyframes ckfloat{0%{transform:translate(-50%,0) scale(.7);opacity:0}20%{opacity:1;transform:translate(-50%,-24px) scale(1.15)}100%{transform:translate(-50%,-96px) scale(1);opacity:0}}
 .ck-shake{animation:ckshake .4s}
+
+.ck-bench{position:relative;border-radius:20px;padding:16px 14px 18px;background:linear-gradient(180deg,#bae6fd 0%,#e0f2fe 34%,#a16207 34.5%,#854d0e 38%,#713f12 100%);border:4px solid #7dd3fc;box-shadow:inset 0 -18px 30px #0006,0 14px 40px #0008;overflow:hidden}
+.ck-bench:before{content:'';position:absolute;left:0;right:0;top:34%;height:14px;background:linear-gradient(180deg,#fde68a,#b45309);box-shadow:0 8px 14px #0007}
+.ck-bench-deco{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;font-size:44px;line-height:1;padding:2px 10px 20px;pointer-events:none;filter:drop-shadow(0 6px 5px #0006)}
+.ck-bench-deco span{display:inline-block}
+@keyframes ckBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes ckBubbleUp{0%{transform:translateY(6px);opacity:.4}50%{opacity:1}100%{transform:translateY(-14px);opacity:.5}}
+.ck-bob{animation:ckBob 2.2s ease-in-out infinite}
+.ck-bub{animation:ckBubbleUp 1.6s ease-in-out infinite}
+.ck-bins{position:relative;z-index:2;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ck-bin{flex:1 1 200px;max-width:430px;min-height:118px;border-radius:18px;border:4px dashed #0369a1;background:linear-gradient(180deg,#ffffffee,#e0f2feee);color:#0c4a6e;padding:12px;cursor:pointer;box-shadow:0 10px 22px #0007,inset 0 -12px 0 #0369a133;text-align:center}
+.ck-bin h4{margin:0 0 6px;font-size:22px;font-weight:900}
+.ck-bin .ck-bin-items{font-size:15px;font-weight:800;color:#166534;line-height:1.6;min-height:24px}
+.ck-bin.armed{animation:ckpulse .8s infinite alternate}
+.ck-bin.glow{border-style:solid;border-color:#16a34a;box-shadow:0 0 26px #4ade80,0 10px 22px #0007}
+.ck-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;justify-content:center}
+.ck-item{min-width:128px;max-width:190px;min-height:104px;padding:12px 10px;border-radius:18px;border:3px solid #b45309;background:linear-gradient(180deg,#fffbeb,#fde68a);color:#451a03;font-weight:900;cursor:grab;touch-action:none;user-select:none;box-shadow:0 8px 16px #0006;text-align:center}
+.ck-item .ic{display:block;font-size:40px;line-height:1.15;filter:drop-shadow(0 4px 3px #0005)}
+.ck-item .tx{display:block;font-size:17px;line-height:1.4;margin-top:4px}
+.ck-item.sel{outline:4px solid #38bdf8;transform:scale(1.06)}
+.ck-item.used{display:none}
+@media(max-width:700px){.ck-item{min-width:104px;min-height:94px}.ck-item .ic{font-size:34px}.ck-bin h4{font-size:19px}.ck-bench-deco{font-size:34px}}
 .ck-tdwrap{display:flex;gap:12px;align-items:flex-start;flex-wrap:nowrap;justify-content:center;width:100%}
 #ck-td-canvas{flex:1 1 auto;min-width:0;width:100%;max-width:calc((100vh - 175px)*1.5625);max-width:calc((100dvh - 175px)*1.5625);aspect-ratio:1000/640;background:#14532d;border-radius:18px;border:4px solid #86efac;touch-action:none;cursor:pointer;box-shadow:0 14px 40px #0008;box-sizing:border-box}
 .ck-side{flex:0 0 clamp(270px,26vw,360px);width:auto;max-height:calc(100vh - 165px);max-height:calc(100dvh - 165px);overflow:auto;background:#ffffffee;border-radius:18px;padding:14px;box-sizing:border-box}
@@ -12884,7 +12959,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 let ck=null, selIsland=0;
 const MODES=[
  {id:'pair',icon:'🃏',name:'配對翻牌',desc:'翻兩張牌，把「問題」和「正確答案」配成一對。配錯會給提示，記住位置再試一次！',help:'🃏 玩法：點牌翻開，一次翻兩張。<br>✅ 一張是<b>問題</b>、一張是它的<b>正確答案</b>，配對成功會發光消失。<br>❌ 配錯會顯示提示，牌翻回去，要記住位置。<br>🔥 連續配對成功有 Combo 加分特效！<br>🪙 入場 20 幣，依正確率最高回饋 +10 幣（速度快慢不影響學習分數）。'},
- {id:'label',icon:'🏷️',name:'拖曳標籤',desc:'把標籤拖到圖上正確的位置（也可以先點標籤、再點位置）。小心，有干擾標籤混在裡面！',help:'🏷️ 玩法：把下方標籤<b>拖曳</b>到圖上正確位置，或<b>先點標籤、再點位置</b>。<br>✅ 放對會吸附發光。❌ 放錯會彈回來並告訴你為什麼。<br>⚠️ 有 1～2 個<b>干擾標籤</b>圖上沒有位置，不要硬塞喔！<br>🪙 入場 20 幣，依正確率最高回饋 +10 幣。'},
+ {id:'sort',icon:'🧪',name:'分類實驗台',desc:'每座島都有島民交代的故事任務，3 關把物品卡拖進正確分類箱，趕在目標時間內完成有加分，超時不失敗！',help:'🧪 玩法：先看島民的故事任務（有語音，可跳過），每座島 <b>3 關</b>，把物品卡<b>拖曳</b>到正確分類箱，或<b>先點卡片、再點分類箱</b>。<br>⏱️ 每關有<b>目標時間</b>，時間內完成有加分；<b>超時不失敗</b>，繼續完成就好，只少加成。放錯看說明時倒數會暫停。<br>✅ 放對進箱發光、連對 Combo 加分。❌ 放錯彈回、扣 30 分並告訴你為什麼。<br>⚠️ 圖示顏色不會提示答案，要讀文字想概念！速度不影響島嶼幣。<br>🪙 入場 20 幣，三關全通依正確率最高回饋 +10 幣。'},
  {id:'td',icon:'🏰',name:'塔防守島',desc:'迷思怪物沿路走向燈塔！答題賺能量放防禦塔，選對相剋的塔打怪更痛，守住 5 波攻擊！',help:'🏰 玩法：怪物沿路走向右邊的<b>燈塔</b>，不要讓牠們通過！<br>🧠 按「答題賺能量」答對得 ⚡30 能量（複習題答對 ⚡60），<b>能量上限 ⚡120</b>；<b>每一波最多答 3 題</b>，波與波之間可以再答，<b>同一題答對過就不再給能量</b>。<br>👆 點路旁的<b>圓形空地</b>放塔（⚡30），點已放的塔可以升級（⚡25）。<br>💧水花塔克🔥火怪、🔦光束塔克🌑影怪、🧲磁力塔克⚡電怪，相剋傷害加倍！<br>👹 怪物被打中會停頓閃光，打掉牠會爆炸並跳出正確概念，記住它！<br>🪙 入場 20 幣，守住燈塔依表現最高回饋 +10 幣。'}
 ];
 /* ---------- 音效（專屬音源，背景音靜音期間只留本模式） ---------- */
@@ -12905,7 +12980,7 @@ const sfx={
  coin(){tone(988,.12,'square',.16); tone(1319,.3,'square',.16,null,.1);},
  horn(){[392,523,659,784].forEach((f,i)=>tone(f,.55,'triangle',.3,null,i*.13)); tone(1047,.9,'triangle',.32,null,.55); noise(.7,.06,5000);}
 };
-const BGM={pair:[523,587,659,784,659,587],label:[440,523,587,659,587,523],td:[330,330,392,494,440,392,330,294]};
+const BGM={pair:[523,587,659,784,659,587],sort:[440,523,587,659,587,523],td:[330,330,392,494,440,392,330,294]};
 function startBgm(mode){ stopBgm(); bgmStep=0; const seq=BGM[mode]||BGM.pair; bgmTimer=setInterval(()=>{ if(!ck||ck.over)return; tone(seq[bgmStep%seq.length],.34,'triangle',.055); if(bgmStep%4===0)tone(seq[0]/2,.7,'sine',.05); bgmStep++; },mode==='td'?330:430); }
 function stopBgm(){ if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;} }
 window.ckToggleMute=function(){ ckMuted=!ckMuted; localStorage.setItem('sci3d_ck_muted',ckMuted?'1':'0'); $('ck-mute-btn').textContent=ckMuted?'🔇 音效關':'🔊 音效開'; if(ckMuted)stopBgm(); else if(ck&&!ck.over)startBgm(ck.mode); };
@@ -12951,14 +13026,14 @@ window.ckShowHelp=function(mode){
  $('ck-play').style.display='flex';
 };
 window.ckBackMenu=function(){ cleanup(); $('ck-play').style.display='none'; openCheckMenu(); };
-function cleanup(){ stopBgm(); if(ck){ if(ck.raf)cancelAnimationFrame(ck.raf); if(ck.timer)clearInterval(ck.timer); ck.over=true; } }
+function cleanup(){ stopBgm(); try{sortStoryStopSpeak();}catch(e){} if(ck){ if(ck.raf)cancelAnimationFrame(ck.raf); if(ck.timer)clearInterval(ck.timer); ck.over=true; } }
 window.ckQuit=function(){ const wasStarted=ck&&ck.started&&!ck.rewarded; cleanup(); $('ck-play').style.display='none'; try{resumeBackgroundAudio('check');}catch(e){} if(wasStarted)showToast('🎯 已離開檢核挑戰（入場幣不退回、無回饋）'); ck=null; };
 window.ckStart=function(){
  if(!ck||ck.started)return;
  if((Number(playerState.coins)||0)<COST){ showToast('🪙 島嶼幣不夠喔！'); return; }
  addCoins(-COST); renderHUD(); try{pushScoreToCloud();}catch(e){}
  ck.started=true; startBgm(ck.mode);
- if(ck.mode==='pair')startPair(); else if(ck.mode==='label')startLabel(); else startTd();
+ if(ck.mode==='pair')startPair(); else if(ck.mode==='sort')startSort(); else startTd();
 };
 function hud(extra){ $('ck-hud').textContent=(extra||'')+'　🪙 '+(Number(playerState.coins)||0); }
 function recordWrongConcept(islandIdx,lmIdx,qIdx,label){
@@ -12971,7 +13046,7 @@ function finish(title,detail,reward){
  reward=Math.max(0,Math.min(MAXREWARD,reward));
  if(reward>0){ addCoins(reward); renderHUD(); try{pushScoreToCloud();}catch(e){} sfx.coin(); }
  saveStats(); sfx.horn(); fireworks();
- const queuedNote=ck.mode==='label'?'<small>標籤模式不會排入錯題精熟佇列；可以再玩一次，把上面放錯的標籤放對喔！</small>':'<small>上面答錯的概念已排入錯題精熟佇列，之後在地標答題時會出現變形題確認喔！</small>';
+ const queuedNote=ck.mode==='sort'?'<small>分類實驗台放錯兩次以上的概念已列在上面，結算後可以再玩一次，把它們分對喔！</small>':'<small>上面答錯的概念已排入錯題精熟佇列，之後在地標答題時會出現變形題確認喔！</small>';
  const reviewHtml=ck.review.length?`<div style="background:#fffbeb;border:2px dashed #f59e0b;border-radius:12px;padding:12px;margin:12px 0;text-align:left;font-weight:800;color:#92400e;line-height:1.7;">🧠 需要再複習的概念：<br>${ck.review.map(esc).join('<br>')}<br>${queuedNote}</div>`
    :(ck.wrong>0?`<div style="background:#fffbeb;border:2px dashed #f59e0b;border-radius:12px;padding:12px;margin:12px 0;font-weight:800;color:#92400e;line-height:1.7;">💪 這次有答錯 ${ck.wrong} 次，已經完成挑戰了！再玩一次，試著把錯誤變少喔！</div>`
    :'<div style="background:#f0fdf4;border:2px dashed #22c55e;border-radius:12px;padding:12px;margin:12px 0;font-weight:800;color:#166534;">🌟 全部概念都掌握得很好！</div>');
@@ -13061,96 +13136,290 @@ window.ckFlip=function(i,ev){
    setTimeout(()=>{ [a,b].forEach(x=>$('ck-card-'+x).classList.remove('flipped')); ck.open=[]; ck.lock=false; },1250);
  }
 };
-/* ================= 拖曳標籤 ================= */
-const LABEL_SCENES=[
- {title:'空氣實驗圖',svg:`<rect width="800" height="450" fill="#bae6fd"/><rect y="300" width="800" height="150" fill="#0284c7"/><ellipse cx="250" cy="320" rx="120" ry="70" fill="#ffffff88" stroke="#0369a1" stroke-width="5"/><circle cx="220" cy="270" r="14" fill="#e0f2fe"/><circle cx="260" cy="235" r="18" fill="#e0f2fe"/><circle cx="300" cy="200" r="12" fill="#e0f2fe"/><rect x="554" y="150" width="12" height="180" fill="#92400e"/><path d="M470 140 L660 140" stroke="#92400e" stroke-width="10" stroke-linecap="round"/><path d="M440 140 L505 108 L505 172 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="5"/><path d="M660 140 L615 102 L615 178 Z" fill="#f59e0b" stroke="#92400e" stroke-width="5"/><rect x="90" y="70" width="180" height="46" rx="20" fill="#fde68a" stroke="#b45309" stroke-width="5"/><rect x="250" y="82" width="70" height="22" fill="#94a3b8"/><ellipse cx="680" cy="330" rx="70" ry="85" fill="#fb7185"/><path d="M680 415 q10 25 -8 40" stroke="#881337" stroke-width="4" fill="none"/>`,
-  targets:[{x:33,y:52,label:'氣泡（空氣跑出來）',why:'袋子裡的空氣跑進水中形成氣泡，證明空氣存在。'},{x:70,y:20,label:'風向標',why:'風向標的箭頭會指向風吹來的方向。'},{x:18,y:18,label:'注射筒壓縮空氣',why:'空氣可以被壓縮，推活塞時體積變小。'},{x:85,y:72,label:'氣球占空間',why:'吹氣後氣球鼓起來，表示空氣占空間。'}],distractors:['真空','水蒸氣凝結']},
- {title:'廚房溶解實驗圖',svg:`<rect width="800" height="450" fill="#fef3c7"/><rect y="350" width="800" height="100" fill="#d6a05a"/><path d="M110 180 h150 l-18 170 h-114 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="5"/><path d="M122 250 h126 l-10 96 h-106 Z" fill="#7dd3fc"/><path d="M330 180 h150 l-18 170 h-114 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="5"/><path d="M342 250 h126 l-10 96 h-106 Z" fill="#a8a29e"/><circle cx="380" cy="330" r="10" fill="#78716c"/><circle cx="430" cy="335" r="12" fill="#78716c"/><path d="M550 180 h150 l-18 170 h-114 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="5"/><path d="M562 250 h126 l-10 96 h-106 Z" fill="#a855f7"/><path d="M625 120 q18 -34 0 -62 M665 120 q18 -34 0 -62" stroke="#f97316" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="565" y="350" width="120" height="26" rx="8" fill="#44403c"/><path d="M585 350 q-16 -26 0 -48 q18 24 0 48 M665 350 q-16 -26 0 -48 q18 24 0 48" fill="#f97316"/><path d="M585 350 q-8 -14 0 -26 q9 13 0 26 M665 350 q-8 -14 0 -26 q9 13 0 26" fill="#fde047"/>`,
-  targets:[{x:23,y:66,label:'砂糖溶解',why:'砂糖溶在水裡看不見顆粒，是溶解。'},{x:51,y:66,label:'沙子不溶解',why:'沙子沉在杯底，不會溶解在水中。'},{x:78,y:66,label:'紫甘藍汁',why:'紫甘藍汁遇到酸鹼會變色，可當指示劑。'},{x:78,y:38,label:'加熱溶解較快',why:'杯子下方有火在加熱，水溫較高時，砂糖溶解得比較快。'}],distractors:['過濾分離','凝結']},
- {title:'聲光實驗圖',svg:`<rect width="800" height="450" fill="#1e3a5f"/><circle cx="110" cy="80" r="46" fill="#fde047"/><path d="M150 105 L400 250" stroke="#facc15" stroke-width="9" stroke-linecap="round"/><path d="M400 250 L650 105" stroke="#facc15" stroke-width="9" stroke-linecap="round"/><rect x="382" y="205" width="36" height="110" rx="8" fill="#cbd5e1" transform="rotate(18 400 260)"/><ellipse cx="722" cy="332" rx="66" ry="24" fill="#334155"/><rect x="638" y="240" width="24" height="70" fill="#65a30d"/><circle cx="650" cy="215" r="48" fill="#84cc16"/><ellipse cx="180" cy="360" rx="105" ry="42" fill="#b91c1c"/><ellipse cx="180" cy="338" rx="105" ry="34" fill="#fecaca"/><path d="M120 300 l60 30 M240 300 l-60 30" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>`,
-  targets:[{x:33,y:40,label:'入射光',why:'從光源射向鏡子的光叫入射光。'},{x:66,y:40,label:'反射光',why:'光碰到鏡子後改變方向射出，叫反射光。'},{x:50,y:62,label:'鏡子',why:'光滑的鏡面能把光反射到另一個方向。'},{x:90,y:63,label:'影子',why:'影子在光源的反方向，因為光直線前進被擋住。'},{x:22,y:80,label:'鼓面振動',why:'敲鼓時鼓面振動，聲音才會產生。'}],distractors:['光會轉彎','真空傳聲']},
- {title:'電路圖',svg:`<rect width="800" height="450" fill="#fef9c3"/><path d="M180 340 L180 130 L620 130 L620 340 L470 340 M330 340 L180 340" stroke="#334155" stroke-width="10" fill="none"/><rect x="330" y="305" width="140" height="70" rx="12" fill="#f97316"/><text x="400" y="350" font-size="34" font-weight="900" text-anchor="middle" fill="#fff">＋ －</text><circle cx="620" cy="130" r="52" fill="#fde047" stroke="#b45309" stroke-width="6"/><path d="M600 115 q20 30 40 0" stroke="#b45309" stroke-width="6" fill="none"/><path d="M180 250 L285 195" stroke="#dc2626" stroke-width="12" stroke-linecap="round"/><circle cx="180" cy="250" r="13" fill="#111"/><circle cx="300" cy="250" r="13" fill="#111"/>`,
-  targets:[{x:50,y:88,label:'電池',why:'電池提供電路需要的電能。'},{x:78,y:13,label:'燈泡（燈絲發光）',why:'電流通過燈絲，燈絲發熱發光。'},{x:29,y:38,label:'開關',why:'開關控制電路接通或斷開。'},{x:35,y:29,label:'電線',why:'電線把各元件連成完整迴路。'}],distractors:['短路','絕緣體']},
- {title:'太陽與影子圖',svg:`<rect width="800" height="450" fill="#7dd3fc"/><rect y="360" width="800" height="90" fill="#65a30d"/><circle cx="120" cy="300" r="48" fill="#fbbf24"/><circle cx="400" cy="70" r="52" fill="#fde047"/><circle cx="680" cy="300" r="48" fill="#fb923c"/><rect x="388" y="255" width="24" height="105" fill="#92400e"/><circle cx="400" cy="215" r="58" fill="#22c55e"/><ellipse cx="400" cy="368" rx="58" ry="13" fill="#365314"/><circle cx="700" cy="80" r="34" fill="#e2e8f0"/><circle cx="685" cy="70" r="30" fill="#7dd3fc"/><text x="90" y="390" font-size="30" font-weight="900" fill="#14532d">東</text><text x="690" y="390" font-size="30" font-weight="900" fill="#14532d">西</text>`,
-  targets:[{x:15,y:58,label:'早上太陽在東方',why:'太陽從東方升起，早上在東邊天空。'},{x:50,y:28,label:'中午太陽最高',why:'中午太陽高度角最大，影子最短。'},{x:85,y:58,label:'傍晚太陽在西方',why:'太陽從西方落下，傍晚在西邊天空。'},{x:50,y:92,label:'正下方最短的影子',why:'中午影子在物體正下方，而且最短。'},{x:87,y:31,label:'月亮反射陽光',why:'月亮自己不發光，是反射太陽光。'}],distractors:['太陽繞地球轉','影子最長在中午']},
- {title:'燃燒與防鏽圖',svg:`<rect width="800" height="450" fill="#ffedd5"/><rect y="360" width="800" height="90" fill="#a16207"/><rect x="215" y="250" width="70" height="115" fill="#fff7ed" stroke="#d6d3d1" stroke-width="4"/><path d="M250 250 q-38 -62 0 -118 q42 58 0 118" fill="#f97316"/><path d="M250 242 q-18 -36 0 -68 q20 34 0 68" fill="#fde047"/><circle cx="150" cy="190" r="26" fill="#e0f2fe" stroke="#0284c7" stroke-width="4"/><text x="150" y="199" font-size="22" font-weight="900" text-anchor="middle" fill="#0369a1">O₂</text><circle cx="105" cy="255" r="20" fill="#e0f2fe" stroke="#0284c7" stroke-width="4"/><text x="105" y="263" font-size="17" font-weight="900" text-anchor="middle" fill="#0369a1">O₂</text><path d="M128 232 q30 -18 62 -30 M122 278 q34 -10 66 -34" stroke="#38bdf8" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="2 14"/><rect x="520" y="150" width="34" height="215" fill="#94a3b8"/><path d="M520 365 l17 42 l17 -42" fill="#94a3b8"/><circle cx="535" cy="220" r="20" fill="#b45309"/><circle cx="545" cy="300" r="16" fill="#92400e"/><rect x="640" y="150" width="34" height="215" fill="#22c55e"/><path d="M640 365 l17 42 l17 -42" fill="#22c55e"/>`,
-  targets:[{x:16,y:70,label:'可燃物（蠟）',why:'蠟燭的蠟是能燃燒的物質，是燃燒三條件之一。'},{x:45,y:32,label:'熱源（火焰）',why:'火焰提供熱，燃燒需要達到燃點的溫度。'},{x:17,y:24,label:'氧氣（助燃）',why:'空氣中的氧氣（O₂）幫助燃燒；隔絕空氣，火就會熄滅。'},{x:67,y:55,label:'生鏽的鐵釘',why:'鐵接觸水和空氣容易生鏽。'},{x:83,y:55,label:'油漆隔絕空氣防鏽',why:'塗油漆隔絕水和空氣，可以防止生鏽。'}],distractors:['二氧化碳助燃','鐵遇水不生鏽']},
- {title:'流水與岩石圖',svg:`<rect width="800" height="450" fill="#bae6fd"/><path d="M0 450 L0 120 L260 60 L420 230 L800 330 L800 450 Z" fill="#a8a29e"/><path d="M120 95 Q300 190 430 270 Q580 350 800 375 L800 450 L0 450 L0 300 Q90 210 120 95" fill="#38bdf8" opacity=".85"/><path d="M40 430 h220 M40 395 h220 M40 360 h220" stroke="#78716c" stroke-width="12"/><path d="M600 120 l70 -90 l70 90 Z" fill="#57534e"/><path d="M645 62 q25 -40 50 0" fill="#ef4444"/><ellipse cx="700" cy="385" rx="85" ry="26" fill="#d6a05a"/>`,
-  targets:[{x:22,y:30,label:'上游侵蝕',why:'上游水流急、坡度陡，侵蝕作用強。'},{x:87,y:86,label:'下游堆積',why:'下游水流變慢，泥沙容易堆積。'},{x:18,y:88,label:'沉積岩層',why:'一層一層堆積壓實形成沉積岩。'},{x:84,y:24,label:'火成岩（火山）',why:'岩漿冷卻凝固形成火成岩。'}],distractors:['上游堆積最強','岩石不會改變']},
- {title:'電磁鐵圖',svg:`<rect width="800" height="450" fill="#ede9fe"/><rect x="300" y="180" width="220" height="64" rx="30" fill="#94a3b8"/><path d="M330 180 q14 32 0 64 M365 180 q14 32 0 64 M400 180 q14 32 0 64 M435 180 q14 32 0 64 M470 180 q14 32 0 64" stroke="#b45309" stroke-width="9" fill="none"/><rect x="90" y="300" width="150" height="72" rx="12" fill="#f97316"/><text x="165" y="348" font-size="32" font-weight="900" text-anchor="middle" fill="#fff">＋ －</text><path d="M165 300 L165 212 L300 212 M500 244 L500 402 L240 402 L240 360" stroke="#334155" stroke-width="8" fill="none"/><rect x="526" y="196" width="36" height="62" rx="18" fill="none" stroke="#64748b" stroke-width="8"/><rect x="537" y="210" width="14" height="34" rx="7" fill="none" stroke="#94a3b8" stroke-width="6"/><rect x="526" y="254" width="36" height="62" rx="18" fill="none" stroke="#64748b" stroke-width="8"/><rect x="537" y="268" width="14" height="34" rx="7" fill="none" stroke="#94a3b8" stroke-width="6"/><path d="M120 110 h150 M120 110 v90 M270 110 v90" stroke="#dc2626" stroke-width="26" fill="none"/><text x="120" y="92" font-size="34" font-weight="900" fill="#dc2626">N</text><text x="245" y="92" font-size="34" font-weight="900" fill="#2563eb">S</text>`,
-  targets:[{x:21,y:86,label:'電池',why:'電池提供電流，電磁鐵才有磁力。'},{x:45,y:31,label:'線圈',why:'電線繞成線圈，通電後產生磁力，圈數越多磁力越強。'},{x:54,y:64,label:'鐵芯',why:'線圈裡放鐵芯，可以增強電磁鐵磁力。'},{x:80,y:52,label:'迴紋針被吸起',why:'通電的電磁鐵能吸引鐵製迴紋針，斷電就掉下。'},{x:8,y:20,label:'N 極',small:1,why:'磁鐵指向北方的一端是 N 極。'},{x:42,y:20,label:'S 極',small:1,why:'磁鐵指向南方的一端是 S 極。'}],distractors:['木芯增強磁力','斷電仍吸住']},
+/* ================= 分類實驗台（v89 故事任務＋軟性倒數） ================= */
+/* 每島 3 關；items: [圖示, 名稱, 正確箱編號, 為什麼]。圖示顏色不分組提示，須讀文字判斷。 */
+const SORT_ROUNDS=[
+ // 0 空氣島（三上）
+ [{title:'需要空氣嗎？',bins:['💨 需要空氣幫忙','🚫 不需要空氣'],items:[
+   ['🎈','吹氣球',0,'把空氣吹進氣球，氣球才會鼓起。'],['🪁','風箏飛上天',0,'風箏靠流動的空氣（風）托起來。'],['⛵','帆船航行',0,'帆被風吹動，船才前進。'],['🫧','吹泡泡',0,'泡泡裡包著空氣。'],
+   ['🧲','磁鐵吸鐵釘',1,'磁力不需要空氣幫忙。'],['💡','燈泡發光',1,'燈泡靠電流發光，不靠空氣。'],['🌑','影子形成',1,'影子是光被擋住形成的。'],['🪨','石頭沉入水',1,'石頭比水重就沉下去，和空氣無關。']]},
+  {title:'風的應用',bins:['🌬️ 利用風力','⚡ 不是利用風力'],items:[
+   ['🌀','風力發電',0,'風吹動葉片發電。'],['⛵','帆船',0,'靠風吹帆前進。'],['👕','晾衣服吹乾',0,'流動的空氣幫助水分蒸發。'],['🪁','放風箏',0,'風把風箏托在空中。'],
+   ['☀️','太陽能板',1,'太陽能板利用陽光，不是風。'],['💧','水車',1,'水車靠水流推動。'],['🚲','踩腳踏車',1,'靠人的腳踩踏板。'],['🔋','電池供電',1,'電池提供電能，和風無關。']]},
+  {title:'空氣的特性',bins:['✅ 正確說法','❌ 錯誤說法'],items:[
+   ['📦','空氣占空間',0,'空氣看不見，但占了空間。'],['🎈','空氣可被壓縮',0,'擠壓空氣，體積會變小。'],['🌬️','風是空氣流動',0,'空氣流動就形成風。'],['👀','看不見但存在',0,'空氣無色透明，但真的存在。'],
+   ['🕳️','空氣什麼都沒有',1,'空氣是物質，占空間也有重量。'],['🧱','空氣不能壓縮',1,'空氣可以被壓縮。'],['🥛','倒扣杯子水全進去',1,'杯中空氣擋住水，水不會全進去。'],['🧭','箭頭指風吹去向',1,'風向標箭頭指風吹來的方向。']]}],
+ // 1 廚房島（三上）
+ [{title:'溶不溶解？',bins:['💧 會溶解','🧱 不會溶解'],items:[
+   ['🍬','砂糖',0,'砂糖溶在水中，看不見但還在。'],['🧂','食鹽',0,'食鹽會溶解在水中。'],['🥄','小蘇打粉',0,'小蘇打粉可溶於水。'],['🍯','蜂蜜',0,'蜂蜜能溶在溫水中。'],
+   ['🏖️','沙子',1,'沙子不溶解，會沉在杯底。'],['🌶️','胡椒粉',1,'胡椒粉不溶解，浮沉在水中。'],['🫒','食用油',1,'油不溶於水，會浮在水面。'],['🌾','麵粉',1,'麵粉不溶解，會使水變混濁沉澱。']]},
+  {title:'酸鹼中性大分類',bins:['🍋 酸性','🧼 鹼性','💧 中性'],items:[
+   ['🍋','檸檬汁',0,'檸檬汁是酸性的。'],['🍶','醋',0,'醋是酸性的。'],['🍊','柳橙汁',0,'柳橙汁偏酸性。'],
+   ['🧼','肥皂水',1,'肥皂水是鹼性的。'],['🥄','小蘇打水',1,'小蘇打水是鹼性的。'],
+   ['💧','純水',2,'純水是中性的。'],['🧂','食鹽水',2,'食鹽水接近中性。'],['🍬','糖水',2,'糖水接近中性。'],['🍵','茶',0,'茶偏弱酸性。']]},
+  {title:'怎樣溶得更快？',bins:['⏩ 加快溶解','🐢 不能加快'],items:[
+   ['♨️','用熱水',0,'水溫高，溶解較快。'],['🥄','攪拌',0,'攪拌幫助溶解。'],['🧂','磨成細粉',0,'顆粒越小，溶解越快。'],['🫙','搖晃瓶子',0,'搖晃讓水流動，加快溶解。'],
+   ['🧊','用冰水靜置',1,'水溫低又不攪拌，溶得慢。'],['🍬','大塊冰糖不攪拌',1,'顆粒大又不攪拌，溶得慢。'],['🪨','加沙子',1,'沙子不溶解，也不能幫助砂糖溶解。'],['🌑','放暗處',1,'光線不影響溶解速度。']]}],
+ // 2 聲光島（四上）
+ [{title:'聲音還是光？',bins:['🔊 聲音現象','💡 光的現象'],items:[
+   ['🥁','鼓面振動',0,'物體振動發出聲音。'],['🎸','吉他弦振動',0,'弦振動發聲。'],['🏔️','山谷回聲',0,'聲音反射形成回聲。'],['👂','耳朵聽見鈴聲',0,'聲音傳到耳朵。'],
+   ['🌑','影子',1,'光被擋住形成影子。'],['🪞','鏡子反射',1,'鏡子反射光線。'],['🌈','彩虹',1,'陽光折射分散成彩虹。'],['🔦','手電筒光束',1,'光沿直線前進。']]},
+  {title:'反射還是直進？',bins:['🪞 光的反射','➡️ 光沿直線前進'],items:[
+   ['🪞','鏡子照臉',0,'光在鏡面反射。'],['🏞️','湖面倒影',0,'平靜水面反射光形成倒影。'],['🔭','潛望鏡',0,'利用鏡子反射改變光的路線。'],['🌕','月亮發亮',0,'月亮反射太陽光。'],
+   ['🌑','影子形成',1,'光直進被擋住形成影子。'],['🔦','手電筒光束',1,'光束沿直線前進。'],['🌒','日食',1,'月亮擋住直進的陽光。'],['🕳️','小孔成像',1,'光直進通過小孔成像。']]},
+  {title:'聲音靠什麼傳播？',bins:['🪵 固體傳聲','💧 液體傳聲','🌬️ 氣體傳聲'],items:[
+   ['🪑','耳朵貼桌聽敲擊',0,'聲音經桌面（固體）傳播。'],['🧵','線電話',0,'聲音沿棉線（固體）傳播。'],['🚪','隔門聽敲門聲',0,'聲音經門板傳播。'],
+   ['🐠','水中聽敲擊聲',1,'聲音可在水中傳播。'],['🏊','游泳時聽見哨聲',1,'聲音經水傳到耳朵。'],
+   ['🗣️','隔空說話',2,'聲音經空氣傳播。'],['🎐','風鈴聲傳來',2,'鈴聲經空氣傳播。'],['📣','操場聽廣播',2,'廣播聲經空氣傳播。']]}],
+ // 3 電路島（四上）
+ [{title:'導體還是絕緣體？',bins:['⚡ 導體（易導電）','🛡️ 絕緣體（不易導電）'],items:[
+   ['🪙','銅線',0,'銅是金屬，易導電。'],['📌','鐵釘',0,'鐵是金屬，易導電。'],['🥫','鋁箔',0,'鋁是金屬，易導電。'],['🪙','硬幣',0,'硬幣是金屬，易導電。'],
+   ['📏','塑膠尺',1,'塑膠不易導電，是絕緣體。'],['🧽','橡皮擦',1,'橡皮不易導電。'],['🪵','木棒',1,'乾木頭不易導電。'],['🧤','乾布手套',1,'乾布不易導電。']]},
+  {title:'串聯還是並聯？',bins:['🔗 串聯的特徵','🌿 並聯的特徵'],items:[
+   ['💡','兩燈泡變暗',0,'串聯電流一條路，燈泡較暗。'],['🌑','一燈壞全部滅',0,'串聯斷一處，整路不通。'],['➰','電流只有一條路',0,'串聯只有一條通路。'],
+   ['💡','燈泡較亮',1,'並聯各燈泡電壓較足，較亮。'],['🔆','一燈壞其他還亮',1,'並聯各支路獨立。'],['🌿','電流有多條支路',1,'並聯有多條通路。'],['🏠','家裡電燈接法',1,'家中電器多用並聯，互不影響。'],['🎄','舊式聖誕燈一壞全滅',0,'那是串聯的特徵。']]},
+  {title:'用電安全嗎？',bins:['✅ 安全做法','⚠️ 危險做法'],items:[
+   ['🔌','換燈泡先關電源',0,'先斷電才安全。'],['🔧','電線破皮換新',0,'破皮電線要更換，避免漏電。'],['🧹','插座不用時蓋好',0,'避免灰塵水氣進入。'],['🖐️','乾手插插頭',0,'手乾燥才碰電器。'],
+   ['💧','濕手摸插座',1,'水會導電，濕手很危險。'],['🍴','金屬插進插孔',1,'金屬導電，會觸電。'],['🔥','一個插座插太多電器',1,'過載會發熱起火。'],['🛁','浴室邊用吹風機',1,'水邊用電器有觸電危險。']]}],
+ // 4 神祕天空（五上）
+ [{title:'誰會自己發光？',bins:['🌟 自己發光','🌕 反射陽光'],items:[
+   ['☀️','太陽',0,'太陽是恆星，自己發光。'],['⭐','夜空的恆星',0,'恆星自己發光。'],['🌟','北極星',0,'北極星是恆星，自己發光。'],
+   ['🌕','月亮',1,'月亮反射太陽光。'],['🌍','地球',1,'地球反射太陽光。'],['🪐','木星',1,'行星反射太陽光。'],['🌠','金星（太白星）',1,'金星反射陽光，看起來很亮。'],['☄️','彗星尾巴',1,'彗星反射陽光而發亮。']]},
+  {title:'太陽和影子的時間',bins:['🌅 早上','☀️ 中午','🌇 傍晚'],items:[
+   ['🧭','太陽在東方',0,'早上太陽從東方升起。'],['🌑','影子朝西方較長',0,'早上太陽低，影子朝西且長。'],
+   ['⬆️','太陽位置最高',1,'中午太陽最高。'],['📏','影子最短',1,'中午影子最短。'],['🧍','影子在腳邊',1,'中午影子縮在身邊。'],
+   ['🧭','太陽在西方',2,'傍晚太陽在西方落下。'],['🌑','影子朝東方較長',2,'傍晚影子朝東且長。'],['🌇','天空出現晚霞',2,'傍晚常見晚霞。']]},
+  {title:'月亮還是星星？',bins:['🌙 月亮的現象','⭐ 星星與星座'],items:[
+   ['🌕','滿月',0,'滿月是月相之一。'],['🌙','眉月',0,'眉月是月相之一。'],['🌓','上弦月',0,'上弦月是月相之一。'],['🌑','月亮繞地球轉',0,'月亮是地球的衛星。'],
+   ['🥄','北斗七星',1,'北斗七星是星群。'],['🏹','獵戶座',1,'獵戶座是星座。'],['🧭','北極星指北方',1,'北極星可辨方向。'],['✨','星星閃爍',1,'星光穿過大氣而閃爍。']]}],
+ // 5 火焰防鏽（五上）
+ [{title:'燃燒條件與滅火',bins:['🔥 燃燒需要的條件','🧯 滅火的方法'],items:[
+   ['🪵','可燃物（木材）',0,'燃燒需要可燃物。'],['🌬️','氧氣',0,'燃燒需要氧氣助燃。'],['🌡️','達到燃點的熱',0,'溫度夠高才會燃燒。'],
+   ['💧','澆水降溫',1,'水能降溫滅火。'],['🥛','罩杯隔絕空氣',1,'隔絕氧氣，火會熄滅。'],['🧹','移開周圍燃料',1,'沒有可燃物，火會熄滅。'],['🧯','滅火器噴灑',1,'滅火器可隔絕空氣降溫。'],['🪣','用沙子覆蓋',1,'沙子隔絕空氣滅火。']]},
+  {title:'生鏽與防鏽',bins:['🟠 容易生鏽','🛡️ 防鏽方法'],items:[
+   ['📌','鐵釘淋雨',0,'鐵遇水和空氣易生鏽。'],['🚧','鐵欄杆在潮濕處',0,'潮濕環境加速生鏽。'],['🧽','鋼絲絨放在水邊',0,'鋼鐵接觸水易生鏽。'],
+   ['🎨','塗油漆',1,'油漆隔絕水和空氣。'],['🧻','擦乾鐵器',1,'保持乾燥可防鏽。'],['🛢️','塗一層油',1,'油膜隔絕水氣。'],['✨','電鍍金屬層',1,'鍍層保護鐵不接觸水氣。'],['📦','放在乾燥盒中',1,'乾燥環境不易生鏽。']]},
+  {title:'化學變化還是物理變化？',bins:['🧪 化學變化（產生新物質）','🧊 物理變化（沒有新物質）'],items:[
+   ['🔥','木材燃燒',0,'燃燒產生新物質。'],['🟠','鐵生鏽',0,'生鏽產生新物質。'],['🍌','食物腐敗',0,'腐敗產生新物質。'],['🥚','雞蛋煮熟',0,'蛋白質受熱變質。'],
+   ['🧊','冰融化成水',1,'只是狀態改變。'],['📄','紙撕碎',1,'只是形狀改變。'],['💨','水蒸發',1,'只是狀態改變。'],['🍬','砂糖溶解',1,'溶解沒有產生新物質。']]}],
+ // 6 大地變動（六上）
+ [{title:'三大岩石分類',bins:['🌋 火成岩','🏖️ 沉積岩','💎 變質岩'],items:[
+   ['🪨','花崗岩',0,'花崗岩是岩漿冷卻形成的火成岩。'],['🌋','玄武岩',0,'玄武岩是火成岩。'],
+   ['🏖️','砂岩',1,'砂岩是沉積岩。'],['🐚','石灰岩',1,'石灰岩是沉積岩，常含化石。'],['📚','頁岩',1,'頁岩是沉積岩。'],
+   ['🏛️','大理岩',2,'大理岩由石灰岩變質而成。'],['🪧','板岩',2,'板岩由頁岩變質而成。'],['✨','片麻岩',2,'片麻岩是變質岩。']]},
+  {title:'侵蝕還是堆積？',bins:['⛰️ 侵蝕作用','🏝️ 堆積作用'],items:[
+   ['🏞️','V 形谷',0,'上游流水侵蝕形成 V 形谷。'],['🕳️','海蝕洞',0,'海浪侵蝕形成海蝕洞。'],['🌊','瀑布往上游退',0,'流水侵蝕使瀑布後退。'],['🪨','岩石被磨圓',0,'搬運碰撞使岩石變圓。'],
+   ['🏝️','三角洲',1,'河口泥沙堆積成三角洲。'],['🏖️','沙洲',1,'泥沙堆積形成沙洲。'],['🪭','沖積扇',1,'山腳泥沙堆積成沖積扇。'],['🌾','下游平原',1,'下游流速慢，泥沙堆積。']]},
+  {title:'礦物用在哪裡？',bins:['🏠 生活用品','🏗️ 建築材料'],items:[
+   ['✏️','石墨做鉛筆芯',0,'石墨可做筆芯。'],['🥛','石英做玻璃',0,'石英砂可製玻璃。'],['🧴','滑石做爽身粉',0,'滑石粉可做爽身粉。'],['💍','水晶做飾品',0,'水晶可做飾品。'],
+   ['🏛️','大理岩做地磚',1,'大理岩是建材。'],['🧱','石灰岩做水泥',1,'石灰岩是水泥原料。'],['🪨','花崗岩做建材',1,'花崗岩堅硬耐用。'],['🏖️','砂子做混凝土',1,'砂是混凝土材料。']]}],
+ // 7 電磁魔法（六上）
+ [{title:'磁鐵吸得住嗎？',bins:['🧲 磁鐵能吸','🚫 磁鐵不能吸'],items:[
+   ['📌','鐵釘',0,'鐵能被磁鐵吸引。'],['📎','迴紋針',0,'迴紋針是鐵製，能被吸。'],['📏','鋼尺',0,'鋼含鐵，能被吸。'],['🔩','螺絲釘',0,'鐵製螺絲能被吸。'],
+   ['🪵','木頭',1,'木頭不能被磁鐵吸。'],['📏','塑膠尺',1,'塑膠不能被磁鐵吸。'],['🪙','銅線',1,'銅不能被磁鐵吸。'],['🥫','鋁罐',1,'鋁不能被磁鐵吸。']]},
+  {title:'電磁鐵磁力變強還變弱？',bins:['💪 磁力變強','🪫 磁力變弱'],items:[
+   ['➰','增加線圈圈數',0,'圈數越多，磁力越強。'],['🔋','增加電池',0,'電流較強，磁力較強。'],['🔩','放入鐵芯',0,'鐵芯增強磁力。'],
+   ['➿','減少線圈圈數',1,'圈數少，磁力較弱。'],['🪵','拿掉鐵芯換木棒',1,'木棒不能增強磁力。'],['🪫','電池沒電',1,'電流弱，磁力弱。'],['🔌','斷開開關',1,'斷電磁力消失。'],['📏','線圈繞得很鬆',1,'線圈鬆散，磁力較弱。']]},
+  {title:'電磁波的應用',bins:['📡 利用電磁波','🔊 不是電磁波'],items:[
+   ['📻','廣播',0,'廣播利用電磁波傳訊號。'],['📶','Wi-Fi',0,'Wi-Fi 利用電磁波。'],['🎛️','紅外線遙控器',0,'紅外線是電磁波。'],['🩻','X 光檢查',0,'X 光是電磁波。'],
+   ['🗣️','隔空說話',1,'聲音是聲波，不是電磁波。'],['🌊','水面波紋',1,'水波不是電磁波。'],['🥁','鼓聲傳播',1,'鼓聲是聲波。'],['🏔️','地震波',1,'地震波不是電磁波。']]}]
 ];
-function startLabel(){
- const scene=LABEL_SCENES[ck.island];
- ck.scene=scene; ck.placed=0; ck.selChip=null; ck.wrongByLabel={};
- const chips=shuffle(scene.targets.map((t,i)=>({label:t.label,tid:i})).concat(scene.distractors.map(d=>({label:d,tid:-1}))));
- $('ck-body').innerHTML=`<div class="ck-hintbar" id="ck-label-hint">🏷️ ${esc(scene.title)}：把標籤拖到正確位置，或先點標籤再點位置（共 ${scene.targets.length} 個正確標籤）</div>
- <div class="ck-scene" id="ck-scene"><svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">${scene.svg}</svg>
- ${scene.targets.map((t,i)=>`<button class="ck-target${t.small?' small':''}" id="ck-target-${i}" style="left:${t.x}%;top:${t.y}%;" onclick="ckTapTarget(${i},event)">？</button>`).join('')}</div>
- <div class="ck-tray">${chips.map((c,i)=>`<button class="ck-chip" id="ck-chip-${i}" data-label="${esc(c.label)}" data-tid="${c.tid}">${esc(c.label)}</button>`).join('')}</div>`;
- hud(`🏷️ 已標對 0/${scene.targets.length}`);
- scene.targets.forEach((t,i)=>clampTarget($('ck-target-'+i),t.x));
- document.querySelectorAll('.ck-chip').forEach(chip=>{
-   chip.addEventListener('pointerdown',e=>ckChipDown(e,chip));
- });
+
+/* v89 故事任務：每島島民交代＋軟性倒數（超時不失敗、只少加成；幣依正確率） */
+const SORT_STORY=[
+ {face:'👩‍🌾',who:'阿風姐姐',mission:'🎈 熱氣球升空任務',deco:['🎈','🪁','☁️','🌬️','🎈'],bg:'linear-gradient(180deg,#7dd3fc 0%,#e0f2fe 34%,#a16207 34.5%,#854d0e 38%,#713f12 100%)',
+  open:'熱氣球要升空了，可是風向快要變了！先幫我把裝備分類整理好，我們才趕得上好風喔！',
+  steps:['裝備整理好了，熱氣球開始充氣！','風力工具都就位了，準備升空！'],
+  done:'太好了，熱氣球順利升空！你整理得又快又正確，謝謝你！',
+  late:'雖然風向變了，我們還是順利升空了！慢慢來也沒關係，完成最重要！',
+  spoken:'欸，你來啦！熱氣球要升空了，可是風向快要變了耶。先幫我把裝備分類整理好，我們才趕得上好風喔。每一關都有目標時間，時間內完成有加分，超過時間也不會失敗，繼續完成就好！',
+  spokenDone:'太好了，熱氣球順利升空！你整理得又快又正確，謝謝你喔！'},
+ {face:'👨‍🍳',who:'阿湯師傅',mission:'🍽️ 餐廳出餐任務',deco:['🍳','🥄','🫧','🍲','🔔'],bg:'linear-gradient(180deg,#fed7aa 0%,#ffedd5 34%,#9a3412 34.5%,#7c2d12 38%,#431407 100%)',
+  open:'客人已經坐好等上菜了！廚房材料全混在一起，快幫我分類，餐點才能準時出餐！',
+  steps:['第一道菜出餐了，客人好開心！','調味都分好了，主菜下鍋！'],
+  done:'全部餐點準時上桌！你真是我的小小副主廚！',
+  late:'餐點還是全部上桌了，客人吃得很開心！下次我們再快一點就好！',
+  spoken:'哎呀，客人已經坐好等上菜了！廚房的材料全部混在一起，快幫我分類，餐點才能準時出餐。每一關都有目標時間，時間內完成有加分，超過時間也不會失敗，繼續完成就好喔！',
+  spokenDone:'全部餐點都上桌了！你真是我的小小副主廚，謝謝你！'},
+ {face:'👩‍🎤',who:'小音',mission:'🎤 音樂會開演任務',deco:['🎵','🎤','🌈','🎶','🔦'],bg:'linear-gradient(180deg,#c7d2fe 0%,#e0e7ff 34%,#4338ca 34.5%,#3730a3 38%,#1e1b4b 100%)',
+  open:'音樂會快要開演了，樂器和燈光設備全混在一起！幫我分類整理好，舞台才能準時亮起來！',
+  steps:['樂器就位，音響測試完成！','燈光準備好了，觀眾進場中！'],
+  done:'音樂會準時開演！燈光和音樂都完美，謝謝你！',
+  late:'音樂會還是順利開演了！觀眾一樣很開心，謝謝你的幫忙！',
+  spoken:'我的音樂會快要開演了，可是樂器和燈光設備全部混在一起耶。幫我分類整理好，舞台才能準時亮起來。每一關都有目標時間，時間內完成有加分，超過時間也不會失敗，繼續完成就好喔！',
+  spokenDone:'音樂會順利開演了！燈光和音樂都完美，謝謝你喔！'},
+ {face:'👨‍🔧',who:'阿電師傅',mission:'🔌 停電搶修任務',deco:['🔌','💡','⚡','🔋','🛠️'],bg:'linear-gradient(180deg,#1e3a8a 0%,#334155 34%,#713f12 34.5%,#854d0e 38%,#451a03 100%)',
+  open:'島上停電了，大家都在等電來！先分清楚導體和絕緣體，我才能安全接通電路恢復供電！',
+  steps:['材料分好了，開始接電路！','電路快通了，燈泡微微發亮！'],
+  done:'供電恢復了！整座島的燈都亮起來，你是小小工程師！',
+  late:'電還是修好了，燈都亮了！安全正確比速度更重要，做得好！',
+  spoken:'島上停電了啦，大家都在等電來。先分清楚導體和絕緣體，我才能安全地接通電路，恢復供電。每一關都有目標時間，時間內完成有加分，超過時間也不會失敗，繼續完成就好喔！',
+  spokenDone:'供電恢復了！整座島的燈都亮起來了，你是小小工程師！'},
+ {face:'👩‍🚀',who:'星星姐姐',mission:'🚀 火箭發射任務',deco:['🚀','🪐','⭐','🔭','🌙'],bg:'linear-gradient(180deg,#312e81 0%,#1e1b4b 34%,#334155 34.5%,#1f2937 38%,#030712 100%)',
+  open:'火箭發射倒數開始！影子的位置告訴我們發射窗口快到了，快幫我把行星和裝備分類好！',
+  steps:['裝備檢查完成，火箭加燃料中！','發射窗口到了，倒數計時中！'],
+  done:'火箭準時發射升空！你幫了大忙，小小太空人！',
+  late:'火箭還是順利升空了！太空任務完成，謝謝你的仔細分類！',
+  spoken:'火箭發射倒數開始了！影子的位置告訴我們，發射窗口快到了。快幫我把行星和裝備分類好。每一關都有目標時間，時間內完成有加分，超過時間也不會失敗，繼續完成就好喔！',
+  spokenDone:'火箭順利發射升空了！你幫了大忙，小小太空人！'},
+ {face:'👨‍🚒',who:'阿火隊長',mission:'🚒 消防隊出勤任務',deco:['🚒','🧯','🔥','💧','🪓'],bg:'linear-gradient(180deg,#fecaca 0%,#fee2e2 34%,#991b1b 34.5%,#7f1d1d 38%,#450a0a 100%)',
+  open:'消防隊要出勤了！先把滅火和防鏽物資分類好，我們才能快速又安全地出發！',
+  steps:['物資上車了，消防車準備出發！','裝備齊全，隊員集合完畢！'],
+  done:'任務完成，火滅了、裝備也保養好了！你是小小消防員！',
+  late:'任務還是完成了！仔細分類物資很重要，你做得很好！',
+  spoken:'消防隊要出勤了！先把滅火和防鏽的物資分類好，我們才能快速又安全地出發。每一關都有目標時間，時間內完成有加分，超過時間也不會失敗，繼續完成就好喔！',
+  spokenDone:'任務完成了！火滅了，裝備也保養好了，你是小小消防員！'},
+ {face:'👩‍🔬',who:'地質博士',mission:'⛏️ 地質探險任務',deco:['⛏️','🪨','🌋','🐚','🌊'],bg:'linear-gradient(180deg,#bae6fd 0%,#fef9c3 34%,#a16207 34.5%,#854d0e 38%,#422006 100%)',
+  open:'漲潮快到了！探險隊要在海水淹上來之前，把岩石標本分類帶回來，快來幫忙！',
+  steps:['第一批標本裝箱了，繼續加油！','標本快整理完了，海水還沒漲上來！'],
+  done:'標本全部分類帶回，探險大成功！謝謝你，小地質學家！',
+  late:'標本還是全帶回來了！探險成功，仔細比快更重要喔！',
+  spoken:'漲潮快到了！探險隊要在海水淹上來之前，把岩石標本分類帶回來，快來幫忙。每一關都有目標時間，時間內完成有加分，超過時間也不會失敗，繼續完成就好喔！',
+  spokenDone:'標本全部分類帶回來了，探險大成功！謝謝你，小地質學家！'},
+ {face:'👨‍🏭',who:'磁力爺爺',mission:'🧲 磁力工廠訂單',deco:['🧲','⚙️','🔩','⚡','🏭'],bg:'linear-gradient(180deg,#99f6e4 0%,#ccfbf1 34%,#115e59 34.5%,#134e4a 38%,#042f2e 100%)',
+  open:'工廠接到大訂單了！先分清楚磁鐵吸得住的材料，電磁起重機才能準時交貨！',
+  steps:['材料分好了，起重機開始工作！','訂單快完成了，貨車在等了！'],
+  done:'訂單準時交貨！工廠的機器都運轉順利，謝謝你！',
+  late:'訂單還是交貨了！分類正確最重要，你幫了爺爺大忙！',
+  spoken:'工廠接到大訂單了！先分清楚磁鐵吸得住的材料，電磁起重機才能準時交貨。每一關都有目標時間，時間內完成有加分，超過時間也不會失敗，繼續完成就好喔！',
+  spokenDone:'訂單交貨了！工廠的機器都運轉順利，謝謝你喔！'}
+];
+function sortStorySpeak(text){
+ try{
+  if(!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  const voice=(typeof pickNaturalTaiwanVoice==='function')?pickNaturalTaiwanVoice():null;
+  const sentences=text.match(/[^。！？]+[。！？]?/g)||[text];
+  sentences.forEach((sentence,i)=>{
+    const u=new SpeechSynthesisUtterance(sentence.trim());
+    u.lang='zh-TW'; if(voice)u.voice=voice;
+    u.rate=0.96+(i%2?0.015:-0.01); u.pitch=1.0;
+    window.speechSynthesis.speak(u);
+  });
+ }catch(e){}
 }
-function clampTarget(el,centerPct){
- const sceneEl=$('ck-scene'); if(!el||!sceneEl)return;
- const W=sceneEl.clientWidth; if(!W)return;
- const half=el.offsetWidth/2;
- const cx=Math.min(Math.max(centerPct/100*W,half+4),Math.max(half+4,W-half-4));
- el.style.left=(cx/W*100)+'%';
+function sortStoryStopSpeak(){ try{ if('speechSynthesis' in window)window.speechSynthesis.cancel(); }catch(e){} }
+window.ckSortReplay=function(){ sortStorySpeak(SORT_STORY[ck.island].spoken); };
+window.ckSortBegin=function(){ sortStoryStopSpeak(); startSortRound(); };
+
+function startSort(){
+ ck.round=0; ck.totalItems=SORT_ROUNDS[ck.island].reduce((a,r)=>a+r.items.length,0);
+ ck.combo=0; ck.score=0; ck.placedTotal=0; ck.wrongByItem={}; ck.t0=Date.now();
+ ck.onTimeRounds=0; ck.timeBonus=0; ck.roundDeadline=0; ck.roundTarget=0; ck.warned10=false;
+ ck.timer=setInterval(()=>{ if(ck&&ck.mode==='sort'&&!ck.over)sortHud(); },250);
+ const st=SORT_STORY[ck.island];
+ hud('🧪 故事任務');
+ $('ck-body').innerHTML=`<div class="ck-story">
+   <div class="face">${st.face}</div>
+   <div class="who">${esc(st.who)}</div>
+   <div class="mission">${esc(st.mission)}</div>
+   <div class="text">${esc(st.open)}<br>⏱️ 每關有目標時間，時間內完成有加分；<b>超時不失敗</b>，繼續完成就好。放錯看說明時，倒數會暫停 3 秒。</div>
+   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+     <button class="btn-primary ck-bigbtn" onclick="ckSortBegin()">▶ 開始任務</button>
+     <button class="btn-primary ck-bigbtn" style="background:#0ea5e9;" onclick="ckSortReplay()">🔊 重播語音</button>
+     <button class="btn-primary ck-bigbtn" style="background:#64748b;" onclick="ckSortBegin()">⏭️ 跳過故事</button>
+   </div></div>`;
+ setTimeout(()=>{ if(ck&&ck.mode==='sort'&&!ck.over&&!ck.roundDeadline)sortStorySpeak(st.spoken); },600);
 }
-function ckTryPlace(chip,tid,ev){
- if(!chip||chip.classList.contains('used'))return;
- const target=$('ck-target-'+tid);
- if(target.classList.contains('filled'))return;
- const label=chip.dataset.label, want=Number(chip.dataset.tid);
- if(want===tid){
-   chip.classList.add('used'); target.classList.add('filled'); target.textContent='✅ '+label; clampTarget(target,ck.scene.targets[tid].x);
-   ck.placed++; ck.correct++; sfx.place();
-   const r=target.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,26);
-   $('ck-label-hint').textContent='✅ 正確！'+ck.scene.targets[tid].why;
-   hud(`🏷️ 已標對 ${ck.placed}/${ck.scene.targets.length}`);
-   if(ck.placed>=ck.scene.targets.length){
-     finish('拖曳標籤完成！',`標對 <b>${ck.scene.targets.length}/${ck.scene.targets.length}</b>・放錯 ${ck.wrong} 次`,Math.max(0,10-ck.wrong));
+function sortHud(){
+ const sec=Math.floor((Date.now()-ck.t0)/1000);
+ hud(`🧪 第 ${ck.round+1}/3 關　已分對 ${ck.placedTotal}/${ck.totalItems}　⏱️ ${sec} 秒　⭐ ${ck.score} 分${ck.combo>1?'　🔥 Combo x'+ck.combo:''}`);
+ const bar=$('ck-count-bar'),num=$('ck-count-num'),wrap=$('ck-count-wrap');
+ if(bar&&num&&ck.roundDeadline){
+   const remain=Math.ceil((ck.roundDeadline-Date.now())/1000);
+   const pct=Math.max(0,Math.min(100,remain/ck.roundTarget*100));
+   bar.style.width=pct+'%';
+   if(wrap){wrap.classList.toggle('warn',remain<=10&&remain>0);wrap.classList.toggle('over',remain<=0);}
+   num.textContent=remain>0?('⏱️ 目標時間還剩 '+remain+' 秒（時間內完成有加分）'):('🌤️ 已超過目標時間 '+(-remain)+' 秒，沒關係，繼續完成就好！');
+   if(remain===10&&!ck.warned10){ck.warned10=true;tone(880,.18,'triangle',.14);tone(880,.18,'triangle',.14,null,.25);}
+ }
+}
+function startSortRound(){
+ const round=SORT_ROUNDS[ck.island][ck.round];
+ ck.sortRound=round; ck.placed=0; ck.selCard=null;
+ ck.roundTarget=round.items.length<=8?60:75;
+ ck.roundDeadline=Date.now()+ck.roundTarget*1000; ck.warned10=false;
+ const st=SORT_STORY[ck.island];
+ const cards=shuffle(round.items.map((it,i)=>({icon:it[0],name:it[1],bin:it[2],why:it[3],iid:i})));
+ $('ck-body').innerHTML=`<div class="ck-hintbar" id="ck-sort-hint">${st.face} ${esc(st.mission)}・第 ${ck.round+1}/3 關「${esc(round.title)}」：把物品卡拖到正確分類箱，或先點卡片再點分類箱！</div>
+ <div class="ck-count" id="ck-count-wrap"><div id="ck-count-bar" style="width:100%"></div></div>
+ <div class="ck-count-num" id="ck-count-num">⏱️ 目標時間 ${ck.roundTarget} 秒</div>
+ <div class="ck-bench" style="background:${st.bg}">
+  <div class="ck-bench-deco" aria-hidden="true">${st.deco.map((d,i)=>`<span class="${i%2?'ck-bub':'ck-bob'}">${d}</span>`).join('')}</div>
+  <div class="ck-bins">${round.bins.map((b,i)=>`<button class="ck-bin" id="ck-bin-${i}" onclick="ckTapBin(${i},event)"><h4>${esc(b)}</h4><div class="ck-bin-items" id="ck-bin-items-${i}"></div></button>`).join('')}</div>
+ </div>
+ <div class="ck-cards">${cards.map((c,i)=>`<button class="ck-item" id="ck-item-${i}" data-name="${esc(c.name)}" data-bin="${c.bin}" data-why="${esc(c.why)}"><span class="ic">${c.icon}</span><span class="tx">${esc(c.name)}</span></button>`).join('')}</div>`;
+ sortHud();
+ document.querySelectorAll('.ck-item').forEach(card=>{ card.addEventListener('pointerdown',e=>ckCardDown(e,card)); });
+}
+function ckTrySort(card,binIdx,ev){
+ if(!card||card.classList.contains('used'))return;
+ const name=card.dataset.name, want=Number(card.dataset.bin), why=card.dataset.why;
+ const binEl=$('ck-bin-'+binIdx);
+ if(want===binIdx){
+   card.classList.add('used'); ck.placed++; ck.correct++; ck.placedTotal++; ck.combo++;
+   ck.score+=100+Math.min(50,(ck.combo-1)*10); sfx.place();
+   const itemsEl=$('ck-bin-items-'+binIdx); itemsEl.textContent=(itemsEl.textContent?itemsEl.textContent+'、':'')+'✅'+name;
+   binEl.classList.add('glow'); setTimeout(()=>binEl.classList.remove('glow'),900);
+   const r=binEl.getBoundingClientRect(); burst(r.left+r.width/2,r.top+30,26);
+   $('ck-sort-hint').textContent='✅ 正確！「'+name+'」'+why;
+   sortHud(); if(ck.combo>=2)floater('🔥 Combo x'+ck.combo+'！',r.left+r.width/2,r.top);
+   if(ck.placed>=ck.sortRound.items.length){
+     const remain=Math.ceil((ck.roundDeadline-Date.now())/1000);
+     const onTime=remain>=0;
+     const bonus=onTime?100+Math.min(100,remain*2):0;
+     if(onTime){ck.onTimeRounds++;ck.timeBonus+=bonus;ck.score+=bonus;}
+     ck.roundDeadline=0;
+     const st=SORT_STORY[ck.island];
+     if(ck.round<2){ const stepText=st.steps[ck.round]; ck.round++;
+       $('ck-sort-hint').textContent='🎉 '+stepText+(onTime?('（趕上目標時間，時間加成 +'+bonus+' 分！）'):'（超時也沒關係，完成就好！）')+' 準備進入第 '+(ck.round+1)+' 關…';
+       sfx.horn(); sortHud(); setTimeout(()=>{ if(ck&&!ck.over)startSortRound(); },1800); }
+     else{ const sec=Math.round((Date.now()-ck.t0)/1000);
+       const stars=(ck.wrong===0&&ck.onTimeRounds>=2)?'⭐⭐⭐':(ck.wrong<=3?'⭐⭐':'⭐');
+       const storyEnd=ck.onTimeRounds>=2?st.done:st.late;
+       finish(st.mission+' 完成！',`${st.face} ${esc(st.who)}：「${esc(storyEnd)}」<br>分對 <b>${ck.totalItems}/${ck.totalItems}</b>・放錯 ${ck.wrong} 次・用時 ${sec} 秒<br>⏱️ 趕上目標時間 ${ck.onTimeRounds}/3 關・時間加成 +${ck.timeBonus} 分<br>得分 ⭐ ${ck.score} 分・星等 ${stars}（速度不影響島嶼幣回饋）`,Math.max(0,10-Math.floor(ck.wrong/2)));
+       sortStorySpeak(st.spokenDone); }
    }
  }else{
-   ck.wrong++; sfx.wrong(); shakeEl(chip); shakeEl(target);
-   ck.wrongByLabel[label]=(ck.wrongByLabel[label]||0)+1;
-   const right=want>=0?ck.scene.targets[want]:null;
-   $('ck-label-hint').textContent=right?('❌ 位置不對喔！「'+label+'」應該想想：'+right.why):('❌ 「'+label+'」是干擾標籤，這張圖上沒有它的位置喔！');
-   const entry='🏷️ '+label+(right?'：'+right.why:'（干擾標籤，圖上沒有它的位置）');
-   if(!ck.review.includes(entry))ck.review.push(entry);
+   ck.wrong++; ck.combo=0; ck.score=Math.max(0,ck.score-30); sfx.wrong(); shakeEl(card); shakeEl(binEl); sortHud();
+   ck.wrongByItem[name]=(ck.wrongByItem[name]||0)+1;
+   if(ck.roundDeadline)ck.roundDeadline+=3000;
+   $('ck-sort-hint').textContent='❌ 分錯箱了！「'+name+'」'+why+'（⏸️ 看說明，倒數暫停 3 秒）';
+   const entry='🧪 '+name+'：'+why+(ck.wrongByItem[name]>=2?'（放錯兩次以上，要特別複習喔）':'');
+   ck.review=ck.review.filter(e=>!e.startsWith('🧪 '+name+'：'));
+   ck.review.push(entry);
  }
- ck.selChip=null; document.querySelectorAll('.ck-chip').forEach(c=>c.classList.remove('sel'));
- document.querySelectorAll('.ck-target').forEach(t=>t.classList.remove('armed'));
+ ck.selCard=null; document.querySelectorAll('.ck-item').forEach(c=>c.classList.remove('sel'));
+ document.querySelectorAll('.ck-bin').forEach(b=>b.classList.remove('armed'));
 }
-window.ckTapTarget=function(tid,ev){ if(ck.selChip)ckTryPlace(ck.selChip,tid,ev); };
-function ckChipDown(e,chip){
- if(chip.classList.contains('used'))return;
+window.ckTapBin=function(binIdx,ev){ if(ck.selCard)ckTrySort(ck.selCard,binIdx,ev); };
+function ckCardDown(e,card){
+ if(card.classList.contains('used'))return;
  e.preventDefault();
  const startX=e.clientX,startY=e.clientY; let moved=false,ghost=null;
  const move=ev=>{
    if(Math.hypot(ev.clientX-startX,ev.clientY-startY)>12)moved=true;
-   if(moved&&!ghost){ ghost=chip.cloneNode(true); ghost.className='ck-chip ck-dragghost'; document.body.appendChild(ghost); }
+   if(moved&&!ghost){ ghost=card.cloneNode(true); ghost.className='ck-item ck-dragghost'; document.body.appendChild(ghost); }
    if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';}
  };
  const cancel=()=>{ document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',cancel); if(ghost)ghost.remove(); };
  const up=ev=>{
    document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',cancel);
    if(ghost)ghost.remove();
-   if(!moved){ // 點選模式
-     document.querySelectorAll('.ck-chip').forEach(c=>c.classList.remove('sel'));
-     chip.classList.add('sel'); ck.selChip=chip; sfx.flip();
-     document.querySelectorAll('.ck-target:not(.filled)').forEach(t=>t.classList.add('armed'));
-     $('ck-label-hint').textContent='👆 已選「'+chip.dataset.label+'」，再點圖上正確的位置！';
+   if(!moved){
+     document.querySelectorAll('.ck-item').forEach(c=>c.classList.remove('sel'));
+     card.classList.add('sel'); ck.selCard=card; sfx.flip();
+     document.querySelectorAll('.ck-bin').forEach(b=>b.classList.add('armed'));
+     $('ck-sort-hint').textContent='👆 已選「'+card.dataset.name+'」，再點正確的分類箱！';
      return;
    }
    let best=-1,bd=1e9;
-   ck.scene.targets.forEach((t,i)=>{ const el=$('ck-target-'+i); if(el.classList.contains('filled'))return; const r=el.getBoundingClientRect(); const d=Math.hypot(ev.clientX-(r.left+r.width/2),ev.clientY-(r.top+r.height/2)); if(d<bd){bd=d;best=i;} });
-   if(best>=0&&bd<110)ckTryPlace(chip,best,ev);
-   else{ $('ck-label-hint').textContent='🏷️ 把標籤拖到圖上閃爍的位置附近放開喔！'; }
+   ck.sortRound.bins.forEach((b,i)=>{ const r=$('ck-bin-'+i).getBoundingClientRect();
+     const inside=ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom;
+     const d=inside?0:Math.hypot(ev.clientX-(r.left+r.width/2),ev.clientY-(r.top+r.height/2));
+     if(d<bd){bd=d;best=i;} });
+   if(best>=0&&bd<130)ckTrySort(card,best,ev);
+   else $('ck-sort-hint').textContent='🧪 把物品卡拖到分類箱上放開喔！';
  };
  document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',cancel);
 }
